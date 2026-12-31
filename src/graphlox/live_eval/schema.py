@@ -228,6 +228,7 @@ class ValidationTelemetry:
     timed_out: bool
     failure_classification: FailureCategory
     error_detail: str | None = None
+    patch_validation_status: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -244,6 +245,7 @@ class ValidationTelemetry:
             "timed_out": self.timed_out,
             "failure_classification": self.failure_classification.value,
             "error_detail": self.error_detail,
+            "patch_validation_status": self.patch_validation_status,
         }
 
 
@@ -350,6 +352,11 @@ class PreflightReport:
     missing_prerequisites: tuple[str, ...]
     estimated_max_output_tokens: int
     ready_for_live_execution: bool
+    docker_images_verified: int = 0
+    docker_images_missing: tuple[str, ...] = ()
+    resume_policy: str = "skip_completed_only"
+    spending_cap_usd: float | None = None
+    cumulative_spent_usd: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -369,8 +376,13 @@ class PreflightReport:
             "provider_detail": self.provider_detail,
             "docker_available": self.docker_available,
             "docker_detail": self.docker_detail,
+            "docker_images_verified": self.docker_images_verified,
+            "docker_images_missing": list(self.docker_images_missing),
             "snapshots_verified": self.snapshots_verified,
             "snapshots_missing": self.snapshots_missing,
+            "resume_policy": self.resume_policy,
+            "spending_cap_usd": self.spending_cap_usd,
+            "cumulative_spent_usd": round(self.cumulative_spent_usd, 6),
             "missing_prerequisites": list(self.missing_prerequisites),
             "estimated_max_output_tokens": self.estimated_max_output_tokens,
             "ready_for_live_execution": self.ready_for_live_execution,
@@ -385,13 +397,18 @@ class PreflightReport:
             f"Tasks / Repositories: {self.task_count} tasks across {self.repository_count} repos",
             f"Experiment Arms ({len(self.experiment_arms)}): {', '.join(self.experiment_arms)}",
             f"Token Budgets:        {list(self.budgets)}",
+            f"Resume Policy:        {self.resume_policy}",
             f"Planned / Done / Rem: {self.total_planned_runs} / "
             f"{self.completed_runs_existing} / {self.remaining_runs}",
             f"Model Provider:       {self.provider_name} / {self.model_identifier} "
             f"(ready={self.provider_ready}: {self.provider_detail})",
             f"Docker Runtime:       available={self.docker_available} ({self.docker_detail})",
+            f"Docker Images:        verified={self.docker_images_verified}, "
+            f"missing={len(self.docker_images_missing)}",
             f"Snapshots:            verified={self.snapshots_verified}, "
             f"missing={self.snapshots_missing}",
+            f"Spending Guard:       spent=${self.cumulative_spent_usd:.4f}, "
+            f"cap={'unset' if self.spending_cap_usd is None else f'${self.spending_cap_usd:.4f}'}",
             f"Est. Max Output Toks: {self.estimated_max_output_tokens}",
             f"Ready for Live Run:   {self.ready_for_live_execution}",
         ]

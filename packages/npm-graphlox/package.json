@@ -1,0 +1,17 @@
+{
+  "name": "graphlox",
+  "version": "0.2.0",
+  "description": "Lightweight Node.js CLI launcher for local GraphLox (Python >= 3.12 required). Preparation package — not published.",
+  "bin": {
+    "graphlox": "./bin/graphlox.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "private": true
+}

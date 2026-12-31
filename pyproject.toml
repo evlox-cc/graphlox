@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphlox"
-version = "0.1.0"
+version = "0.2.0"
 description = "An Agent-Agnostic Knowledge Graph Framework for Context Optimization in AI-Assisted Software Development"
 readme = "README.md"
 license = "Apache-2.0"
@@ -15,11 +15,19 @@ dependencies = [
     "tree-sitter-python>=0.25,<0.26",
     "networkx>=3.7,<4.0",
     "tiktoken>=0.14,<1.0",
+    "numpy>=2.0,<3.0",
+    "scipy>=1.16,<2.0",
 ]
 
 [project.optional-dependencies]
 experiments = [
     "scipy>=1.16,<2.0",
+]
+product = [
+    "mcp>=1.0,<2.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.0",
 ]
 dev = [
     "pytest>=9.0,<10.0",
@@ -33,6 +41,27 @@ graphlox = "graphlox.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+exclude = [
+    "graphlox.live_eval*",
+    "graphlox.pilot*",
+    "graphlox.benchmarks*",
+    "graphlox.adco_v13*",
+    "graphlox.product.v28*",
+    "graphlox.product.v29*",
+    "graphlox.product.v30*",
+    "graphlox.product.v31*",
+    "graphlox.product.v32*",
+    "graphlox.product.v33*",
+]
+
+[tool.setuptools.package-data]
+"graphlox.studio_product" = [
+    "studio_ui/*.html",
+    "studio_ui/*.js",
+    "studio_ui/*.css",
+    "studio_dist/*.html",
+    "studio_dist/assets/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -35,6 +35,7 @@ FROZEN_PHASE_4_SYSTEM_PROMPT = (
 )
 
 _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"sk-or-v1-[A-Za-z0-9_\-]{12,}"),
     re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}"),
     re.compile(r"sk-[A-Za-z0-9_\-]{12,}"),
     re.compile(r"AIza[0-9A-Za-z_\-]{16,}"),
@@ -597,6 +598,7 @@ class OllamaLocalProvider:
         payload: dict[str, Any] = {
             "model": self._model,
             "stream": False,
+            "keep_alive": 0,
             "messages": [
                 {"role": "system", "content": request.system_prompt},
                 {"role": "user", "content": request.user_prompt},
@@ -657,6 +659,167 @@ class OllamaLocalProvider:
         )
 
 
+class OpenRouterProvider:
+    """OpenRouter Chat Completions provider reading ``OPENROUTER_API_KEY`` strictly from env.
+
+    Pins the exact model identifier and disables automatic provider/model fallback.
+    """
+
+    def __init__(
+        self,
+        model_identifier: str = "z-ai/glm-5.3:free",
+        *,
+        api_key_env: str = "OPENROUTER_API_KEY",
+        base_url: str = "https://openrouter.ai/api/v1",
+        allow_fallbacks: bool = False,
+    ) -> None:
+        cleaned_model = model_identifier.strip()
+        if not cleaned_model:
+            raise ValueError("OpenRouterProvider requires an explicit non-empty model_identifier")
+        self._model = cleaned_model
+        self._api_key_env = api_key_env
+        base = base_url.rstrip("/")
+        self._endpoint_url = (
+            base if base.endswith("/chat/completions") else f"{base}/chat/completions"
+        )
+        self._base_url = base
+        self._allow_fallbacks = allow_fallbacks
+
+    @property
+    def provider_name(self) -> str:
+        return "openrouter"
+
+    @property
+    def model_identifier(self) -> str:
+        return self._model
+
+    @property
+    def endpoint_url(self) -> str:
+        return self._endpoint_url
+
+    def _require_key(self) -> tuple[str, CredentialRedactor]:
+        key = os.environ.get(self._api_key_env, "").strip()
+        if not key:
+            raise AuthenticationError(
+                f"Missing required environment variable {self._api_key_env!r} for OpenRouter"
+            )
+        return key, CredentialRedactor([key])
+
+    def verify_auth(self) -> ProviderPreflightResult:
+        key = os.environ.get(self._api_key_env, "").strip()
+        if not key:
+            return ProviderPreflightResult(
+                provider_name=self.provider_name,
+                model_identifier=self._model,
+                ready=False,
+                detail=f"{self._api_key_env} is unset",
+            )
+        return ProviderPreflightResult(
+            provider_name=self.provider_name,
+            model_identifier=self._model,
+            ready=True,
+            detail=f"{self._api_key_env} is present in environment (redacted)",
+        )
+
+    def generate(self, request: ModelRequest) -> ModelResponse:
+        key, redactor = self._require_key()
+        t0 = time.perf_counter()
+        headers = {
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "X-Title": "GraphLox-Phase4",
+        }
+        payload: dict[str, Any] = {
+            "model": self._model,
+            "temperature": request.inference.temperature,
+            "top_p": request.inference.top_p,
+            "seed": request.inference.seed,
+            "max_tokens": request.inference.max_tokens,
+            "provider": {"allow_fallbacks": self._allow_fallbacks},
+            "messages": [
+                {"role": "system", "content": request.system_prompt},
+                {"role": "user", "content": request.user_prompt},
+            ],
+        }
+        data, resp_headers = _http_post_json(
+            url=self._endpoint_url,
+            headers=headers,
+            payload=payload,
+            timeout_seconds=request.inference.timeout_seconds,
+            redactor=redactor,
+        )
+        latency_ms = (time.perf_counter() - t0) * 1000.0
+        choices = data.get("choices", [])
+        text = ""
+        if choices and isinstance(choices[0], dict):
+            msg = choices[0].get("message", {})
+            if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+                text = msg["content"]
+        if request.stream and request.on_chunk is not None and text:
+            request.on_chunk(text)
+
+        raw_usage = data.get("usage") if isinstance(data.get("usage"), dict) else None
+        if raw_usage is not None:
+            details = raw_usage.get("prompt_tokens_details")
+            cached_toks = (
+                int(details["cached_tokens"])
+                if isinstance(details, dict) and "cached_tokens" in details
+                else None
+            )
+            cost_val = raw_usage.get("cost")
+            billed_cost = float(cost_val) if isinstance(cost_val, (int, float)) else None
+            usage = ProviderUsage(
+                input_tokens=(
+                    int(raw_usage["prompt_tokens"]) if "prompt_tokens" in raw_usage else None
+                ),
+                output_tokens=(
+                    int(raw_usage["completion_tokens"])
+                    if "completion_tokens" in raw_usage
+                    else None
+                ),
+                cache_read_tokens=cached_toks,
+                cache_creation_tokens=None,
+                billed_cost=billed_cost,
+                cost_currency="USD" if billed_cost is not None else None,
+                usage_metadata_source="openrouter_chat_completions_api",
+            )
+        else:
+            usage = ProviderUsage(usage_metadata_source="unavailable")
+
+        req_id = data.get("id") or resp_headers.get("x-request-id")
+        return ModelResponse(
+            text=text,
+            model_identifier=self._model,
+            model_version=str(data["model"]) if data.get("model") else None,
+            request_id=str(req_id) if req_id else None,
+            usage=usage,
+            latency_ms=latency_ms,
+            raw_metadata={
+                "provider_routed": data.get("provider"),
+                "finish_reason": (
+                    choices[0].get("finish_reason")
+                    if choices and isinstance(choices[0], dict)
+                    else None
+                ),
+            },
+        )
+
+    def to_model_metadata(
+        self,
+        inference: FrozenInferenceConfig,
+        *,
+        model_version: str | None = None,
+        request_ids: tuple[str, ...] = (),
+    ) -> ModelMetadata:
+        return ModelMetadata(
+            provider=self.provider_name,
+            model_identifier=self._model,
+            model_version=model_version,
+            inference_config=inference.to_items(),
+            request_ids=request_ids,
+        )
+
+
 def create_provider(
     provider_name: str,
     model_identifier: str | None = None,
@@ -667,6 +830,8 @@ def create_provider(
         return AnthropicMessagesProvider(model_identifier or "claude-sonnet-4-20250514")
     if name == "openai":
         return OpenAIChatProvider(model_identifier or "gpt-4.1-2025-04-14")
+    if name == "openrouter":
+        return OpenRouterProvider(model_identifier or "z-ai/glm-5.3:free")
     if name == "ollama":
         return OllamaLocalProvider(model_identifier or "qwen2.5-coder:7b-instruct-q4_K_M")
     raise ValueError(f"Unsupported model provider: {provider_name!r}")

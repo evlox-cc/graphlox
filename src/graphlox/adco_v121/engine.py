@@ -32,7 +32,7 @@ from graphlox.adco_v121.models import (
     TwoZoneBudgetEnvelope,
 )
 from graphlox.adco_v121.objective import ADCOv121ObjectiveEvaluator, compute_completeness_metrics
-from graphlox.adco_v121.rendering import ADCOv121BlockTokenizer
+from graphlox.adco_v121.rendering import ADCOv121BlockTokenizer, deduplicated_edges_for_universe
 from graphlox.assembly.models import AssemblyMode
 from graphlox.interfaces import TokenizerInterface
 from graphlox.models import (
@@ -428,6 +428,7 @@ def strict_greedy_fill(
     containment_pairs: set[tuple[str, str]],
     config: ADCOv121Config,
     include_edges: bool = True,
+    use_fast_engine: bool = True,
 ) -> tuple[dict[str, ContextTier], int, str]:
     """Exact ``StrictGreedyFill`` subroutine (Spec 28 §19).
 
@@ -449,6 +450,170 @@ def strict_greedy_fill(
     used = base_z1_edges + seed_delta + notice_reserve
     universe_sorted = sorted(intel.closed_universe_ids)
     stopping_reason = "no_feasible_candidates"
+
+    if use_fast_engine:
+        # Phase 4 incremental bookkeeping: O(1) span conflict, O(|bundle|) objective & edge delta
+        conflict_adj: dict[str, list[str]] = {}
+        for a, b in containment_pairs:
+            conflict_adj.setdefault(a, []).append(b)
+            conflict_adj.setdefault(b, []).append(a)
+        t3_nodes: set[str] = {
+            sid for sid, t in state.items() if t == ContextTier.TIER_3_FULL_CODE
+        }
+        active_nodes: set[str] = {
+            sid for sid, t in state.items() if t > ContextTier.EXCLUDED
+        }
+        edge_adj: dict[str, list[tuple[str, tuple[str, str, str], int]]] = {}
+        active_edge_triples: set[tuple[str, str, str]] = set()
+        if include_edges:
+            u_all = set(universe_sorted) | set(zone1_tiers)
+            for triple, eline in deduplicated_edges_for_universe(graph, u_all):
+                u_s, _, v_s = triple
+                etok = block_tok.edge_line_tokens(eline)
+                edge_adj.setdefault(u_s, []).append((v_s, triple, etok))
+                if v_s != u_s:
+                    edge_adj.setdefault(v_s, []).append((u_s, triple, etok))
+                if u_s in active_nodes and v_s in active_nodes:
+                    active_edge_triples.add(triple)
+
+        req_best = evaluator.build_incremental_coverage(state)
+        has_matchable = bool(intel.base_intelligence.requirement_set.matchable_requirements)
+
+        while True:
+            rem = working_budget - used
+            if rem <= 0:
+                stopping_reason = "budget_exhausted"
+                break
+
+            cov = evaluator.matchable_coverage_from_best(req_best)
+            has_call_t3 = any(
+                intel.symbol_roles.get(sid) == SymbolRole.CALLABLE for sid in t3_nodes
+            )
+            if has_matchable and cov >= config.gamma_cov and has_call_t3:
+                comp = compute_completeness_metrics(state, intel.mandatory_deps_map)
+                if comp.dependency_tier2_complete:
+                    stopping_reason = "coverage_sufficiency"
+                    break
+
+            best_key: tuple[float, float, int, str, int] | None = None
+            best_bundle: dict[str, ContextTier] | None = None
+            best_dc = 0
+            had_positive_gain_move = False
+            had_budget_fitting_move = False
+
+            for sid in universe_sorted:
+                cur_t = state.get(sid, ContextTier.EXCLUDED)
+                for ell in intel.eligible_tiers.get(sid, ()):
+                    if ell <= cur_t:
+                        continue
+                    b_cand = build_strict_bundle_v121(intel, sid, ell, state)
+                    if not b_cand:
+                        continue
+
+                    # Fast exact span-conflict check
+                    conflict = False
+                    cand_t3 = [
+                        s for s, t in b_cand.items() if t == ContextTier.TIER_3_FULL_CODE
+                    ]
+                    if cand_t3:
+                        cand_t3_set = set(cand_t3)
+                        for s in cand_t3:
+                            for partner in conflict_adj.get(s, ()):
+                                if partner in t3_nodes or (partner in cand_t3_set and partner != s):
+                                    conflict = True
+                                    break
+                            if conflict:
+                                break
+                    if conflict:
+                        continue
+
+                    # Fast exact incremental token cost (blocks + induced edges)
+                    dc = 0
+                    newly_active: set[str] | None = None
+                    for b_sid, new_t in b_cand.items():
+                        old_t = state.get(b_sid, ContextTier.EXCLUDED)
+                        if new_t <= old_t:
+                            continue
+                        z_t = zone1_tiers.get(b_sid, ContextTier.EXCLUDED)
+                        z_bid = zone1_block_ids.get(b_sid)
+                        old_c = (
+                            block_tok.zone2_block_tokens(
+                                graph, b_sid, old_t, zone1_tier=z_t, zone1_block_id=z_bid
+                            )
+                            if old_t > z_t
+                            else 0
+                        )
+                        new_c = (
+                            block_tok.zone2_block_tokens(
+                                graph, b_sid, new_t, zone1_tier=z_t, zone1_block_id=z_bid
+                            )
+                            if new_t > z_t
+                            else 0
+                        )
+                        dc += new_c - old_c
+                        if old_t == ContextTier.EXCLUDED:
+                            if newly_active is None:
+                                newly_active = {b_sid}
+                            else:
+                                newly_active.add(b_sid)
+
+                    if include_edges and newly_active:
+                        seen_new_edges: set[tuple[str, str, str]] = set()
+                        for n_sid in newly_active:
+                            for other_sid, triple, etok in edge_adj.get(n_sid, ()):
+                                if (
+                                    triple not in active_edge_triples
+                                    and triple not in seen_new_edges
+                                    and (other_sid in active_nodes or other_sid in newly_active)
+                                ):
+                                    seen_new_edges.add(triple)
+                                    dc += etok
+
+                    if dc <= 0 or dc > rem:
+                        continue
+                    had_budget_fitting_move = True
+                    df = evaluator.marginal_gain_incremental(state, req_best, b_cand)
+                    if df <= 0.0:
+                        continue
+                    had_positive_gain_move = True
+                    density = df / dc
+                    if density < config.epsilon_util:
+                        continue
+                    key = (-density, -df, dc, sid, int(ell))
+                    if best_key is None or key < best_key:
+                        best_key = key
+                        best_bundle = b_cand
+                        best_dc = dc
+
+            if best_bundle is None:
+                if not had_budget_fitting_move:
+                    stopping_reason = "budget_exhausted"
+                elif had_positive_gain_move:
+                    stopping_reason = "marginal_utility_floor"
+                else:
+                    stopping_reason = "no_positive_gain"
+                break
+
+            # Commit accepted bundle to incremental trackers
+            new_act: list[str] = []
+            for b_sid, new_t in best_bundle.items():
+                old_t = state.get(b_sid, ContextTier.EXCLUDED)
+                if new_t > old_t:
+                    state[b_sid] = new_t
+                    if new_t == ContextTier.TIER_3_FULL_CODE:
+                        t3_nodes.add(b_sid)
+                    if old_t == ContextTier.EXCLUDED:
+                        active_nodes.add(b_sid)
+                        new_act.append(b_sid)
+            if include_edges and new_act:
+                for n_sid in new_act:
+                    for other_sid, triple, _ in edge_adj.get(n_sid, ()):
+                        if other_sid in active_nodes:
+                            active_edge_triples.add(triple)
+            evaluator.update_incremental_coverage(req_best, best_bundle)
+            used += best_dc
+
+        return state, used, stopping_reason
 
     while True:
         rem = working_budget - used

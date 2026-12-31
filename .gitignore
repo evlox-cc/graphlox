@@ -58,3 +58,12 @@ experiments/results/*/
 *.parquet
 *.sqlite
 *.db
+
+# Studio, SQLite WAL/SHM, locks, and local GraphLox state
+*.sqlite-wal
+*.sqlite-shm
+*.lock
+.graphlox/
+studio/node_modules/
+studio/dist/
+src/graphlox/studio_product/studio_dist/

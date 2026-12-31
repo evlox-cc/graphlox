@@ -5,14 +5,27 @@ core canonical models, ADCO v1.1 optimization, UDD-1 two-zone context assembly,
 and agent-agnostic delivery contracts.
 """
 
-from graphlox.adco_v121 import (
-    ADCOv121Assembler,
-    ADCOv121Config,
-    ADCOv121Optimizer,
-    ADCOv121Result,
-    AlgorithmVersion,
-    SolverRegime,
+_ADCO_V121_EXPORTS = frozenset(
+    {
+        "ADCOv121Assembler",
+        "ADCOv121Config",
+        "ADCOv121Optimizer",
+        "ADCOv121Result",
+        "AlgorithmVersion",
+        "SolverRegime",
+    }
 )
+
+
+def __getattr__(name: str) -> object:
+    if name in _ADCO_V121_EXPORTS:
+        import importlib
+
+        mod = importlib.import_module("graphlox.adco_v121")
+        val = getattr(mod, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 from graphlox.api import (
     FileSystemSourceHashProvider,
     GraphLoxConfig,
@@ -71,7 +84,7 @@ from graphlox.models import (
 )
 from graphlox.optimization import ADCOConfig, ADCOOptimizer
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "SCHEMA_VERSION",

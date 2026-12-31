@@ -39,12 +39,22 @@ class ADCOv121ObjectiveEvaluator:
         self._matchable = self._requirements.matchable_requirements
         self._matchable_weight_sum = sum(r.weight for r in self._matchable)
         self._total_weight_sum = sum(r.weight for r in self._requirements.requirements)
+        self._matchable_weights: dict[str, float] = {r.req_id: r.weight for r in self._matchable}
 
         # Map symbol_id -> {req_id: score} STRICTLY for candidates in C (zero for C_ext \ C).
         self._sym_req_scores: dict[str, dict[str, float]] = {}
+        self._sym_matchable_pairs: dict[str, tuple[tuple[str, float, float], ...]] = {}
         for sid, feat in self._features.items():
             if sid in self._c_set:
-                self._sym_req_scores[sid] = dict(feat.requirement_matches)
+                rmap = dict(feat.requirement_matches)
+                self._sym_req_scores[sid] = rmap
+                mpairs = tuple(
+                    (rid, sc, self._matchable_weights[rid])
+                    for rid, sc in rmap.items()
+                    if sc > 0.0 and rid in self._matchable_weights
+                )
+                if mpairs:
+                    self._sym_matchable_pairs[sid] = mpairs
 
     @property
     def config(self) -> ADCOv121Config:
@@ -136,6 +146,91 @@ class ADCOv121ObjectiveEvaluator:
         if not changed:
             return 0.0
         return self.evaluate(merged) - self.evaluate(state)
+
+    def build_incremental_coverage(self, state: Mapping[str, ContextTier]) -> dict[str, float]:
+        """Initialize per-requirement max coverage vector ``best[req_id]`` for *state*."""
+        best: dict[str, float] = {r.req_id: 0.0 for r in self._matchable}
+        if not best:
+            return best
+        for sid, tier in state.items():
+            if tier == ContextTier.EXCLUDED:
+                continue
+            mpairs = self._sym_matchable_pairs.get(sid)
+            if not mpairs:
+                continue
+            eta_t = self._eta[int(tier)]
+            for rid, sc, _ in mpairs:
+                val = eta_t * sc
+                if val > best[rid]:
+                    best[rid] = val
+        return best
+
+    def matchable_coverage_from_best(self, req_best: Mapping[str, float]) -> float:
+        """Compute exact ``Cov_match(S, R_1_2)`` from incremental ``req_best``."""
+        if not self._matchable or self._matchable_weight_sum <= 0.0:
+            return 0.0
+        covered_sum = sum(r.weight * req_best.get(r.req_id, 0.0) for r in self._matchable)
+        return covered_sum / self._matchable_weight_sum
+
+    def marginal_gain_incremental(
+        self,
+        state: Mapping[str, ContextTier],
+        req_best: Mapping[str, float],
+        bundle: Mapping[str, ContextTier],
+    ) -> float:
+        """O(|bundle|) exact marginal gain mathematically equivalent to ``marginal_gain``."""
+        delta_node = 0.0
+        touched: dict[str, float] = {}
+        changed = False
+
+        for sid, new_tier in bundle.items():
+            old_tier = state.get(sid, ContextTier.EXCLUDED)
+            if new_tier <= old_tier:
+                continue
+            changed = True
+            if sid not in self._c_set:
+                continue
+            delta_node += self.node_utility(sid, new_tier) - self.node_utility(sid, old_tier)
+            mpairs = self._sym_matchable_pairs.get(sid)
+            if mpairs:
+                eta_new = self._eta[int(new_tier)]
+                for rid, sc, _ in mpairs:
+                    val = eta_new * sc
+                    prev_best = touched.get(rid, req_best.get(rid, 0.0))
+                    if val > prev_best:
+                        touched[rid] = val
+
+        if not changed:
+            return 0.0
+        if not touched or self._matchable_weight_sum <= 0.0:
+            return delta_node
+
+        delta_cov_num = 0.0
+        for rid, new_best in touched.items():
+            old_best = req_best.get(rid, 0.0)
+            if new_best > old_best:
+                delta_cov_num += self._matchable_weights[rid] * (new_best - old_best)
+        return delta_node + self._config.w_cov * (delta_cov_num / self._matchable_weight_sum)
+
+    def update_incremental_coverage(
+        self,
+        req_best: dict[str, float],
+        bundle: Mapping[str, ContextTier],
+    ) -> None:
+        """Update ``req_best`` in-place after accepting *bundle*."""
+        if not req_best:
+            return
+        for sid, new_tier in bundle.items():
+            if new_tier == ContextTier.EXCLUDED:
+                continue
+            mpairs = self._sym_matchable_pairs.get(sid)
+            if not mpairs:
+                continue
+            eta_new = self._eta[int(new_tier)]
+            for rid, sc, _ in mpairs:
+                val = eta_new * sc
+                if val > req_best[rid]:
+                    req_best[rid] = val
 
 
 def compute_completeness_metrics(

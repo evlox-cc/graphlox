@@ -438,3 +438,74 @@ def test_cli_eval_commands_validate_plan_dry_run_and_provider_check(
     assert out_dry["dry_run"] is True
     assert out_dry["attempted"] == 0
     assert out_dry["preflight"]["ready_for_live_execution"] is False
+
+
+def test_docker_runner_p0_test_patch_conda_and_fail_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """P0 regression test: conda testbed activation, test_patch ordering, and fail-closed guard."""
+    task = _make_task("org__repo-p0")
+    model_patch = (
+        "diff --git a/core.py b/core.py\n--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-x=1\n+x=2\n"
+    )
+    eval_test_patch = (
+        "diff --git a/tests/test_core.py b/tests/test_core.py\n"
+        "--- a/tests/test_core.py\n+++ b/tests/test_core.py\n"
+        "@@ -1 +1 @@\n-assert True\n+assert compute_val() == 2\n"
+    )
+
+    monkeypatch.setattr("shutil.which", lambda _: "/usr/local/bin/docker")
+    captured_cmds: list[list[str]] = []
+
+    def _fake_subproc(cmd: list[str], **kwargs: Any) -> Any:
+        captured_cmds.append(cmd)
+        if cmd[1] == "info":
+            return subprocess.CompletedProcess(cmd, 0, stdout="29.10.2\n", stderr="")
+        if cmd[1] == "rm":
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        # Simulate genuine failing FAIL_TO_PASS test for a no-op/wrong patch
+        return subprocess.CompletedProcess(cmd, 1, stdout="1 failed", stderr="")
+
+    monkeypatch.setattr("subprocess.run", _fake_subproc)
+
+    runner = SubprocessDockerRunner(
+        test_patches={"org__repo-p0": eval_test_patch},
+        require_test_patch=True,
+    )
+    res = runner.validate_patch(task=task, patch_text=model_patch, timeout_seconds=10.0)
+    assert res.validation.docker_execution_status == DockerExecutionStatus.TEST_FAILED
+    assert res.validation.failure_classification == FailureCategory.AGENT_TEST_FAILED
+    assert res.validation.test_outcome is False
+
+    run_cmd = next(c for c in captured_cmds if c[1] == "run")
+    assert any(":/tmp/graphlox_test_patch.diff:ro" in arg for arg in run_cmd)
+    inner_script = run_cmd[-1]
+    pos_conda = inner_script.index("source /opt/miniconda3/bin/activate testbed")
+    pos_model = inner_script.index("git apply /tmp/graphlox_patch.diff")
+    pos_tpatch = inner_script.index("git apply /tmp/graphlox_test_patch.diff")
+    pos_cmd = inner_script.index(task.test_command)
+    assert pos_conda < pos_model < pos_tpatch < pos_cmd
+
+    # Missing test_patch with require_test_patch=True must fail closed (never silently pass)
+    missing_task = _make_task("org__repo-missing-tp")
+    res_missing = runner.validate_patch(task=missing_task, patch_text=model_patch)
+    assert (
+        res_missing.validation.docker_execution_status
+        == DockerExecutionStatus.CONTAINER_STARTUP_FAILED
+    )
+    assert res_missing.validation.test_outcome is None
+
+    # Exit code 98 (test_patch apply failure) must be classified as infra error, not agent failure
+    def _fake_rc98(cmd: list[str], **kwargs: Any) -> Any:
+        if cmd[1] == "info":
+            return subprocess.CompletedProcess(cmd, 0, stdout="29.10.2\n", stderr="")
+        if cmd[1] == "rm":
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        return subprocess.CompletedProcess(cmd, 98, stdout="", stderr="test_patch apply error")
+
+    monkeypatch.setattr("subprocess.run", _fake_rc98)
+    res_98 = runner.validate_patch(task=task, patch_text=model_patch)
+    assert (
+        res_98.validation.docker_execution_status
+        == DockerExecutionStatus.CONTAINER_STARTUP_FAILED
+    )
+    assert res_98.validation.failure_classification == FailureCategory.CONTAINER_STARTUP_FAILED
+    assert res_98.validation.test_outcome is None

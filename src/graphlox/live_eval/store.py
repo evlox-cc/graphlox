@@ -17,11 +17,20 @@ import json
 import os
 import tempfile
 import threading
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 from graphlox.live_eval.providers import CredentialRedactor
 from graphlox.live_eval.schema import AttemptArtifactRefs, LiveRunRecord, RunStatus
+
+
+class ResumePolicy(StrEnum):
+    """Explicit resume policy controlling which previously attempted keys are skipped."""
+
+    SKIP_COMPLETED_ONLY = "skip_completed_only"  # Frozen Phase 4 compatibility default
+    SKIP_ALL_ATTEMPTED = "skip_all_attempted"  # Prevents silent retries of TIMED_OUT/FAILED cells
+    SKIP_TERMINAL_NON_INFRA = "skip_terminal_non_infra"  # Allows retries only for INFRASTRUCTURE_ERROR
 
 
 def _atomic_write_text(target: Path, content: str) -> None:
@@ -115,19 +124,51 @@ class LiveEvalResultStore:
 
     def completed_run_keys(self) -> set[tuple[str, str, int]]:
         """Return ``(task_id, arm, budget)`` keys that already reached ``RunStatus.COMPLETED``."""
+        return self.resumable_skip_keys(policy=ResumePolicy.SKIP_COMPLETED_ONLY)
+
+    def resumable_skip_keys(
+        self,
+        *,
+        policy: ResumePolicy = ResumePolicy.SKIP_COMPLETED_ONLY,
+    ) -> set[tuple[str, str, int]]:
+        """Return ``(task_id, arm, budget)`` keys to skip under an explicit :class:`ResumePolicy`."""
         keys: set[tuple[str, str, int]] = set()
         for rec in self.load_raw_records():
-            if rec.get("run_status") == RunStatus.COMPLETED.value:
-                ident = rec.get("identity", {})
-                ret = rec.get("retrieval") or {}
-                keys.add(
-                    (
-                        str(ident.get("task_id", "")),
-                        str(ident.get("experiment_arm", "")),
-                        int(ret.get("token_budget", 0)),
-                    )
-                )
+            st = rec.get("run_status")
+            ident = rec.get("identity", {})
+            ret = rec.get("retrieval") or {}
+            key = (
+                str(ident.get("task_id", "")),
+                str(ident.get("experiment_arm", "")),
+                int(ret.get("token_budget", 0)),
+            )
+            if policy == ResumePolicy.SKIP_COMPLETED_ONLY:
+                if st == RunStatus.COMPLETED.value:
+                    keys.add(key)
+            elif policy == ResumePolicy.SKIP_ALL_ATTEMPTED:
+                keys.add(key)
+            elif policy == ResumePolicy.SKIP_TERMINAL_NON_INFRA:
+                if st in (
+                    RunStatus.COMPLETED.value,
+                    RunStatus.TIMED_OUT.value,
+                    RunStatus.FAILED.value,
+                ):
+                    keys.add(key)
         return keys
+
+    def latest_status_by_key(self) -> dict[tuple[str, str, int], str]:
+        """Return the latest recorded ``run_status`` for every ``(task_id, arm, budget)``."""
+        latest: dict[tuple[str, str, int], str] = {}
+        for rec in self.load_raw_records():
+            ident = rec.get("identity", {})
+            ret = rec.get("retrieval") or {}
+            key = (
+                str(ident.get("task_id", "")),
+                str(ident.get("experiment_arm", "")),
+                int(ret.get("token_budget", 0)),
+            )
+            latest[key] = str(rec.get("run_status", ""))
+        return latest
 
     def attempt_count_for(self, task_id: str, arm: str, budget: int) -> int:
         """Count existing attempts for ``(task_id, arm, budget)`` to assign next attempt number."""

@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GraphLox Studio — by EVLOX</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --radius: 8px;
+    --radius-sm: 5px;
+    --sidebar-w: 232px;
+    --topbar-h: 54px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b0d11;
+    --bg-elev: #11151c;
+    --bg-hover: #171c26;
+    --bg-subtle: #0e1218;
+    --border: #222936;
+    --border-strong: #323c4e;
+    --text: #e6eaf2;
+    --text-muted: #8b95a7;
+    --text-dim: #636e82;
+    --accent: #5e8bff;
+    --accent-soft: rgba(94, 139, 255, 0.14);
+    --green: #38c172;
+    --green-soft: rgba(56, 193, 114, 0.14);
+    --amber: #f0ad4e;
+    --amber-soft: rgba(240, 173, 78, 0.14);
+    --red: #ef5b5b;
+    --red-soft: rgba(239, 91, 91, 0.14);
+    --canvas-bg: #080a0e;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f7f8fa;
+    --bg-elev: #ffffff;
+    --bg-hover: #f0f2f6;
+    --bg-subtle: #f2f4f8;
+    --border: #e1e5ed;
+    --border-strong: #c8d0de;
+    --text: #151b26;
+    --text-muted: #566073;
+    --text-dim: #7b8496;
+    --accent: #2f62f0;
+    --accent-soft: rgba(47, 98, 240, 0.1);
+    --green: #18864b;
+    --green-soft: rgba(24, 134, 75, 0.1);
+    --amber: #b36b00;
+    --amber-soft: rgba(179, 107, 0, 0.1);
+    --red: #c93333;
+    --red-soft: rgba(201, 51, 51, 0.1);
+    --canvas-bg: #fcfdff;
+    --shadow: 0 6px 20px rgba(21, 27, 38, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: var(--bg-elev); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+  }
+  .brand {
+    height: var(--topbar-h); padding: 0 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600; letter-spacing: -0.02em; font-size: 14px;
+  }
+  .brand svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .brand-tag {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    color: var(--text-dim); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 5px; letter-spacing: 0.04em;
+  }
+  nav { flex: 1; padding: 10px 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  .nav-btn {
+    width: 100%; display: flex; align-items: center; gap: 9px;
+    padding: 7px 10px; border-radius: var(--radius-sm);
+    background: transparent; border: none; color: var(--text-muted);
+    font: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; text-align: left; transition: background 0.12s, color 0.12s;
+  }
+  .nav-btn:hover { background: var(--bg-hover); color: var(--text); }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+  .nav-btn svg { width: 15px; height: 15px; opacity: 0.85; flex-shrink: 0; }
+  .sidebar-footer {
+    padding: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px; font-size: 12px;
+  }
+  .repo-pill {
+    padding: 7px 9px; border-radius: var(--radius-sm);
+    background: var(--bg-subtle); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .repo-pill-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .repo-pill-sub { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 11px; }
+  .evlox-foot { text-align: center; font-size: 11px; color: var(--text-dim); }
+  .evlox-foot a { color: var(--text-muted); text-decoration: none; }
+  .evlox-foot a:hover { color: var(--accent); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); display: inline-block; }
+  .dot.ok { background: var(--green); }
+  .dot.warn { background: var(--amber); }
+  .dot.err { background: var(--red); }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .topbar {
+    height: var(--topbar-h); flex-shrink: 0;
+    background: var(--bg-elev); border-bottom: 1px solid var(--border);
+    padding: 0 18px; display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .topbar-meta { color: var(--text-dim); font-size: 11.5px; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; }
+  .topbar-spacer { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg-elev);
+    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: border-color 0.12s, background 0.12s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px; }
+  .content.graph-mode { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+
+  .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 1180px) { .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 960px) {
+    .grid-4, .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .sidebar { width: 196px; }
+  }
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .card-title {
+    font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 10px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .kpi-val { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+  .kpi-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge-ok { background: var(--green-soft); color: var(--green); }
+  .badge-warn { background: var(--amber-soft); color: var(--amber); }
+  .badge-err { background: var(--red-soft); color: var(--red); }
+  .badge-accent { background: var(--accent-soft); color: var(--accent); }
+  .badge-muted { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
+
+  .banner {
+    border-radius: var(--radius); padding: 13px 16px; margin-bottom: 16px;
+    border: 1px solid var(--border); background: var(--bg-elev);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .banner.warn { border-color: var(--amber); background: var(--amber-soft); }
+  .banner.info { border-color: var(--accent); background: var(--accent-soft); }
+  .banner.err { border-color: var(--red); background: var(--red-soft); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; padding: 8px 10px; font-weight: 600; font-size: 11px;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: var(--bg-hover); }
+  .mono { font-family: var(--font-mono); font-size: 12px; }
+  .muted { color: var(--text-muted); }
+  .dim { color: var(--text-dim); }
+  .empty { padding: 32px 18px; text-align: center; color: var(--text-muted); font-size: 13px; }
+  .empty h3 { margin: 0 0 6px 0; color: var(--text); font-size: 15px; }
+
+  .input, select, textarea {
+    background: var(--bg-subtle); border: 1px solid var(--border);
+    color: var(--text); border-radius: var(--radius-sm);
+    padding: 6px 10px; font: inherit; font-size: 12.5px; outline: none;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg-elev);
+  }
+  .split { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .canvas-wrap { position: relative; flex: 1; background: var(--canvas-bg); min-width: 0; overflow: hidden; }
+  canvas#graph-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas#graph-canvas:active { cursor: grabbing; }
+  .canvas-hud {
+    position: absolute; bottom: 12px; left: 12px;
+    display: flex; gap: 6px; align-items: center;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 4px 8px; font-size: 11px; color: var(--text-muted);
+  }
+  .inspector {
+    width: 340px; flex-shrink: 0; border-left: 1px solid var(--border);
+    background: var(--bg-elev); overflow-y: auto; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  pre.code {
+    margin: 0; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--bg-subtle); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+    overflow: auto; max-height: 360px; white-space: pre; color: var(--text);
+  }
+  .bar-track { height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.2s; }
+  .lang-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+  .lang-name { width: 104px; font-family: var(--font-mono); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lang-count { width: 46px; text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .form-row label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 999;
+    padding: 9px 14px; border-radius: var(--radius-sm);
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow); font-size: 12.5px;
+    opacity: 0; pointer-events: none; transform: translateY(6px);
+    transition: opacity 0.16s, transform 0.16s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+  .link-btn:hover { text-decoration: underline; }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; gap: 8px; }
+  .kv span:first-child { color: var(--text-dim); }
+  .kv span:last-child { font-family: var(--font-mono); text-align: right; word-break: break-all; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill-btn {
+    background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 2px 8px; font-size: 11px; font-family: var(--font-mono); cursor: pointer;
+  }
+  .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .not-measured {
+    padding: 13px; border-radius: var(--radius-sm);
+    background: var(--bg-subtle); border: 1px dashed var(--border-strong);
+    color: var(--text-muted); font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)">
+        <circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+        <path d="M7.2 7.2 10.6 15.8M16.8 7.2 13.4 15.8M7.5 6h9"/>
+      </svg>
+      <span>GraphLox</span>
+      <span class="brand-tag" id="sb-ver">STUDIO</span>
+    </div>
+    <nav id="nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+      </button>
+      <button class="nav-btn" data-view="graph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1 15.7 16.9"/></svg>
+        Code Graph
+      </button>
+      <button class="nav-btn" data-view="symbols">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
+        Symbols
+      </button>
+      <button class="nav-btn" data-view="dependencies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9"/></svg>
+        Dependencies
+      </button>
+      <button class="nav-btn" data-view="context">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        Task Context
+      </button>
+      <button class="nav-btn" data-view="metrics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>
+        Context Metrics
+      </button>
+      <button class="nav-btn" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg>
+        Task History
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        Settings
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="repo-pill">
+        <span class="repo-pill-name" id="sb-repo-name">Loading…</span>
+        <span class="repo-pill-sub"><span class="dot" id="sb-dot"></span><span id="sb-status">Connecting</span></span>
+      </div>
+      <button class="btn btn-sm" id="theme-toggle" style="justify-content:center">Switch to Light Theme</button>
+      <div class="evlox-foot">GraphLox by <a href="https://evlox.cc" target="_blank" rel="noreferrer">EVLOX</a></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title" id="topbar-title">Overview</span>
+      <span class="topbar-meta" id="topbar-meta"></span>
+      <span class="badge badge-muted" id="topbar-indexed-badge" style="display:none"></span>
+      <span class="topbar-spacer"></span>
+      <input id="quick-search" class="input" placeholder="Search symbols… (Enter)" style="width:200px" aria-label="Quick symbol search" />
+      <button class="btn btn-sm btn-primary" id="btn-reindex">Index</button>
+      <button class="btn btn-sm" id="btn-refresh" title="Refresh current view">Refresh</button>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const state = {
+    view: "overview",
+    repo: null,
+    selectedTaskId: null,
+    lastRetrieval: null,
+    depTarget: "",
+    graph: {
+      level: "module", module: null, entity_type: "", relationship_type: "", search: "",
+      nodes: [], edges: [], total_nodes: 0, truncated: false,
+      selectedNode: null, simNodes: [], cam: { x: 0, y: 0, z: 1 }
+    },
+    symbols: { query: "", file_path: "", entity_type: "", offset: 0, limit: 40, selectedId: null },
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtTime = (iso) => iso ? new Date(iso).toLocaleString() : "Never";
+  const fmtNum = (n) => (n === null || n === undefined) ? "—" : Number(n).toLocaleString();
+
+  function toast(msg, ms = 2800) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), ms);
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+      ...opts,
+    });
+    const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  // Theme
+  const savedTheme = localStorage.getItem("graphlox_theme") || "dark";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  function syncThemeBtn() {
+    const cur = document.documentElement.getAttribute("data-theme");
+    $("#theme-toggle").textContent = cur === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme";
+  }
+  syncThemeBtn();
+  $("#theme-toggle").onclick = () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("graphlox_theme", next);
+    syncThemeBtn();
+    if (state.view === "graph") drawGraph();
+  };
+
+  async function loadRepoMeta() {
+    try {
+      const r = await api("/api/repository");
+      state.repo = r;
+      $("#sb-repo-name").textContent = r.name || "Repository";
+      $("#sb-ver").textContent = r.version ? `v${r.version}` : "STUDIO";
+      $("#topbar-meta").textContent = r.root_path || "";
+      const dot = $("#sb-dot");
+      dot.className = "dot " + (r.status === "indexed" ? "ok" : r.status === "corrupted" ? "err" : "warn");
+      $("#sb-status").textContent = r.status === "indexed" ? `${fmtNum(r.files_indexed)} files indexed` : r.status;
+      $("#btn-reindex").textContent = r.indexed ? "Re-index" : "Index";
+      const badge = $("#topbar-indexed-badge");
+      badge.style.display = "inline-flex";
+      badge.className = "badge " + (r.status === "indexed" ? "badge-ok" : r.status === "corrupted" ? "badge-err" : "badge-warn");
+      badge.textContent = r.indexed ? `Indexed · ${fmtTime(r.last_indexed_at_utc)}` : "Not indexed";
+    } catch (err) {
+      $("#sb-status").textContent = "API unavailable";
+      $("#sb-dot").className = "dot err";
+      toast(`API error: ${err.message}`, 4000);
+    }
+  }
+
+  function setView(view) {
+    state.view = view;
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    const labels = {
+      overview: "Overview", graph: "Code Graph", symbols: "Symbols",
+      dependencies: "Dependencies", context: "Task Context",
+      metrics: "Context Metrics", tasks: "Task History", settings: "Settings"
+    };
+    $("#topbar-title").textContent = labels[view] || view;
+    const content = $("#content");
+    content.className = "content" + (view === "graph" ? " graph-mode" : "");
+    renderView();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+  $("#btn-refresh").onclick = async () => { await loadRepoMeta(); await renderView(); };
+  $("#quick-search").onkeydown = (e) => {
+    if (e.key === "Enter") {
+      state.symbols.query = e.target.value.trim();
+      state.symbols.offset = 0;
+      setView("symbols");
+    }
+  };
+
+  $("#btn-reindex").onclick = async () => {
+    const btn = $("#btn-reindex");
+    btn.disabled = true; btn.textContent = "Indexing…";
+    try {
+      const res = await api("/api/index", { method: "POST", body: JSON.stringify({ force_full: false }) });
+      toast(`Indexed ${res.files_indexed} files, ${res.symbols_count} symbols (${res.mode}, ${res.duration_ms} ms)`);
+      await loadRepoMeta();
+      await renderView();
+    } catch (err) { toast(`Index failed: ${err.message}`, 4000); }
+    finally { btn.disabled = false; btn.textContent = state.repo?.indexed ? "Re-index" : "Index"; }
+  };
+
+  async function renderView() {
+    const el = $("#content");
+    try {
+      if (state.view === "overview") return await renderOverview(el);
+      if (state.view === "graph") return await renderGraph(el);
+      if (state.view === "symbols") return await renderSymbols(el);
+      if (state.view === "dependencies") return await renderDependencies(el);
+      if (state.view === "context") return await renderContext(el);
+      if (state.view === "metrics") return await renderMetrics(el);
+      if (state.view === "tasks") return await renderTasks(el);
+      if (state.view === "settings") return await renderSettings(el);
+    } catch (err) {
+      el.innerHTML = `<div class="banner err"><div><strong>Error:</strong> ${esc(err.message)}</div><button class="btn btn-sm" id="err-retry">Retry</button></div>`;
+      if ($("#err-retry")) $("#err-retry").onclick = () => renderView();
+    }
+  }
+
+  function renderDistBar(title, entries) {
+    const total = entries.reduce((s, [, c]) => s + c, 0) || 1;
+    if (!entries.length) return `<div class="card"><div class="card-title">${esc(title)}</div><div class="muted">No data indexed yet.</div></div>`;
+    return `<div class="card">
+      <div class="card-title"><span>${esc(title)}</span><span class="dim">${entries.length} types</span></div>
+      ${entries.slice(0, 8).map(([k, c]) => `
+        <div class="lang-row">
+          <span class="lang-name" title="${esc(k)}">${esc(k)}</span>
+          <div class="bar-track" style="flex:1"><div class="bar-fill" style="width:${Math.max(2, (c / total) * 100)}%"></div></div>
+          <span class="lang-count">${fmtNum(c)}</span>
+        </div>`).join("")}
+    </div>`;
+  }
+
+  // 1. OVERVIEW
+  async function renderOverview(el) {
+    const [repo, tasks] = await Promise.all([api("/api/repository"), api("/api/tasks?limit=6")]);
+    state.repo = repo;
+    const nbk = repo.nodes_by_kind || {};
+    const ebk = repo.edges_by_kind || {};
+    const classesCnt = nbk.class || 0;
+    const funcsCnt = (nbk.function || 0) + (nbk.method || 0);
+    const langs = Object.entries(repo.languages || {}).sort((a, b) => b[1] - a[1]);
+    const symDist = Object.entries(nbk).filter(([k]) => !["repository", "directory", "external_dependency"].includes(k)).sort((a, b) => b[1] - a[1]);
+    const relDist = Object.entries(ebk).sort((a, b) => b[1] - a[1]);
+
+    let banner = "";
+    if (repo.status === "corrupted") {
+      banner = `<div class="banner err"><div><strong>Graph database corrupted.</strong> Run a full rebuild to recover.</div><button class="btn btn-primary btn-sm" id="ov-full-idx">Full Rebuild</button></div>`;
+    } else if (!repo.indexed) {
+      banner = `<div class="banner info"><div><strong>Repository not indexed yet.</strong> Click <strong>Index Repository</strong> to build the dependency graph and unlock retrieval.</div><button class="btn btn-primary btn-sm" id="ov-idx">Index Repository</button></div>`;
+    }
+
+    el.innerHTML = `
+      ${banner}
+      <div class="grid-6">
+        <div class="card"><div class="card-title">Files</div><div class="kpi-val">${fmtNum(repo.files_indexed)}</div><div class="kpi-sub">${esc(repo.status)}</div></div>
+        <div class="card"><div class="card-title">Symbols</div><div class="kpi-val">${fmtNum(repo.symbols_count)}</div><div class="kpi-sub">Nodes: ${fmtNum(repo.nodes_count)}</div></div>
+        <div class="card"><div class="card-title">Classes</div><div class="kpi-val">${fmtNum(classesCnt)}</div><div class="kpi-sub">Indexed types</div></div>
+        <div class="card"><div class="card-title">Functions</div><div class="kpi-val">${fmtNum(funcsCnt)}</div><div class="kpi-sub">Functions & methods</div></div>
+        <div class="card"><div class="card-title">Relationships</div><div class="kpi-val">${fmtNum(repo.relationships_count)}</div><div class="kpi-sub">Graph edges</div></div>
+        <div class="card"><div class="card-title">Index Duration</div><div class="kpi-val">${repo.last_index_duration_ms != null ? `${repo.last_index_duration_ms} ms` : "—"}</div><div class="kpi-sub">${esc(repo.last_index_mode || "not run")}</div></div>
+      </div>
+      <div class="grid-2">
+        ${renderDistBar("Symbol Distribution", symDist)}
+        ${renderDistBar("Relationship Distribution", relDist)}
+      </div>
+      <div class="grid-2">
+        ${renderDistBar("Languages", langs)}
+        <div class="card">
+          <div class="card-title"><span>Major Modules</span><button class="link-btn" id="ov-open-graph">Open Code Graph →</button></div>
+          ${(repo.major_modules || []).length ? `
+            <table><thead><tr><th>Module</th><th style="text-align:right">Files</th><th style="text-align:right">Symbols</th></tr></thead><tbody>
+              ${repo.major_modules.slice(0, 8).map((m) => `
+                <tr class="clickable" data-mod="${esc(m.module)}">
+                  <td class="mono">${esc(m.module)}</td>
+                  <td style="text-align:right">${m.files}</td>
+                  <td style="text-align:right">${m.symbols}</td>
+                </tr>`).join("")}
+            </tbody></table>` : `<div class="muted">No modules indexed yet.</div>`}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Recent Task Retrievals</span><button class="link-btn" id="ov-open-ctx">Open Task Context →</button></div>
+        ${(tasks.items || []).length ? `
+          <table><thead><tr><th>Task</th><th>Engine</th><th>Status</th><th>Tokens</th><th>Duration</th><th>Time</th></tr></thead><tbody>
+            ${tasks.items.map((t) => `
+              <tr class="clickable" data-tid="${esc(t.task_id)}">
+                <td>${esc(t.title)}</td>
+                <td class="mono">${esc(t.engine || "—")}</td>
+                <td><span class="badge ${t.status === "success" ? "badge-ok" : t.status === "empty" ? "badge-warn" : "badge-err"}">${esc(t.status || "—")}</span></td>
+                <td class="mono">${fmtNum(t.tokens_used)} / ${fmtNum(t.token_budget)}</td>
+                <td class="mono">${t.duration_ms != null ? `${t.duration_ms} ms` : "—"}</td>
+                <td class="dim">${esc(fmtTime(t.created_at_utc))}</td>
+              </tr>`).join("")}
+          </tbody></table>` : `<div class="empty">No task retrievals recorded yet. Open <strong>Task Context</strong> to query this repository.</div>`}
+      </div>`;
+    if ($("#ov-idx")) $("#ov-idx").onclick = () => $("#btn-reindex").click();
+    if ($("#ov-full-idx")) $("#ov-full-idx").onclick = async () => {
+      await api("/api/index", { method: "POST", body: JSON.stringify({ force_full: true }) });
+      await loadRepoMeta(); await renderView();
+    };
+    $("#ov-open-graph").onclick = () => setView("graph");
+    $("#ov-open-ctx").onclick = () => setView("context");
+    el.querySelectorAll("tr[data-mod]").forEach((tr) => {
+      tr.onclick = () => { state.graph.level = "file"; state.graph.module = tr.dataset.mod; state.graph.selectedNode = null; setView("graph"); };
+    });
+    el.querySelectorAll("tr[data-tid]").forEach((tr) => {
+      tr.onclick = () => { state.selectedTaskId = tr.dataset.tid; state.lastRetrieval = null; setView("context"); };
+    });
+  }
+
+  // 2. CODE GRAPH
+  async function renderGraph(el) {
+    el.innerHTML = `
+      <div class="toolbar">
+        <select id="g-level">
+          <option value="module" ${state.graph.level === "module" ? "selected" : ""}>Modules (Aggregated)</option>
+          <option value="file" ${state.graph.level === "file" ? "selected" : ""}>Files</option>
+          <option value="symbol" ${state.graph.level === "symbol" ? "selected" : ""}>Symbols (Bounded)</option>
+        </select>
+        <input id="g-search" class="input" placeholder="Filter name or path…" value="${esc(state.graph.search)}" style="width:180px" />
+        <select id="g-rel">
+          <option value="">All edges</option>
+          ${["imports", "calls", "inherits", "contains", "defines"].map((r) => `<option value="${r}" ${state.graph.relationship_type === r ? "selected" : ""}>${r}</option>`).join("")}
+        </select>
+        ${state.graph.module ? `<span class="badge badge-accent">module: ${esc(state.graph.module)} <button id="g-clear-mod" class="link-btn" style="margin-left:4px">×</button></span>` : ""}
+        <button class="btn btn-sm" id="g-apply">Apply</button>
+        <button class="btn btn-sm" id="g-reset">Reset View</button>
+        <span class="topbar-spacer"></span>
+        <span class="dim" id="g-summary" style="font-size:12px">Loading…</span>
+      </div>
+      <div class="split">
+        <div class="canvas-wrap">
+          <canvas id="graph-canvas"></canvas>
+          <div class="canvas-hud">Drag to pan · Scroll to zoom · Click node to inspect · Double-click module to drill down</div>
+        </div>
+        <aside class="inspector" id="g-inspector"><div class="empty"><h3>Node Details</h3>Select a node to inspect metadata, source, and dependencies.</div></aside>
+      </div>`;
+    const reload = async () => {
+      const p = new URLSearchParams({ level: state.graph.level, limit: "120" });
+      if (state.graph.module) p.set("module", state.graph.module);
+      if (state.graph.search) p.set("search", state.graph.search);
+      if (state.graph.relationship_type) p.set("relationship_type", state.graph.relationship_type);
+      const data = await api(`/api/graph?${p.toString()}`);
+      state.graph.nodes = data.nodes || [];
+      state.graph.edges = data.edges || [];
+      state.graph.total_nodes = data.total_nodes || 0;
+      state.graph.truncated = !!data.truncated;
+      $("#g-summary").textContent = `${state.graph.nodes.length}/${state.graph.total_nodes} nodes · ${state.graph.edges.length} edges${state.graph.truncated ? " (truncated)" : ""}`;
+      layoutGraph(); drawGraph();
+    };
+    $("#g-level").onchange = (e) => { state.graph.level = e.target.value; state.graph.selectedNode = null; if (e.target.value === "module") state.graph.module = null; reload(); };
+    $("#g-rel").onchange = (e) => { state.graph.relationship_type = e.target.value; reload(); };
+    $("#g-apply").onclick = () => { state.graph.search = $("#g-search").value.trim(); state.graph.selectedNode = null; reload(); };
+    $("#g-search").onkeydown = (e) => { if (e.key === "Enter") $("#g-apply").click(); };
+    if ($("#g-clear-mod")) $("#g-clear-mod").onclick = () => { state.graph.module = null; state.graph.level = "module"; state.graph.selectedNode = null; renderGraph(el); };
+    $("#g-reset").onclick = () => { state.graph.cam = { x: 0, y: 0, z: 1 }; drawGraph(); };
+    bindCanvasInteractions();
+    await reload();
+  }
+
+  function layoutGraph() {
+    const nodes = state.graph.nodes, edges = state.graph.edges, n = nodes.length;
+    const radius = Math.max(140, Math.min(340, n * 16));
+    const sim = nodes.map((nd, i) => {
+      const a = (i / Math.max(1, n)) * Math.PI * 2;
+      return { ...nd, x: Math.cos(a) * radius, y: Math.sin(a) * radius, vx: 0, vy: 0 };
+    });
+    const idx = new Map(sim.map((s, i) => [s.id, i]));
+    const iters = n > 80 ? 35 : 65;
+    for (let k = 0; k < iters; k++) {
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          let dx = sim[j].x - sim[i].x, dy = sim[j].y - sim[i].y;
+          let d2 = dx * dx + dy * dy + 16, f = 2200 / d2, d = Math.sqrt(d2);
+          dx /= d; dy /= d;
+          sim[i].vx -= dx * f; sim[i].vy -= dy * f; sim[j].vx += dx * f; sim[j].vy += dy * f;
+        }
+      }
+      for (const e of edges) {
+        const ai = idx.get(e.source), bi = idx.get(e.target);
+        if (ai == null || bi == null) continue;
+        let dx = sim[bi].x - sim[ai].x, dy = sim[bi].y - sim[ai].y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        let f = (d - 115) * 0.03; dx /= d; dy /= d;
+        sim[ai].vx += dx * f; sim[ai].vy += dy * f; sim[bi].vx -= dx * f; sim[bi].vy -= dy * f;
+      }
+      for (const s of sim) { s.vx = (s.vx - s.x * 0.008) * 0.82; s.vy = (s.vy - s.y * 0.008) * 0.82; s.x += s.vx; s.y += s.vy; }
+    }
+    state.graph.simNodes = sim;
+    state.graph.cam = { x: 0, y: 0, z: n > 40 ? 0.78 : 1 };
+  }
+
+  function nodeColor(kind, isDark) {
+    if (kind === "module") return isDark ? "#5e8bff" : "#2f62f0";
+    if (kind === "file") return isDark ? "#38c172" : "#18864b";
+    if (kind === "class") return isDark ? "#f0ad4e" : "#b36b00";
+    if (kind === "function" || kind === "method") return isDark ? "#a78bfa" : "#6d28d9";
+    return isDark ? "#8b95a7" : "#566073";
+  }
+
+  function drawGraph() {
+    const canvas = $("#graph-canvas");
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, rect.width * dpr); canvas.height = Math.max(1, rect.height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const sim = state.graph.simNodes;
+    if (!sim.length) {
+      ctx.fillStyle = isDark ? "#8b95a7" : "#566073";
+      ctx.font = "13px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.fillText("No graph nodes match the current filter. Index the repository or adjust filters.", rect.width / 2, rect.height / 2);
+      return;
+    }
+    const { x: cx, y: cy, z } = state.graph.cam;
+    const byId = new Map(sim.map((s) => [s.id, s]));
+    const selId = state.graph.selectedNode?.id || null;
+    const connected = new Set();
+    if (selId) {
+      connected.add(selId);
+      state.graph.edges.forEach((e) => { if (e.source === selId) connected.add(e.target); if (e.target === selId) connected.add(e.source); });
+    }
+    ctx.save(); ctx.translate(rect.width / 2 + cx, rect.height / 2 + cy); ctx.scale(z, z);
+    for (const e of state.graph.edges) {
+      const a = byId.get(e.source), b = byId.get(e.target);
+      if (!a || !b) continue;
+      const hi = selId && (e.source === selId || e.target === selId);
+      ctx.strokeStyle = hi ? (isDark ? "#5e8bff" : "#2f62f0") : (isDark ? "rgba(139,149,167,0.28)" : "rgba(86,96,115,0.25)");
+      ctx.lineWidth = hi ? 2 : Math.min(2.2, 0.8 + (e.weight ? Math.log2(e.weight + 1) * 0.45 : 0));
+      ctx.globalAlpha = selId && !hi ? 0.16 : 1;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = "11px " + getComputedStyle(document.body).fontFamily; ctx.textAlign = "center";
+    for (const nd of sim) {
+      const r = nd.kind === "module" ? Math.min(26, 13 + Math.sqrt(nd.symbols_count || 1) * 0.6) : nd.kind === "file" ? 9 : 7;
+      ctx.globalAlpha = selId && !connected.has(nd.id) ? 0.22 : 1;
+      ctx.fillStyle = nodeColor(nd.kind, isDark);
+      ctx.beginPath(); ctx.arc(nd.x, nd.y, r, 0, Math.PI * 2); ctx.fill();
+      if (nd.id === selId) { ctx.strokeStyle = isDark ? "#fff" : "#151b26"; ctx.lineWidth = 2.5; ctx.stroke(); }
+      ctx.fillStyle = isDark ? "#e6eaf2" : "#151b26";
+      ctx.fillText(nd.label, nd.x, nd.y + r + 13);
+    }
+    ctx.restore();
+  }
+
+  function bindCanvasInteractions() {
+    const canvas = $("#graph-canvas");
+    if (!canvas) return;
+    let dragging = false, moved = false, lx = 0, ly = 0;
+    const hitNode = (evt) => {
+      const rect = canvas.getBoundingClientRect();
+      const wx = (evt.clientX - rect.left - rect.width / 2 - state.graph.cam.x) / state.graph.cam.z;
+      const wy = (evt.clientY - rect.top - rect.height / 2 - state.graph.cam.y) / state.graph.cam.z;
+      for (let i = state.graph.simNodes.length - 1; i >= 0; i--) {
+        const nd = state.graph.simNodes[i];
+        const r = nd.kind === "module" ? 22 : 12;
+        if ((nd.x - wx) ** 2 + (nd.y - wy) ** 2 <= r * r) return nd;
+      }
+      return null;
+    };
+    canvas.onmousedown = (e) => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; };
+    window.onmousemove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      state.graph.cam.x += dx; state.graph.cam.y += dy; lx = e.clientX; ly = e.clientY; drawGraph();
+    };
+    window.onmouseup = async (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved && e.target === canvas) {
+        const nd = hitNode(e);
+        state.graph.selectedNode = nd; drawGraph();
+        if (nd) await inspectGraphNode(nd);
+      }
+    };
+    canvas.ondblclick = (e) => {
+      const nd = hitNode(e);
+      if (nd && nd.kind === "module") { state.graph.module = nd.label; state.graph.level = "file"; state.graph.selectedNode = null; renderGraph($("#content")); }
+    };
+    canvas.onwheel = (e) => { e.preventDefault(); state.graph.cam.z = Math.max(0.25, Math.min(3.5, state.graph.cam.z * (e.deltaY < 0 ? 1.12 : 0.89))); drawGraph(); };
+    window.onresize = () => { if (state.view === "graph") drawGraph(); };
+  }
+
+  async function inspectGraphNode(nd) {
+    const ins = $("#g-inspector");
+    if (!ins) return;
+    if (nd.kind === "module") {
+      ins.innerHTML = `
+        <div><span class="badge badge-accent">module</span></div>
+        <h3 style="margin:0">${esc(nd.label)}</h3>
+        <div class="kv"><span>Files</span><span>${nd.files_count ?? "—"}</span></div>
+        <div class="kv"><span>Symbols</span><span>${nd.symbols_count ?? "—"}</span></div>
+        <div class="kv"><span>Languages</span><span>${esc((nd.languages || []).join(", "))}</span></div>
+        <button class="btn btn-primary btn-sm" id="ins-expand">Drill into Files</button>`;
+      $("#ins-expand").onclick = () => { state.graph.module = nd.label; state.graph.level = "file"; state.graph.selectedNode = null; renderGraph($("#content")); };
+      return;
+    }
+    ins.innerHTML = `<div class="muted">Loading symbol details…</div>`;
+    try {
+      const det = await api(`/api/symbols/${encodeURIComponent(nd.id)}`);
+      const n = det.node;
+      ins.innerHTML = `
+        <div><span class="badge badge-accent">${esc(n.kind)}</span> <span class="badge badge-muted">${esc(n.language)}</span></div>
+        <h3 style="margin:0;word-break:break-all;font-size:14px">${esc(n.name)}</h3>
+        <div class="kv"><span>File</span><span>${esc(n.file_path || "—")}</span></div>
+        <div class="kv"><span>Lines</span><span>${n.start_line ?? "—"}–${n.end_line ?? "—"}</span></div>
+        <div class="kv"><span>Incoming / Outgoing</span><span>${det.incoming.length} / ${det.outgoing.length}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" id="ins-deps">Explore Dependencies</button>
+          <button class="btn btn-sm" id="ins-sym">Open in Symbols</button>
+        </div>
+        ${det.source ? `<div class="card-title" style="margin:6px 0 4px">Source ${det.source.truncated ? "(truncated)" : ""}</div><pre class="code">${esc(det.source.content)}</pre>` : ""}
+        ${det.incoming.length ? `<div class="card-title" style="margin:6px 0 4px">Incoming</div><div class="pill-list">${det.incoming.slice(0, 12).map((x) => `<button class="pill-btn" data-dep="${esc(x.source_id)}">${esc(x.relationship)}: ${esc(x.qualified_name.split(".").pop())}</button>`).join("")}</div>` : ""}
+        ${det.outgoing.length ? `<div class="card-title" style="margin:6px 0 4px">Outgoing</div><div class="pill-list">${det.outgoing.slice(0, 12).map((x) => `<button class="pill-btn" data-dep="${esc(x.target_id)}">${esc(x.relationship)}: ${esc(x.qualified_name.split(".").pop())}</button>`).join("")}</div>` : ""}`;
+      $("#ins-deps").onclick = () => { state.depTarget = n.node_id; setView("dependencies"); };
+      $("#ins-sym").onclick = () => { state.symbols.query = n.name; state.symbols.offset = 0; setView("symbols"); };
+      ins.querySelectorAll("button[data-dep]").forEach((b) => { b.onclick = () => { state.depTarget = b.dataset.dep; setView("dependencies"); }; });
+    } catch (err) { ins.innerHTML = `<div class="banner err">${esc(err.message)}</div>`; }
+  }
+
+  // 3. SYMBOLS
+  async function renderSymbols(el) {
+    const p = new URLSearchParams({ limit: String(state.symbols.limit), offset: String(state.symbols.offset) });
+    if (state.symbols.query) p.set("q", state.symbols.query);
+    if (state.symbols.file_path) p.set("file_path", state.symbols.file_path);
+    if (state.symbols.entity_type) p.set("entity_type", state.symbols.entity_type);
+    const data = await api(`/api/symbols?${p.toString()}`);
+    el.innerHTML = `
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="toolbar">
+          <input id="sym-q" class="input" placeholder="Search symbol or signature…" value="${esc(state.symbols.query)}" style="flex:1;min-width:180px" />
+          <input id="sym-file" class="input" placeholder="Filter file/module…" value="${esc(state.symbols.file_path)}" style="width:170px" />
+          <select id="sym-kind">
+            <option value="">All kinds</option>
+            ${["class", "function", "method", "file"].map((k) => `<option value="${k}" ${state.symbols.entity_type === k ? "selected" : ""}>${k}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm btn-primary" id="sym-search">Search</button>
+          <span class="dim" style="font-size:12px">${fmtNum(data.total)} total</span>
+        </div>
+        ${(data.items || []).length ? `
+          <table><thead><tr><th>Symbol</th><th>Type</th><th>File</th><th>Lines</th><th style="text-align:right">In / Out</th></tr></thead><tbody>
+            ${data.items.map((s) => `
+              <tr class="clickable" data-nid="${esc(s.node_id)}">
+                <td class="mono"><strong>${esc(s.name)}</strong><div class="dim" style="font-size:11px">${esc(s.qualified_name)}</div></td>
+                <td><span class="badge badge-muted">${esc(s.kind)}</span></td>
+                <td class="mono">${esc(s.file_path || "—")}</td>
+                <td class="mono dim">${s.start_line ?? "—"}–${s.end_line ?? "—"}</td>
+                <td style="text-align:right" class="mono">${s.incoming_count ?? 0} / ${s.outgoing_count ?? 0}</td>
+              </tr>`).join("")}
+          </tbody></table>` : `<div class="empty">No symbols found. Index the repository or adjust your search.</div>`}
+        <div class="toolbar" style="justify-content:space-between;border-bottom:none;border-top:1px solid var(--border)">
+          <span class="dim" style="font-size:12px">Showing ${data.items.length ? state.symbols.offset + 1 : 0}–${state.symbols.offset + data.items.length} of ${data.total}</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="sym-prev" ${state.symbols.offset <= 0 ? "disabled" : ""}>Prev</button>
+            <button class="btn btn-sm" id="sym-next" ${state.symbols.offset + state.symbols.limit >= data.total ? "disabled" : ""}>Next</button>
+          </div>
+        </div>
+      </div>
+      <div id="sym-detail" style="margin-top:14px"></div>`;
+    const run = () => { state.symbols.query = $("#sym-q").value.trim(); state.symbols.file_path = $("#sym-file").value.trim(); state.symbols.entity_type = $("#sym-kind").value; state.symbols.offset = 0; renderSymbols(el); };
+    $("#sym-search").onclick = run;
+    $("#sym-q").onkeydown = (e) => { if (e.key === "Enter") run(); };
+    $("#sym-file").onkeydown = (e) => { if (e.key === "Enter") run(); };
+    $("#sym-kind").onchange = run;
+    $("#sym-prev").onclick = () => { state.symbols.offset = Math.max(0, state.symbols.offset - state.symbols.limit); renderSymbols(el); };
+    $("#sym-next").onclick = () => { state.symbols.offset += state.symbols.limit; renderSymbols(el); };
+    el.querySelectorAll("tr[data-nid]").forEach((tr) => {
+      tr.onclick = async () => {
+        const det = await api(`/api/symbols/${encodeURIComponent(tr.dataset.nid)}`);
+        const n = det.node;
+        $("#sym-detail").innerHTML = `
+          <div class="card">
+            <div class="card-title"><span>${esc(n.qualified_name)}</span><div style="display:flex;gap:6px;align-items:center"><span class="badge badge-accent">${esc(n.kind)}</span><button class="btn btn-sm" id="sd-deps">Explore Dependencies</button></div></div>
+            <div class="muted mono" style="margin-bottom:8px">${esc(n.file_path || "")}:${n.start_line ?? ""}–${n.end_line ?? ""}</div>
+            ${det.source ? `<pre class="code">${esc(det.source.content)}</pre>` : `<div class="dim">Source preview unavailable or excluded for safety.</div>`}
+          </div>`;
+        $("#sd-deps").onclick = () => { state.depTarget = n.node_id; setView("dependencies"); };
+        $("#sym-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+    });
+  }
+
+  // 4. DEPENDENCIES (Dedicated Explorer)
+  async function renderDependencies(el) {
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Dependency Explorer</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="dep-input" class="input" style="flex:1;min-width:240px" placeholder="Enter symbol name, qualified name, node ID, or file path…" value="${esc(state.depTarget)}" />
+          <button class="btn btn-primary btn-sm" id="dep-go">Inspect Dependencies</button>
+        </div>
+      </div>
+      <div id="dep-body"></div>`;
+    const loadDep = async (target) => {
+      const box = $("#dep-body");
+      if (!target) {
+        const syms = await api("/api/symbols?limit=12").catch(() => ({ items: [] }));
+        box.innerHTML = `<div class="card">
+          <div class="card-title">Select a symbol to inspect its dependency graph</div>
+          ${(syms.items || []).length ? `<div class="pill-list">${syms.items.map((s) => `<button class="pill-btn" data-pick="${esc(s.node_id)}">${esc(s.name)} <span class="dim">(${esc(s.kind)})</span></button>`).join("")}</div>` : `<div class="empty">Repository is not indexed yet. Click <strong>Index</strong> in the top bar first.</div>`}
+        </div>`;
+        box.querySelectorAll("button[data-pick]").forEach((b) => { b.onclick = () => { state.depTarget = b.dataset.pick; $("#dep-input").value = state.depTarget; loadDep(state.depTarget); }; });
+        return;
+      }
+      box.innerHTML = `<div class="card muted">Loading dependencies for <span class="mono">${esc(target)}</span>…</div>`;
+      try {
+        const [dep, rel] = await Promise.all([
+          api(`/api/dependencies/${encodeURIComponent(target)}?max_depth=2`),
+          api(`/api/related-files/${encodeURIComponent(target)}`).catch(() => ({ related_files: [] })),
+        ]);
+        const n = dep.node;
+        const depTable = (rows, emptyMsg) => rows.length ? `
+          <table><thead><tr><th>Entity</th><th>Rel</th><th>File</th></tr></thead><tbody>
+            ${rows.slice(0, 35).map((r) => `<tr class="clickable" data-next="${esc(r.node_id)}"><td class="mono">${esc(r.qualified_name)}</td><td><span class="badge badge-muted">${esc(r.relationship)}</span></td><td class="mono dim">${esc(r.file_path || "—")}</td></tr>`).join("")}
+          </tbody></table>` : `<div class="muted">${emptyMsg}</div>`;
+        box.innerHTML = `
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-title"><span>${esc(n.qualified_name)}</span><span class="badge badge-accent">${esc(n.kind)}</span></div>
+            <div class="muted mono">${esc(n.file_path || "—")}:${n.start_line ?? ""}–${n.end_line ?? ""}</div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">Direct Outgoing Dependencies (${dep.direct_dependencies.length})</div>${depTable(dep.direct_dependencies, "No direct outgoing dependencies.")}</div>
+            <div class="card"><div class="card-title">Incoming / Reverse Dependencies (${dep.reverse_dependencies.length})</div>${depTable(dep.reverse_dependencies, "No incoming dependencies.")}</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Related Files (${(rel.related_files || []).length})</div>
+            ${(rel.related_files || []).length ? `<table><thead><tr><th>File</th><th>Edges</th><th>Relationships</th></tr></thead><tbody>
+              ${rel.related_files.map((f) => `<tr class="clickable" data-next="${esc(f.file_path)}"><td class="mono">${esc(f.file_path)}</td><td class="mono">${f.edge_count}</td><td>${f.relationships.map((x) => `<span class="badge badge-muted">${esc(x)}</span>`).join(" ")}</td></tr>`).join("")}
+            </tbody></table>` : `<div class="muted">No related files found.</div>`}
+          </div>`;
+        box.querySelectorAll("tr[data-next]").forEach((tr) => { tr.onclick = () => { state.depTarget = tr.dataset.next; $("#dep-input").value = state.depTarget; loadDep(state.depTarget); }; });
+      } catch (err) {
+        box.innerHTML = `<div class="banner err"><div>${esc(err.message)}</div></div>`;
+      }
+    };
+    $("#dep-go").onclick = () => { state.depTarget = $("#dep-input").value.trim(); loadDep(state.depTarget); };
+    $("#dep-input").onkeydown = (e) => { if (e.key === "Enter") $("#dep-go").click(); };
+    await loadDep(state.depTarget);
+  }
+
+  // 5. TASK CONTEXT (Dedicated Retrieval + Inspector)
+  async function renderContext(el) {
+    const defBudget = state.repo?.default_context_budget || 4096;
+    const defEng = state.repo?.retrieval_engine || "repo_intel";
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Retrieve Repository Context</div>
+        <div class="form-row">
+          <label for="tc-prompt">Describe your coding task</label>
+          <textarea id="tc-prompt" rows="3" placeholder="e.g. Add authentication to the payment API."></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="form-row" style="margin-bottom:0;width:160px"><label>Token Budget</label><input id="tc-budget" class="input" type="number" min="100" max="32768" value="${defBudget}" /></div>
+          <div class="form-row" style="margin-bottom:0;width:200px"><label>Engine</label>
+            <select id="tc-engine">${["repo_intel", "hybrid_v27", "adco_v1_1", "adco_v1_2_1"].map((v) => `<option value="${v}" ${defEng === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+          </div>
+          <button class="btn btn-primary" id="tc-run">Retrieve Context</button>
+        </div>
+      </div>
+      <div id="tc-result"></div>`;
+
+    const showSelected = async () => {
+      const box = $("#tc-result");
+      if (state.lastRetrieval) {
+        const r = state.lastRetrieval;
+        const pct = r.token_budget ? Math.min(100, Math.round(((r.tokens_used || 0) / r.token_budget) * 100)) : 0;
+        box.innerHTML = renderContextDetailHtml({
+          taskId: r.task_id, status: r.status, desc: r._task_prompt || "", engine: r.engine,
+          source: "studio", duration: r.duration_ms, tokensUsed: r.tokens_used, tokenBudget: r.token_budget,
+          pct, warnings: r.warnings || [], files: r.selected_files || [], symbols: r.selected_symbols || [],
+          deps: r.dependencies || [], contextText: r.context || "", truncated: false,
+        });
+        bindCopyBtn(r.context || "");
+        return;
+      }
+      if (!state.selectedTaskId) {
+        const list = await api("/api/tasks?limit=1");
+        if (list.items?.length) state.selectedTaskId = list.items[0].task_id;
+      }
+      if (!state.selectedTaskId) {
+        box.innerHTML = `<div class="card empty"><h3>No context retrieved yet</h3>Enter a task above and click <strong>Retrieve Context</strong> to inspect relevant files, dependencies, and exact token-budgeted code.</div>`;
+        return;
+      }
+      const [detail, ctx] = await Promise.all([
+        api(`/api/tasks/${encodeURIComponent(state.selectedTaskId)}`),
+        api(`/api/tasks/${encodeURIComponent(state.selectedTaskId)}/context`).catch(() => null),
+      ]);
+      const ev = detail.events?.[0] || {};
+      const pct = ev.token_budget ? Math.min(100, Math.round(((ev.tokens_used || 0) / ev.token_budget) * 100)) : 0;
+      box.innerHTML = renderContextDetailHtml({
+        taskId: detail.task_id, status: ev.status, desc: detail.description_safe, engine: ev.engine,
+        source: ev.source || detail.source, duration: ev.duration_ms, tokensUsed: ev.tokens_used,
+        tokenBudget: ev.token_budget, pct, warnings: ev.warnings || [], files: ev.selected_files || [],
+        symbols: ev.entities || [], deps: ev.relationships || [], contextText: ctx?.rendered_context || "",
+        truncated: !!ctx?.truncated,
+      });
+      bindCopyBtn(ctx?.rendered_context || "");
+    };
+
+    $("#tc-run").onclick = async () => {
+      const prompt = $("#tc-prompt").value.trim();
+      if (!prompt) return toast("Enter a task description.");
+      const btn = $("#tc-run");
+      btn.disabled = true; btn.textContent = "Retrieving…";
+      try {
+        const res = await api("/api/tasks/retrieve", {
+          method: "POST",
+          body: JSON.stringify({ task_description: prompt, token_budget: Number($("#tc-budget").value) || defBudget, engine: $("#tc-engine").value }),
+        });
+        state.lastRetrieval = { ...res, _task_prompt: prompt };
+        state.selectedTaskId = res.task_id;
+        toast(`Retrieved ${res.selected_files.length} files, ${res.tokens_used}/${res.token_budget} tokens (${res.duration_ms} ms)`);
+        await showSelected();
+      } catch (err) { toast(`Retrieval error: ${err.message}`, 4000); }
+      finally { btn.disabled = false; btn.textContent = "Retrieve Context"; }
+    };
+    await showSelected();
+  }
+
+  function renderContextDetailHtml(d) {
+    return `
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title"><span>Task: ${esc(d.taskId || "current")}</span><span class="badge ${d.status === "success" ? "badge-ok" : d.status === "empty" ? "badge-warn" : "badge-err"}">${esc(d.status || "unknown")}</span></div>
+        ${d.desc ? `<div style="font-size:14px;font-weight:500;margin-bottom:8px">${esc(d.desc)}</div>` : ""}
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px" class="muted">
+          <span>Engine: <strong class="mono">${esc(d.engine || "—")}</strong></span>
+          <span>Source: <strong>${esc(d.source || "—")}</strong></span>
+          <span>Latency: <strong class="mono">${d.duration ?? "—"} ms</strong></span>
+        </div>
+        <div style="margin-top:10px">
+          <div class="kv"><span>Token Budget Utilization (${fmtNum(d.tokensUsed)} / ${fmtNum(d.tokenBudget)})</span><span>${d.pct}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${d.pct}%"></div></div>
+        </div>
+        ${d.warnings.length ? `<div class="banner warn" style="margin:12px 0 0 0"><div><strong>Warnings:</strong> ${d.warnings.map(esc).join(" · ")}</div></div>` : ""}
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Selected Files (${d.files.length})</div>
+          ${d.files.length ? `<div class="pill-list">${d.files.map((f) => `<span class="badge badge-muted mono">${esc(f)}</span>`).join("")}</div>` : `<div class="dim">None</div>`}
+          <div class="card-title" style="margin-top:14px">Selected Symbols & Provenance (${d.symbols.length})</div>
+          ${d.symbols.length ? `<table><thead><tr><th>Symbol</th><th>Location</th><th>Reason</th></tr></thead><tbody>
+            ${d.symbols.slice(0, 35).map((s) => `<tr><td class="mono">${esc(s.qualified_name)}</td><td class="mono dim">${esc(s.file_path)}:${s.start_line ?? ""}</td><td class="muted">${esc(s.reason || "—")}</td></tr>`).join("")}
+          </tbody></table>` : `<div class="dim">None</div>`}
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>Returned Context ${d.truncated ? '<span class="badge badge-warn">Snapshot Truncated</span>' : ""}</span>
+            ${d.contextText ? `<button class="btn btn-sm btn-primary" id="ctx-copy">Copy Context</button>` : ""}
+          </div>
+          ${d.contextText ? `<pre class="code" style="max-height:520px">${esc(d.contextText)}</pre>` : `<div class="not-measured">No stored context snapshot (empty result or privacy mode <span class="mono">summary_only</span>).</div>`}
+        </div>
+      </div>`;
+  }
+
+  function bindCopyBtn(text) {
+    const btn = $("#ctx-copy");
+    if (!btn) return;
+    btn.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); toast("Copied exact context to clipboard."); }
+      catch { toast("Clipboard unavailable in this browser context."); }
+    };
+  }
+
+  // 6. CONTEXT METRICS
+  async function renderMetrics(el) {
+    const m = await api("/api/metrics");
+    const ret = m.retrieval || {}, idx = m.indexing || {}, series = ret.recent_series || [];
+    const maxTok = Math.max(1, ...series.map((s) => s.tokens_used || 0));
+    const maxLat = Math.max(1, ...series.map((s) => s.duration_ms || 0));
+    const chartSvg = (vals, maxV, color, label) => {
+      if (!vals.length) return `<div class="dim">No retrieval events recorded yet.</div>`;
+      const w = 480, h = 110, bw = Math.max(4, Math.floor((w - 16) / vals.length) - 3);
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:110px;display:block">
+        ${vals.map((v, i) => {
+          const bh = Math.max(2, Math.round((v / maxV) * (h - 20)));
+          const x = 8 + i * ((w - 16) / vals.length);
+          return `<rect x="${x}" y="${h - 14 - bh}" width="${bw}" height="${bh}" rx="2" fill="${color}"><title>${label}: ${v}</title></rect>`;
+        }).join("")}
+        <line x1="0" y1="${h - 13}" x2="${w}" y2="${h - 13}" stroke="var(--border)" />
+      </svg>`;
+    };
+    el.innerHTML = `
+      <div class="grid-4">
+        <div class="card"><div class="card-title">Retrievals</div><div class="kpi-val">${fmtNum(ret.retrieval_count)}</div><div class="kpi-sub">${fmtNum(ret.successful_count)} ok · ${fmtNum(ret.empty_count)} empty · ${fmtNum(ret.error_count)} error</div></div>
+        <div class="card"><div class="card-title">Avg Latency</div><div class="kpi-val">${ret.avg_latency_ms != null ? `${ret.avg_latency_ms} ms` : "—"}</div><div class="kpi-sub">Index runs: ${fmtNum(idx.total_runs)}</div></div>
+        <div class="card"><div class="card-title">Avg Tokens Used</div><div class="kpi-val">${ret.avg_tokens_used != null ? fmtNum(ret.avg_tokens_used) : "—"}</div><div class="kpi-sub">Total: ${fmtNum(ret.total_tokens_used)}</div></div>
+        <div class="card"><div class="card-title">Avg Budget Util.</div><div class="kpi-val">${ret.avg_budget_utilization != null ? `${Math.round(ret.avg_budget_utilization * 100)}%` : "—"}</div><div class="kpi-sub">Avg files: ${ret.avg_files_selected ?? "—"} · symbols: ${ret.avg_symbols_selected ?? "—"}</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Recent Tokens Used</div>${chartSvg(series.map((s) => s.tokens_used || 0), maxTok, "var(--accent)", "tokens")}</div>
+        <div class="card"><div class="card-title">Recent Retrieval Latency (ms)</div>${chartSvg(series.map((s) => s.duration_ms || 0), maxLat, "var(--green)", "ms")}</div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title"><span>Ground-Truth Quality</span><span class="badge badge-muted">Not measured</span></div><div class="not-measured">${esc(m.ground_truth_quality?.note || "Not measured.")}</div></div>
+        <div class="card"><div class="card-title"><span>Task Outcomes</span><span class="badge badge-muted">${m.task_outcomes?.measured ? "Measured" : "Not measured"}</span></div>
+          ${m.task_outcomes?.measured ? `<div class="kv"><span>Verifications</span><span>${m.task_outcomes.verification_count}</span></div><div class="kv"><span>Tests passed</span><span>${m.task_outcomes.tests_passed}</span></div>` : `<div class="not-measured">${esc(m.task_outcomes?.note || "Not measured.")}</div>`}
+        </div>
+      </div>`;
+  }
+
+  // 7. TASK HISTORY
+  async function renderTasks(el) {
+    const data = await api("/api/tasks?limit=100");
+    el.innerHTML = `
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="toolbar" style="justify-content:space-between">
+          <strong>Recorded Task Retrievals (${data.total})</strong>
+          <button class="btn btn-sm btn-primary" id="th-new">New Retrieval</button>
+        </div>
+        ${(data.items || []).length ? `
+          <table><thead><tr><th>Task</th><th>Source</th><th>Engine</th><th>Status</th><th>Files</th><th>Tokens</th><th>Latency</th><th>Timestamp</th></tr></thead><tbody>
+            ${data.items.map((t) => `
+              <tr class="clickable" data-tid="${esc(t.task_id)}">
+                <td><strong>${esc(t.title)}</strong></td>
+                <td><span class="badge badge-muted">${esc(t.source)}</span></td>
+                <td class="mono">${esc(t.engine || "—")}</td>
+                <td><span class="badge ${t.status === "success" ? "badge-ok" : t.status === "empty" ? "badge-warn" : "badge-err"}">${esc(t.status || "—")}</span></td>
+                <td class="mono">${t.selected_files_count ?? 0}</td>
+                <td class="mono">${fmtNum(t.tokens_used)} / ${fmtNum(t.token_budget)}</td>
+                <td class="mono">${t.duration_ms != null ? `${t.duration_ms} ms` : "—"}</td>
+                <td class="dim">${esc(fmtTime(t.created_at_utc))}</td>
+              </tr>`).join("")}
+          </tbody></table>` : `<div class="empty"><h3>No task history yet</h3>Run a retrieval in <strong>Task Context</strong> or call <span class="mono">get_task_context</span> via MCP.</div>`}
+      </div>`;
+    $("#th-new").onclick = () => { state.lastRetrieval = null; setView("context"); };
+    el.querySelectorAll("tr[data-tid]").forEach((tr) => {
+      tr.onclick = () => { state.selectedTaskId = tr.dataset.tid; state.lastRetrieval = null; setView("context"); };
+    });
+  }
+
+  // 8. SETTINGS + LIVE DIAGNOSTICS
+  async function renderSettings(el) {
+    const [cfg, doc] = await Promise.all([api("/api/config"), api("/api/doctor")]);
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Configuration</span><span class="dim mono">Editable (.graphlox/config.json)</span></div>
+          <div class="form-row"><label>Retrieval Engine</label>
+            <select id="cfg-engine">${["repo_intel", "hybrid_v27", "adco_v1_1", "adco_v1_2_1"].map((v) => `<option value="${v}" ${cfg.retrieval_engine === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+          </div>
+          <div class="form-row"><label>Default Context Budget (tokens)</label><input id="cfg-budget" class="input" type="number" min="100" max="${cfg.max_context_budget}" value="${cfg.default_context_budget}" /></div>
+          <div class="form-row"><label>Telemetry Privacy Mode</label>
+            <select id="cfg-privacy">${["redacted", "summary_only", "full"].map((v) => `<option value="${v}" ${cfg.telemetry_privacy_mode === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+          </div>
+          <div class="grid-2" style="margin-bottom:0">
+            <div class="form-row"><label>Retention (days)</label><input id="cfg-days" class="input" type="number" min="1" value="${cfg.telemetry_retention_days}" /></div>
+            <div class="form-row"><label>Max Stored Events</label><input id="cfg-max" class="input" type="number" min="10" value="${cfg.telemetry_max_events}" /></div>
+          </div>
+          <div class="form-row"><label><input type="checkbox" id="cfg-tel" ${cfg.telemetry_enabled ? "checked" : ""} /> Enable local SQLite task telemetry</label></div>
+          <div class="form-row"><label><input type="checkbox" id="cfg-snap" ${cfg.telemetry_store_context_snapshot ? "checked" : ""} /> Store redacted context snapshots</label></div>
+          <div class="form-row"><label>Log Level</label>
+            <select id="cfg-log">${["DEBUG", "INFO", "WARNING", "ERROR"].map((v) => `<option value="${v}" ${cfg.logging_level === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+          </div>
+          <button class="btn btn-primary" id="cfg-save">Save Settings</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-title"><span>Server & Product Info</span><span class="badge badge-muted">Read-only</span></div>
+            <div class="kv"><span>Product</span><span>GraphLox by EVLOX</span></div>
+            <div class="kv"><span>Version</span><span>${esc(doc.version)}</span></div>
+            <div class="kv"><span>Local API</span><span>http://${esc(cfg.api_host)}:${esc(cfg.api_port)}</span></div>
+            <div class="kv"><span>Repository</span><span>${esc(doc.repository_root)}</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Diagnostics (graphlox doctor)</span><span class="badge ${doc.healthy ? "badge-ok" : "badge-err"}">${doc.healthy ? "Healthy" : "Issues Found"}</span></div>
+            ${(doc.checks || []).map((c) => `
+              <div class="kv">
+                <span><span class="badge ${c.status === "ok" ? "badge-ok" : c.status === "warn" ? "badge-warn" : c.status === "info" ? "badge-muted" : "badge-err"}">${esc(c.status)}</span> ${esc(c.name)}</span>
+                <span class="dim">${esc(c.detail)}</span>
+              </div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+    $("#cfg-save").onclick = async () => {
+      const budget = Number($("#cfg-budget").value), days = Number($("#cfg-days").value), maxEv = Number($("#cfg-max").value);
+      if (!Number.isInteger(budget) || budget < 100 || budget > cfg.max_context_budget) return toast(`Budget must be an integer between 100 and ${cfg.max_context_budget}.`);
+      if (!Number.isInteger(days) || days < 1) return toast("Retention days must be an integer >= 1.");
+      if (!Number.isInteger(maxEv) || maxEv < 10) return toast("Max events must be an integer >= 10.");
+      try {
+        await api("/api/config", {
+          method: "PATCH",
+          body: JSON.stringify({
+            retrieval_engine: $("#cfg-engine").value,
+            default_context_budget: budget,
+            telemetry_privacy_mode: $("#cfg-privacy").value,
+            telemetry_retention_days: days,
+            telemetry_max_events: maxEv,
+            telemetry_enabled: $("#cfg-tel").checked,
+            telemetry_store_context_snapshot: $("#cfg-snap").checked,
+            logging_level: $("#cfg-log").value,
+          }),
+        });
+        toast("Settings saved."); await loadRepoMeta();
+      } catch (err) { toast(`Save failed: ${err.message}`, 4000); }
+    };
+  }
+
+  (async () => { await loadRepoMeta(); await renderView(); })();
+})();
+</script>
+</body>
+</html>

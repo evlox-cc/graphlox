@@ -15,46 +15,35 @@ from pathlib import Path
 
 from graphlox.api import GraphLoxConfig, GraphLoxError, GraphLoxWorkspace
 from graphlox.assembly import AssemblyMode
-from graphlox.benchmarks import (
-    DEFAULT_OFFLINE_ARMS,
-    build_default_offline_tasks,
-    run_benchmark_suite,
-    write_benchmark_artifacts,
-)
-from graphlox.benchmarks.v121_harness import DatasetSplit
 from graphlox.intelligence import TaskKind
-from graphlox.live_eval import (
-    LIVE_CORE_ARMS,
-    LIVE_CORE_BUDGETS,
-    DatasetIntegrityError,
-    ExecutionConfig,
-    HeldOutConfirmationError,
-    LiveEvalOrchestrator,
-    LiveEvalResultStore,
-    PreflightFailureError,
-    SubprocessDockerRunner,
-    analyze_phase4_records,
-    collect_live_dev_snapshot_hashes,
-    create_provider,
-    load_and_validate_manifest,
-    verify_task_snapshot,
-    write_phase4_analysis_artifacts,
+
+_DEFAULT_OFFLINE_ARMS_STR = (
+    "naive_file_scan,bm25_flat,aider_repomap_style,pacms_flat_submodular,"
+    "graphify_bfs_style,adco_v1_1_fresh,adco_v1_1_two_zone,"
+    "adco_ablation_no_ppr,adco_ablation_no_bundling"
 )
-from graphlox.pilot import (
-    PilotArm,
-    PilotConfigError,
-    PilotExperimentRunner,
-    PilotResultStore,
-    load_pilot_config,
-    write_comparison_reports,
-)
+_LIVE_CORE_ARMS_STR = "bm25_flat,aider_repomap_style,adco_v1_1,adco_v1_2_1"
+_LIVE_CORE_BUDGETS_STR = "1000,4000"
+
+
+def _missing_research_module_error(command: str, module_name: str) -> int:
+    print(
+        f"Error: command 'graphlox {command}' requires optional research module "
+        f"'{module_name}', which is not bundled in the standalone GraphLox product wheel.\n"
+        "Run from the GraphLox research repository (graphlox-research) or a full source checkout.",
+        file=sys.stderr,
+    )
+    return 1
 
 
 def _build_parser() -> argparse.ArgumentParser:
+    from graphlox.studio_product.service import PRODUCT_VERSION
+
     parser = argparse.ArgumentParser(
         prog="graphlox",
         description="GraphLox: Agent-Agnostic Knowledge Graph Context Optimization (ADCO v1.1)",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {PRODUCT_VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     # init
@@ -67,12 +56,14 @@ def _build_parser() -> argparse.ArgumentParser:
         default="adco_v1_1",
         help="Default ADCO optimization algorithm version (default: adco_v1_1)",
     )
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing .graphlox/config.json")
     p_init.add_argument("--format", choices=("markdown", "json"), default="markdown")
 
     # index
-    p_idx = sub.add_parser("index", help="Index or incrementally re-index Python repository")
+    p_idx = sub.add_parser("index", help="Index or incrementally re-index repository")
     p_idx.add_argument("--root", default=".", help="Repository root directory")
     p_idx.add_argument("--full", action="store_true", help="Force clean full rebuild")
+    p_idx.add_argument("--product", action="store_true", help="Use polyglot product repository intelligence engine + telemetry")
     p_idx.add_argument("--revision", default=None, help="Optional snapshot revision tag")
     p_idx.add_argument(
         "--algorithm",
@@ -85,6 +76,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # inspect
     p_ins = sub.add_parser("inspect", help="Inspect indexed graph statistics and sessions")
     p_ins.add_argument("--root", default=".", help="Repository root directory")
+    p_ins.add_argument("--product", action="store_true", help="Inspect polyglot product graph summary")
     p_ins.add_argument("--format", choices=("markdown", "json"), default="markdown")
 
     # context
@@ -166,7 +158,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ben.add_argument("--root", default=".", help="GraphLox project root directory")
     p_ben.add_argument("--budgets", default="400,1000", help="Comma-separated token budgets")
     p_ben.add_argument(
-        "--arms", default=",".join(DEFAULT_OFFLINE_ARMS), help="Comma-separated arms"
+        "--arms", default=_DEFAULT_OFFLINE_ARMS_STR, help="Comma-separated arms"
     )
     p_ben.add_argument("--include-milp", action="store_true", help="Include optional HiGHS oracle")
     p_ben.add_argument("--run-id", default="graphlox_offline_eval", help="Benchmark run identifier")
@@ -186,6 +178,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "verify-snapshots",
             "check-provider",
             "check-docker",
+            "check-images",
             "plan",
             "dry-run",
             "run",
@@ -208,19 +201,19 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_eval.add_argument(
         "--provider",
-        choices=("anthropic", "openai", "ollama"),
+        choices=("anthropic", "openai", "openrouter", "ollama"),
         default="anthropic",
         help="Model provider (reads credentials from environment variables only)",
     )
     p_eval.add_argument("--model", default=None, help="Model identifier for selected provider")
     p_eval.add_argument(
         "--arms",
-        default=",".join(LIVE_CORE_ARMS),
+        default=_LIVE_CORE_ARMS_STR,
         help="Comma-separated preregistered experiment arms",
     )
     p_eval.add_argument(
         "--budgets",
-        default=",".join(str(b) for b in LIVE_CORE_BUDGETS),
+        default=_LIVE_CORE_BUDGETS_STR,
         help="Comma-separated token budgets",
     )
     p_eval.add_argument("--experiment-id", default="phase4_live_eval", help="Experiment ID")
@@ -243,6 +236,61 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_eval.add_argument("--concurrency", type=int, default=1, help="Max concurrent workers")
     p_eval.add_argument("--seed", type=int, default=42, help="Deterministic permutation seed")
+    p_eval.add_argument(
+        "--resume-policy",
+        choices=("skip_completed_only", "skip_all_attempted", "skip_terminal_non_infra"),
+        default="skip_completed_only",
+        help="Resume skip policy (default: skip_completed_only)",
+    )
+    p_eval.add_argument(
+        "--skip-image-check",
+        action="store_true",
+        help="Skip local SWE-bench Docker image preflight verification",
+    )
+    p_eval.add_argument(
+        "--task-split-file",
+        default=None,
+        help="Path to deterministic staged task split JSON file",
+    )
+    p_eval.add_argument(
+        "--stage",
+        choices=("stage_1", "stage_2", "stage_3"),
+        default=None,
+        help="Stage key to select from --task-split-file",
+    )
+    p_eval.add_argument(
+        "--provider-config",
+        default=None,
+        help="Path to locked FixedProviderConfig JSON (provider, model, spending caps)",
+    )
+    p_eval.add_argument("--max-run-usd", type=float, default=None, help="Per-run USD cap")
+    p_eval.add_argument(
+        "--max-cumulative-usd", type=float, default=None, help="Cumulative USD cap"
+    )
+    p_eval.add_argument(
+        "--input-cost-per-1m-usd",
+        type=float,
+        default=None,
+        help="Input token price per 1M tokens (USD)",
+    )
+    p_eval.add_argument(
+        "--output-cost-per-1m-usd",
+        type=float,
+        default=None,
+        help="Output token price per 1M tokens (USD)",
+    )
+    p_eval.add_argument(
+        "--cache-read-cost-per-1m-usd",
+        type=float,
+        default=None,
+        help="Cache-read input token price per 1M tokens (USD)",
+    )
+    p_eval.add_argument(
+        "--cache-creation-cost-per-1m-usd",
+        type=float,
+        default=None,
+        help="Cache-creation input token price per 1M tokens (USD)",
+    )
     p_eval.add_argument(
         "--confirm-held-out",
         action="store_true",
@@ -294,6 +342,27 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_pilot.add_argument("--format", choices=("text", "json"), default="text")
 
+    # repo (Product Polyglot Repository Intelligence & MCP Engine v2.2.0)
+    p_repo = sub.add_parser(
+        "repo",
+        help="Polyglot repository intelligence: init, index, sync, context, status, affected, query, mcp",
+    )
+    p_repo.add_argument(
+        "action",
+        choices=("init", "index", "sync", "context", "status", "affected", "query", "mcp"),
+    )
+    p_repo.add_argument("target", nargs="?", default=None, help="Task prompt, query, or node ID")
+    p_repo.add_argument("--root", default=".", help="Repository root directory")
+    p_repo.add_argument("--budget", type=int, default=4000, help="Token budget for 'context'")
+    p_repo.add_argument("--full", action="store_true", help="Force full rebuild on 'index'")
+    p_repo.add_argument("--depth", type=int, default=3, help="Traversal depth for 'affected'")
+    p_repo.add_argument("--engine", choices=("v26", "v27"), default="v26", help="Product engine version (v26 or v27 hybrid)")
+    p_repo.add_argument("--format", choices=("text", "json"), default="json")
+
+    from graphlox.studio_product.cli_ext import register_product_subcommands
+
+    register_product_subcommands(sub)
+
     return parser
 
 
@@ -304,6 +373,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         if args.command == "init":
+            from graphlox.studio_product.service import GraphLoxProductService
+
             ws = GraphLoxWorkspace(
                 args.root,
                 config=GraphLoxConfig(
@@ -312,20 +383,41 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ),
             )
             state_dir = ws.init()
+            prod = GraphLoxProductService(args.root).init_repository(
+                overwrite_config=bool(args.force),
+                budget=int(args.budget),
+            )
             payload = {
                 "status": "initialized",
                 "repo_id": ws.repo_id,
                 "state_dir": str(state_dir),
+                "config_path": prod["config_path"],
                 "default_budget": args.budget,
                 "algorithm_version": args.algorithm,
             }
             if args.format == "json":
                 print(json.dumps(payload, sort_keys=True, indent=2))
             else:
-                print(f"Initialized GraphLox workspace `{ws.repo_id}` at `{state_dir}`.")
+                print(
+                    f"Initialized GraphLox workspace `{ws.repo_id}` at `{state_dir}` "
+                    f"(config: `{prod['config_path']}`)."
+                )
             return 0
 
         if args.command == "index":
+            if getattr(args, "product", False):
+                from graphlox.studio_product.service import GraphLoxProductService
+
+                prod_res = GraphLoxProductService(args.root).index_repository(force_full=bool(args.full))
+                if args.format == "json":
+                    print(json.dumps(prod_res, sort_keys=True, indent=2))
+                else:
+                    print(
+                        f"Indexed `{prod_res['repository_name']}` ({prod_res['mode']}): "
+                        f"{prod_res['files_indexed']} files, {prod_res['symbols_count']} symbols, "
+                        f"{prod_res['relationships_count']} edges ({prod_res['duration_ms']} ms)."
+                    )
+                return 0
             ws = GraphLoxWorkspace(
                 args.root,
                 config=GraphLoxConfig(algorithm_version=args.algorithm),
@@ -355,6 +447,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "inspect":
+            if getattr(args, "product", False):
+                from graphlox.studio_product.service import GraphLoxProductService
+
+                summary = GraphLoxProductService(args.root).get_repository_summary()
+                if args.format == "json":
+                    print(json.dumps(summary, sort_keys=True, indent=2))
+                else:
+                    print(f"# GraphLox Product Summary `{summary['name']}`")
+                    print(f"- Status: `{summary['status']}`")
+                    print(f"- Files: {summary['files_indexed']} | Symbols: {summary['symbols_count']} | Edges: {summary['relationships_count']}")
+                return 0
             ws = GraphLoxWorkspace(args.root)
             info = ws.inspect()
             if args.format == "json":
@@ -449,6 +552,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "benchmark":
+            try:
+                from graphlox.benchmarks import (
+                    build_default_offline_tasks,
+                    run_benchmark_suite,
+                    write_benchmark_artifacts,
+                )
+            except ImportError:
+                return _missing_research_module_error("benchmark", "graphlox.benchmarks")
             budgets = tuple(int(b.strip()) for b in args.budgets.split(",") if b.strip())
             arms = tuple(a.strip() for a in args.arms.split(",") if a.strip())
             tasks = build_default_offline_tasks(Path(args.root))
@@ -470,23 +581,58 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "pilot":
             return _handle_pilot_command(args)
 
+        if args.command == "repo":
+            return _handle_repo_command(args)
+
+        if args.command in ("status", "mcp", "open", "doctor"):
+            from graphlox.studio_product.cli_ext import handle_product_command
+
+            return handle_product_command(args)
+
     except (
         GraphLoxError,
         ValueError,
         FileNotFoundError,
-        DatasetIntegrityError,
-        HeldOutConfirmationError,
-        PreflightFailureError,
-        PilotConfigError,
         RuntimeError,
     ) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
+    except Exception as exc:  # noqa: BLE001
+        if type(exc).__name__ in {
+            "DatasetIntegrityError",
+            "HeldOutConfirmationError",
+            "PreflightFailureError",
+            "SpendingLimitExceededError",
+            "PilotConfigError",
+        }:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        raise
     return 0
 
 
 def _handle_eval_command(args: argparse.Namespace) -> int:
-    """Execute Phase 4.4A live evaluation CLI commands."""
+    """Execute Phase 4.4A live evaluation CLI commands (optional research module)."""
+    try:
+        from graphlox.benchmarks.v121_harness import DatasetSplit
+        from graphlox.live_eval import (
+            DatasetIntegrityError,
+            ExecutionConfig,
+            FixedProviderConfig,
+            LiveEvalOrchestrator,
+            LiveEvalResultStore,
+            ResumePolicy,
+            SpendingLimitConfig,
+            SubprocessDockerRunner,
+            analyze_phase4_records,
+            collect_live_dev_snapshot_hashes,
+            create_provider,
+            load_and_validate_manifest,
+            verify_task_snapshot,
+            write_phase4_analysis_artifacts,
+        )
+    except ImportError:
+        return _missing_research_module_error("eval", "graphlox.live_eval")
     action = str(args.action)
     if action == "check-provider":
         prov = create_provider(args.provider, args.model)
@@ -552,6 +698,38 @@ def _handle_eval_command(args: argparse.Namespace) -> int:
         required_split=DatasetSplit.HELD_OUT_PRIMARY_TEST,
     )
 
+    selected_task_ids: tuple[str, ...] | None = None
+    if args.task_split_file:
+        split_data = json.loads(Path(args.task_split_file).read_text(encoding="utf-8"))
+        stages = split_data.get("stages", {})
+        if not args.stage:
+            raise ValueError("--stage is required when --task-split-file is provided")
+        stage_obj = stages.get(args.stage)
+        if not isinstance(stage_obj, dict) or not isinstance(stage_obj.get("task_ids"), list):
+            raise ValueError(f"Stage {args.stage!r} not found in {args.task_split_file}")
+        selected_task_ids = tuple(str(tid) for tid in stage_obj["task_ids"])
+
+    if action == "check-images":
+        docker = SubprocessDockerRunner()
+        tasks_for_check = (
+            tuple(t for t in manifest.tasks if t.task_id in set(selected_task_ids))
+            if selected_task_ids is not None
+            else manifest.tasks
+        )
+        img_rep = docker.verify_required_images(tasks_for_check)
+        if args.format == "json":
+            print(json.dumps(img_rep, sort_keys=True, indent=2))
+        else:
+            print(
+                f"Docker available={img_rep['docker_available']} ({img_rep['detail']})\n"
+                f"Images present={len(img_rep['present_images'])}/{img_rep['total_images']}, "
+                f"missing={len(img_rep['missing_images'])}"
+            )
+            for m_img in img_rep["missing_images"]:
+                print(f"  MISSING: {m_img}")
+        ok = bool(img_rep["docker_available"]) and len(img_rep["missing_images"]) == 0
+        return 0 if ok else 1
+
     if action == "validate-manifest":
         payload = {
             "valid": True,
@@ -600,7 +778,55 @@ def _handle_eval_command(args: argparse.Namespace) -> int:
 
     arms = tuple(a.strip() for a in args.arms.split(",") if a.strip())
     budgets = tuple(int(b.strip()) for b in args.budgets.split(",") if b.strip())
-    prov = create_provider(args.provider, args.model)
+    spending_limit: SpendingLimitConfig | None = None
+    if args.provider_config:
+        fixed_cfg = FixedProviderConfig.from_json_file(args.provider_config)
+        prov = fixed_cfg.build_provider()
+        spending_limit = fixed_cfg.spending
+    else:
+        prov = create_provider(args.provider, args.model)
+    if any(
+        v is not None
+        for v in (
+            args.max_run_usd,
+            args.max_cumulative_usd,
+            args.input_cost_per_1m_usd,
+            args.output_cost_per_1m_usd,
+            args.cache_read_cost_per_1m_usd,
+            args.cache_creation_cost_per_1m_usd,
+        )
+    ):
+        base_sp = spending_limit or SpendingLimitConfig()
+        spending_limit = SpendingLimitConfig(
+            max_usd_per_run=(
+                args.max_run_usd if args.max_run_usd is not None else base_sp.max_usd_per_run
+            ),
+            max_cumulative_usd=(
+                args.max_cumulative_usd
+                if args.max_cumulative_usd is not None
+                else base_sp.max_cumulative_usd
+            ),
+            input_cost_per_1m_usd=(
+                args.input_cost_per_1m_usd
+                if args.input_cost_per_1m_usd is not None
+                else base_sp.input_cost_per_1m_usd
+            ),
+            output_cost_per_1m_usd=(
+                args.output_cost_per_1m_usd
+                if args.output_cost_per_1m_usd is not None
+                else base_sp.output_cost_per_1m_usd
+            ),
+            cache_read_cost_per_1m_usd=(
+                args.cache_read_cost_per_1m_usd
+                if args.cache_read_cost_per_1m_usd is not None
+                else base_sp.cache_read_cost_per_1m_usd
+            ),
+            cache_creation_cost_per_1m_usd=(
+                args.cache_creation_cost_per_1m_usd
+                if args.cache_creation_cost_per_1m_usd is not None
+                else base_sp.cache_creation_cost_per_1m_usd
+            ),
+        )
     store = LiveEvalResultStore(args.output_dir, args.experiment_id)
     cfg = ExecutionConfig(
         experiment_id=args.experiment_id,
@@ -611,6 +837,10 @@ def _handle_eval_command(args: argparse.Namespace) -> int:
         dry_run=(action == "dry-run"),
         confirm_held_out=bool(args.confirm_held_out),
         resume=(action in ("resume", "run", "preflight", "dry-run", "plan")),
+        resume_policy=ResumePolicy(args.resume_policy),
+        verify_docker_images=not bool(args.skip_image_check),
+        task_ids=selected_task_ids,
+        spending_limit=spending_limit,
     )
     orch = LiveEvalOrchestrator(
         project_root=args.root,
@@ -677,7 +907,17 @@ def _handle_eval_command(args: argparse.Namespace) -> int:
 
 
 def _handle_pilot_command(args: argparse.Namespace) -> int:
-    """Execute standalone controlled coding pilot runner commands."""
+    """Execute standalone controlled coding pilot runner commands (optional research module)."""
+    try:
+        from graphlox.pilot import (
+            PilotArm,
+            PilotExperimentRunner,
+            PilotResultStore,
+            load_pilot_config,
+            write_comparison_reports,
+        )
+    except ImportError:
+        return _missing_research_module_error("pilot", "graphlox.pilot")
     action = str(args.action)
 
     if action == "report":
@@ -756,6 +996,48 @@ def _handle_pilot_command(args: argparse.Namespace) -> int:
             f"skipped={res.skipped_completed}\n"
             f"Comparison report: {res.comparison_md_path}"
         )
+    return 0
+
+
+def _handle_repo_command(args: argparse.Namespace) -> int:
+    """Execute product polyglot repository intelligence commands (isolated from frozen research)."""
+    from graphlox.product import ProductMCPServer, RepoIntelligenceEngine
+    from graphlox.product.v27 import HybridRepoIntelligenceEngine
+
+    action = str(args.action)
+    eng_ver = str(getattr(args, "engine", "v26"))
+    if action == "mcp":
+        ProductMCPServer(args.root, engine_version=eng_ver).serve_stdio()
+        return 0
+
+    eng: Any = HybridRepoIntelligenceEngine(args.root) if eng_ver == "v27" else RepoIntelligenceEngine(args.root)
+    if action == "init":
+        payload = eng.init()
+    elif action == "index":
+        payload = eng.index(force_full=bool(args.full)).to_dict()
+    elif action == "sync":
+        payload = eng.sync().to_dict()
+    elif action == "status":
+        payload = eng.status()
+    elif action == "context":
+        if not args.target:
+            raise ValueError("'repo context' requires a task description argument")
+        payload = eng.context(str(args.target), token_budget=int(args.budget))
+        if args.format == "text":
+            print(payload["rendered_context"])
+            return 0
+    elif action == "query":
+        if not args.target:
+            raise ValueError("'repo query' requires a query argument")
+        payload = {"results": eng.query(str(args.target))}
+    elif action == "affected":
+        if not args.target:
+            raise ValueError("'repo affected' requires a node name/ID argument")
+        payload = eng.affected(str(args.target), max_depth=int(args.depth))
+    else:
+        raise ValueError(f"Unknown repo action: {action!r}")
+
+    print(json.dumps(payload, sort_keys=True, indent=2))
     return 0
 
 

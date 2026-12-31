@@ -63,6 +63,13 @@ from graphlox.live_eval.orchestrator import (
     PreflightFailureError,
     build_paired_schedule,
 )
+from graphlox.live_eval.patch_validator import (
+    PatchApplyResult,
+    PatchValidationResult,
+    PatchValidationStatus,
+    apply_patch_in_isolated_worktree,
+    validate_unified_diff,
+)
 from graphlox.live_eval.providers import (
     FROZEN_PHASE_4_SYSTEM_PROMPT,
     AnthropicMessagesProvider,
@@ -74,6 +81,7 @@ from graphlox.live_eval.providers import (
     ModelResponse,
     OllamaLocalProvider,
     OpenAIChatProvider,
+    OpenRouterProvider,
     ProviderError,
     ProviderPreflightResult,
     ProviderTimeoutError,
@@ -104,7 +112,13 @@ from graphlox.live_eval.schema import (
     RunStatus,
     ValidationTelemetry,
 )
-from graphlox.live_eval.store import LiveEvalResultStore
+from graphlox.live_eval.spending import (
+    FixedProviderConfig,
+    SpendingGuard,
+    SpendingLimitConfig,
+    SpendingLimitExceededError,
+)
+from graphlox.live_eval.store import LiveEvalResultStore, ResumePolicy
 
 __all__ = [
     "AGENT_FAILURE_CATEGORIES",
@@ -136,6 +150,7 @@ __all__ = [
     "ExecutionConfig",
     "ExtractedArmContext",
     "FailureCategory",
+    "FixedProviderConfig",
     "FrozenInferenceConfig",
     "HeldOutConfirmationError",
     "LiveEvalOrchestrator",
@@ -149,7 +164,11 @@ __all__ = [
     "NormalizedCellOutcome",
     "OllamaLocalProvider",
     "OpenAIChatProvider",
+    "OpenRouterProvider",
     "OrchestrationSummary",
+    "PatchApplyResult",
+    "PatchValidationResult",
+    "PatchValidationStatus",
     "PlannedRunItem",
     "PreflightFailureError",
     "PreflightReport",
@@ -160,13 +179,18 @@ __all__ = [
     "ProviderUsage",
     "RateLimitError",
     "ReproducibilityMetadata",
+    "ResumePolicy",
     "RetrievalTelemetry",
     "RunStatus",
+    "SpendingGuard",
+    "SpendingLimitConfig",
+    "SpendingLimitExceededError",
     "SubprocessDockerRunner",
     "ValidatedDatasetManifest",
     "ValidationTelemetry",
     "VerifiedSnapshot",
     "analyze_phase4_records",
+    "apply_patch_in_isolated_worktree",
     "build_frozen_user_prompt",
     "build_paired_schedule",
     "cliffs_delta",
@@ -188,6 +212,7 @@ __all__ = [
     "load_and_validate_manifest",
     "paired_bootstrap_ci",
     "render_phase4_analysis_markdown",
+    "validate_unified_diff",
     "verify_task_snapshot",
     "wilcoxon_signed_rank_test",
     "write_phase4_analysis_artifacts",

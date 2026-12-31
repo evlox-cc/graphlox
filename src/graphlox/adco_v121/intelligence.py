@@ -25,6 +25,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from graphlox.adco_v121.accel import get_or_build_graph_index
 from graphlox.adco_v121.models import ADCOv121Config, StubStatus, SymbolRole
 from graphlox.intelligence.candidates import CandidateFeatureRecord, CandidateIntelligenceResult
 from graphlox.intelligence.expansion import (
@@ -330,6 +331,7 @@ def extract_requirements_v121(
     *,
     explicit_constraints: Sequence[str] = (),
     max_keywords: int = 8,
+    use_fast_engine: bool = True,
 ) -> RefinedRequirementResult:
     """Deterministic zero-LLM refined UDD-2 requirement extractor (Spec 28 §9)."""
     # Raw tuple: (text, norm_key, kind, weight, is_tier_a_explicit, origin)
@@ -474,21 +476,25 @@ def extract_requirements_v121(
 
     ordered_reqs = tuple(sorted(merged.values(), key=lambda r: (-r.weight, r.normalized_key)))
 
-    file_paths = {sf.file_id: sf.relative_path for sf in graph.source_files()}
-    sym_match_map: dict[str, list[tuple[str, float]]] = {}
-    req_max_match: dict[str, float] = {r.req_id: 0.0 for r in ordered_reqs}
+    if use_fast_engine:
+        idx = get_or_build_graph_index(graph)
+        sym_match_map, req_max_match = idx.match_requirements_fast(ordered_reqs)
+    else:
+        file_paths = {sf.file_id: sf.relative_path for sf in graph.source_files()}
+        sym_match_map = {}
+        req_max_match = {r.req_id: 0.0 for r in ordered_reqs}
 
-    for sym in graph.symbols():
-        fpath = file_paths.get(sym.file_id, "")
-        matches_for_sym: list[tuple[str, float]] = []
-        for req in ordered_reqs:
-            score = _symbol_match_score(sym, fpath, req)
-            if score > 0.0:
-                matches_for_sym.append((req.req_id, score))
-                if score > req_max_match[req.req_id]:
-                    req_max_match[req.req_id] = score
-        if matches_for_sym:
-            sym_match_map[sym.symbol_id] = sorted(matches_for_sym, key=lambda kv: kv[0])
+        for sym in graph.symbols():
+            fpath = file_paths.get(sym.file_id, "")
+            matches_for_sym: list[tuple[str, float]] = []
+            for req in ordered_reqs:
+                score = _symbol_match_score(sym, fpath, req)
+                if score > 0.0:
+                    matches_for_sym.append((req.req_id, score))
+                    if score > req_max_match[req.req_id]:
+                        req_max_match[req.req_id] = score
+            if matches_for_sym:
+                sym_match_map[sym.symbol_id] = sorted(matches_for_sym, key=lambda kv: kv[0])
 
     matchable: list[RequirementUnit] = []
     unresolved_explicit_user: list[RequirementUnit] = []
@@ -564,6 +570,7 @@ def compute_role_damped_ppr(
     damping: float = 0.85,
     max_iter: int = 100,
     tol: float = 1e-8,
+    use_fast_engine: bool = True,
 ) -> dict[str, float]:
     """Role-aware container-damped fixed-seed PPR (Spec 28 §11.2).
 
@@ -572,6 +579,17 @@ def compute_role_damped_ppr(
     ``w_rev(v -> u) = w_task(e, kappa) * gamma_role(tau_E(e), tau_V(u))``
     Setting ``gamma_mod = gamma_cls = 1.0`` recovers frozen ADCO v1.1 PPR identically.
     """
+    if use_fast_engine:
+        return get_or_build_graph_index(graph).compute_role_damped_ppr(
+            seed_symbol_ids,
+            seed_weights=seed_weights,
+            task_kind=task_kind,
+            gamma_mod=gamma_mod,
+            gamma_cls=gamma_cls,
+            damping=damping,
+            max_iter=max_iter,
+            tol=tol,
+        )
     if not (0.0 < damping < 1.0):
         raise ValueError(f"damping must be in (0, 1), got: {damping}")
     if max_iter < 1:
@@ -689,6 +707,7 @@ def generate_candidates_v121(
     task_kind: TaskKind = TaskKind.BUG_FIX,
     explicit_constraints: Sequence[str] = (),
     config: ADCOv121Config | None = None,
+    use_fast_engine: bool = True,
 ) -> ADCOv121IntelligenceResult:
     """Run the complete deterministic ADCO v1.2.1 candidate intelligence pipeline."""
     cfg = config or ADCOv121Config()
@@ -698,21 +717,28 @@ def generate_candidates_v121(
         task_text,
         graph,
         explicit_constraints=explicit_constraints,
+        use_fast_engine=use_fast_engine,
     )
     req_set = refined.requirement_set
-    lex_map = score_lexical_relevance(graph, task_text, req_set)
+    if use_fast_engine:
+        idx = get_or_build_graph_index(graph)
+        lex_arrays = idx.score_lexical_arrays_fast(task_text, req_set)
+        combined_arr = lex_arrays[4]
+        # Top-k seeds ordered identically by (-combined_score, symbol_id)
+        nz_idxs = [i for i in range(idx.n_nodes) if combined_arr[i] > 0.0]
+        nz_idxs.sort(key=lambda i: (-float(combined_arr[i]), idx.nodes[i]))
+        seed_idxs = nz_idxs[: cfg.top_k_seeds]
+        seeds = tuple(idx.nodes[i] for i in seed_idxs)
+    else:
+        lex_map = score_lexical_relevance(graph, task_text, req_set)
+        ranked_seeds: list[tuple[float, str]] = [
+            (lex.combined_score, sid)
+            for sid, lex in lex_map.items()
+            if lex.combined_score > 0.0
+        ]
+        ranked_seeds.sort(key=lambda item: (-item[0], item[1]))
+        seeds = tuple(sid for _, sid in ranked_seeds[: cfg.top_k_seeds])
     req_match_map = dict(req_set.symbol_matches)
-
-    # Fixed initial seed set C_0 (Spec 28 §11.1): ordered by (-s_rel(v, Q), symbol_id).
-    ranked_seeds: list[tuple[float, str]] = []
-    for sym in graph.symbols():
-        sid = sym.symbol_id
-        lex = lex_map.get(sid)
-        lex_val = lex.combined_score if lex is not None else 0.0
-        if lex_val > 0.0:
-            ranked_seeds.append((lex_val, sid))
-    ranked_seeds.sort(key=lambda item: (-item[0], item[1]))
-    seeds = tuple(sid for _, sid in ranked_seeds[: cfg.top_k_seeds])
 
     # Soft-damped expansion (Spec 28 §11.3, unchanged from v1.1).
     expanded = expand_dependencies(
@@ -723,6 +749,11 @@ def generate_candidates_v121(
         max_neighbors_per_node=cfg.max_neighbors_per_node,
     )
     expansion_by_sid = {en.symbol_id: en for en in expanded}
+
+    pool_sids = list(dict.fromkeys([*seeds, *(en.symbol_id for en in expanded)]))
+    if use_fast_engine:
+        pool_idxs = [idx.node_to_idx[sid] for sid in pool_sids if sid in idx.node_to_idx]
+        lex_map = idx.build_lexical_breakdown_for_indices(pool_idxs, lex_arrays)
 
     # Role-aware container-damped fixed-seed PPR (Spec 28 §11.2).
     seed_weights = {
@@ -738,9 +769,9 @@ def generate_candidates_v121(
         damping=cfg.ppr_damping,
         max_iter=cfg.ppr_max_iter,
         tol=cfg.ppr_tol,
+        use_fast_engine=use_fast_engine,
     )
 
-    pool_sids = list(dict.fromkeys([*seeds, *(en.symbol_id for en in expanded)]))
     seed_set = set(seeds)
 
     stub_statuses: dict[str, StubStatus] = {}

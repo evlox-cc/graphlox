@@ -17,7 +17,7 @@ import threading
 import time
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from graphlox.assembly import AssemblyMode
@@ -31,6 +31,7 @@ from graphlox.live_eval.dataset import (
     verify_task_snapshot,
 )
 from graphlox.live_eval.docker_runner import DockerExecutorInterface, SubprocessDockerRunner
+from graphlox.live_eval.patch_validator import PatchValidationStatus, validate_unified_diff
 from graphlox.live_eval.providers import (
     FrozenInferenceConfig,
     ModelProviderInterface,
@@ -47,7 +48,12 @@ from graphlox.live_eval.schema import (
     RunStatus,
     ValidationTelemetry,
 )
-from graphlox.live_eval.store import LiveEvalResultStore
+from graphlox.live_eval.spending import (
+    SpendingGuard,
+    SpendingLimitConfig,
+    SpendingLimitExceededError,
+)
+from graphlox.live_eval.store import LiveEvalResultStore, ResumePolicy
 
 LIVE_CORE_ARMS: tuple[str, ...] = (
     "bm25_flat",
@@ -107,6 +113,10 @@ class ExecutionConfig:
     dry_run: bool = False
     confirm_held_out: bool = False
     resume: bool = True
+    resume_policy: ResumePolicy = ResumePolicy.SKIP_COMPLETED_ONLY
+    verify_docker_images: bool = True
+    task_ids: tuple[str, ...] | None = None
+    spending_limit: SpendingLimitConfig | None = None
 
     def __post_init__(self) -> None:
         if not self.experiment_id or not self.experiment_id.strip():
@@ -237,19 +247,50 @@ class LiveEvalOrchestrator:
         self._sleep = sleep_fn
         self._blocked_dev_hashes = collect_live_dev_snapshot_hashes(self._project_root)
         self._limiter = _RateLimiter(config.min_request_interval_seconds)
+        self._spending_guard: SpendingGuard | None = (
+            SpendingGuard.from_store(
+                config.spending_limit,
+                provider_name=provider.provider_name,
+                store=store,
+            )
+            if config.spending_limit is not None
+            else None
+        )
+
+    def _selected_tasks(self) -> tuple[LiveEvalTask, ...]:
+        if self._config.task_ids is None:
+            return self._manifest.tasks
+        allowed = set(self._config.task_ids)
+        known = {t.task_id for t in self._manifest.tasks}
+        unknown = sorted(allowed - known)
+        if unknown:
+            raise ValueError(f"Unknown task_ids not present in manifest: {unknown}")
+        return tuple(t for t in self._manifest.tasks if t.task_id in allowed)
 
     def build_plan(self) -> tuple[PlannedRunItem, ...]:
-        return build_paired_schedule(
+        full_plan = build_paired_schedule(
             self._manifest,
             arms=self._config.arms,
             budgets=self._config.budgets,
             seed=self._config.seed,
         )
+        if self._config.task_ids is None:
+            return full_plan
+        allowed = set(self._config.task_ids)
+        # Validate all requested task IDs exist in manifest
+        self._selected_tasks()
+        filtered = [item for item in full_plan if item.task_id in allowed]
+        return tuple(replace(item, order_index=idx) for idx, item in enumerate(filtered))
 
     def preflight(self) -> PreflightReport:
-        """Inspect dataset, snapshots, provider auth, and Docker without running models/tests."""
+        """Inspect dataset, snapshots, provider auth, Docker images, and spend cap."""
+        selected_tasks = self._selected_tasks()
         plan = self.build_plan()
-        completed = self._store.completed_run_keys() if self._config.resume else set()
+        completed = (
+            self._store.resumable_skip_keys(policy=self._config.resume_policy)
+            if self._config.resume
+            else set()
+        )
         remaining = sum(1 for item in plan if item.run_key not in completed)
 
         prov_check = self._provider.verify_auth()
@@ -264,7 +305,48 @@ class LiveEvalOrchestrator:
         if not docker_check.available:
             missing_prereqs.append(f"docker_runtime: {docker_check.detail}")
 
-        for task in self._manifest.tasks:
+        docker_images_verified = 0
+        docker_images_missing: tuple[str, ...] = ()
+        if (
+            docker_check.available
+            and self._config.verify_docker_images
+            and hasattr(self._docker, "verify_required_images")
+        ):
+            img_rep = self._docker.verify_required_images(selected_tasks)
+            present_imgs = img_rep.get("present_images", [])
+            missing_imgs = img_rep.get("missing_images", [])
+            docker_images_verified = len(present_imgs)
+            docker_images_missing = tuple(str(x) for x in missing_imgs)
+            if docker_images_missing:
+                sample = ", ".join(docker_images_missing[:3])
+                missing_prereqs.append(
+                    f"docker_images: {len(docker_images_missing)}/{img_rep.get('total_images', 0)} "
+                    f"required SWE-bench image(s) missing locally (e.g. {sample})"
+                )
+
+        spending_ready = True
+        spending_cap_usd: float | None = None
+        cumulative_spent_usd = 0.0
+        if self._spending_guard is not None:
+            spending_cap_usd = self._spending_guard.config.max_cumulative_usd
+            cumulative_spent_usd = self._spending_guard.cumulative_usd
+            try:
+                self._spending_guard.validate_configuration()
+            except ValueError as exc:
+                spending_ready = False
+                missing_prereqs.append(f"spending_guard: {exc}")
+            if (
+                spending_cap_usd is not None
+                and cumulative_spent_usd >= spending_cap_usd
+                and remaining > 0
+            ):
+                spending_ready = False
+                missing_prereqs.append(
+                    f"spending_guard: cumulative spend ${cumulative_spent_usd:.4f} already "
+                    f"reached cap ${spending_cap_usd:.4f}"
+                )
+
+        for task in selected_tasks:
             snap_p = self._snapshot_paths.get(task.task_id)
             if snap_p is None or not snap_p.is_dir():
                 missing_snaps += 1
@@ -283,20 +365,27 @@ class LiveEvalOrchestrator:
 
         if missing_snaps > 0 and not any(m.startswith("snapshot[") for m in missing_prereqs):
             missing_prereqs.append(
-                f"snapshots: {missing_snaps}/{len(self._manifest.tasks)} local checkouts missing"
+                f"snapshots: {missing_snaps}/{len(selected_tasks)} local checkouts missing"
             )
 
-        ready = prov_check.ready and docker_check.available and missing_snaps == 0
+        selected_repos = {t.repository_id for t in selected_tasks}
+        ready = (
+            prov_check.ready
+            and docker_check.available
+            and not docker_images_missing
+            and spending_ready
+            and missing_snaps == 0
+        )
         return PreflightReport(
             manifest_path=self._manifest.manifest_path,
             manifest_sha256=self._manifest.manifest_sha256,
             dataset_split=self._manifest.split_assignment.value,
-            task_count=len(self._manifest.tasks),
-            repository_count=len(self._manifest.repositories),
+            task_count=len(selected_tasks),
+            repository_count=len(selected_repos),
             experiment_arms=self._config.arms,
             budgets=self._config.budgets,
             total_planned_runs=len(plan),
-            completed_runs_existing=len(completed),
+            completed_runs_existing=len(plan) - remaining,
             remaining_runs=remaining,
             provider_name=prov_check.provider_name,
             model_identifier=prov_check.model_identifier,
@@ -304,8 +393,13 @@ class LiveEvalOrchestrator:
             provider_detail=prov_check.detail,
             docker_available=docker_check.available,
             docker_detail=docker_check.detail,
+            docker_images_verified=docker_images_verified,
+            docker_images_missing=docker_images_missing,
             snapshots_verified=verified_snaps,
             snapshots_missing=missing_snaps,
+            resume_policy=self._config.resume_policy.value,
+            spending_cap_usd=spending_cap_usd,
+            cumulative_spent_usd=cumulative_spent_usd,
             missing_prerequisites=tuple(missing_prereqs),
             estimated_max_output_tokens=remaining * self._inference.max_tokens,
             ready_for_live_execution=ready,
@@ -339,8 +433,22 @@ class LiveEvalOrchestrator:
             raise PreflightFailureError(f"Model provider preflight failed: {pf.provider_detail}")
         if not pf.docker_available:
             raise PreflightFailureError(f"Docker preflight failed: {pf.docker_detail}")
+        if self._config.verify_docker_images and pf.docker_images_missing:
+            raise PreflightFailureError(
+                f"Docker image preflight failed: {len(pf.docker_images_missing)} required "
+                f"SWE-bench image(s) missing locally (e.g. {pf.docker_images_missing[0]})"
+            )
+        if self._spending_guard is not None:
+            try:
+                self._spending_guard.validate_configuration()
+            except ValueError as exc:
+                raise PreflightFailureError(f"Spending guard preflight failed: {exc}") from None
 
-        completed_keys = self._store.completed_run_keys() if self._config.resume else set()
+        completed_keys = (
+            self._store.resumable_skip_keys(policy=self._config.resume_policy)
+            if self._config.resume
+            else set()
+        )
         to_run = [item for item in plan if item.run_key not in completed_keys]
         skipped = len(plan) - len(to_run)
 
@@ -479,12 +587,25 @@ class LiveEvalOrchestrator:
                 None,
             )
 
-        # 3. Execute model under rate-limit pacing
+        # 3. Enforce per-run & cumulative USD spending cap BEFORE calling the model
+        reserved_usd = 0.0
+        if self._spending_guard is not None:
+            est_in_tokens = extracted.retrieval.model_visible_context_tokens + 600
+            reserved_usd = self._spending_guard.reserve_before_call(
+                estimated_input_tokens=est_in_tokens,
+                max_output_tokens=self._inference.max_tokens,
+            )
+
+        # 4. Execute model under rate-limit pacing
         self._limiter.wait_turn()
         agent_runner = AgentRunner(self._provider, self._inference)
         try:
             agent_out = agent_runner.execute_task(task=task, extracted=extracted)
         except ProviderError as exc:
+            if self._spending_guard is not None:
+                self._spending_guard.settle_after_call(
+                    reserved_usd=reserved_usd, usage=None, call_succeeded=False
+                )
             status = (
                 RunStatus.TIMED_OUT
                 if exc.category == FailureCategory.PROVIDER_TIMEOUT
@@ -520,13 +641,78 @@ class LiveEvalOrchestrator:
                 backoff,
             )
 
-        # 4. Run isolated Docker SWE-bench test validation
+        if self._spending_guard is not None:
+            self._spending_guard.settle_after_call(
+                reserved_usd=reserved_usd, usage=agent_out.usage, call_succeeded=True
+            )
+
+        # 5. Strict unified-diff validation BEFORE Docker execution (never silently repairs)
+        patch_val = validate_unified_diff(agent_out.extracted_patch)
+        if not patch_val.valid:
+            fail_cat = (
+                FailureCategory.AGENT_EMPTY_PATCH
+                if patch_val.status == PatchValidationStatus.EMPTY
+                else FailureCategory.AGENT_PATCH_APPLY_FAILED
+            )
+            err_msg = (
+                f"Patch validation failed ({patch_val.status.value}): "
+                f"{'; '.join(patch_val.errors)}"
+            )
+            val = ValidationTelemetry(
+                docker_execution_status=DockerExecutionStatus.PATCH_APPLY_FAILED,
+                container_image=self._docker.image_for_task(task),
+                test_command=task.test_command,
+                exit_code=None,
+                test_outcome=False,
+                test_duration_seconds=0.0,
+                timed_out=False,
+                failure_classification=fail_cat,
+                error_detail=err_msg,
+                patch_validation_status=patch_val.status.value,
+            )
+            artifacts = self._store.write_attempt_artifacts(
+                attempt_id=attempt_id,
+                delivered_context=agent_out.delivered_prompt,
+                raw_model_output=agent_out.raw_model_output,
+                patch_text=agent_out.extracted_patch,
+            )
+            model_meta = self._provider.to_model_metadata(
+                self._inference,
+                model_version=agent_out.model_version,
+                request_ids=agent_out.request_ids,
+            )
+            return (
+                LiveRunRecord(
+                    experiment_id=self._config.experiment_id,
+                    run_id=run_id,
+                    attempt_id=attempt_id,
+                    task_id=task.task_id,
+                    repository_id=task.repository_id,
+                    experiment_arm=item.experiment_arm,
+                    algorithm_version=extracted.algorithm_version,
+                    dataset_split=task.split_assignment.value,
+                    run_status=RunStatus.COMPLETED,
+                    failure_category=fail_cat,
+                    reproducibility=repro,
+                    model=model_meta,
+                    retrieval=extracted.retrieval,
+                    agent=agent_out.agent,
+                    usage=agent_out.usage,
+                    validation=val,
+                    artifacts=artifacts,
+                    error_message=err_msg,
+                ),
+                False,
+                None,
+            )
+
+        # 6. Run isolated Docker SWE-bench test validation
         docker_res = self._docker.validate_patch(
             task=task,
             patch_text=agent_out.extracted_patch,
             timeout_seconds=self._config.docker_timeout_seconds,
         )
-        val: ValidationTelemetry = docker_res.validation
+        val = replace(docker_res.validation, patch_validation_status=patch_val.status.value)
 
         # Classify run status cleanly (NEVER classify infra failure as coding-agent failure!)
         if val.docker_execution_status == DockerExecutionStatus.PASSED:

@@ -54,7 +54,42 @@ uv sync --frozen --extra dev
 
 # Optional: include SciPy/HiGHS MILP oracle and exact statistical distributions
 uv sync --frozen --extra dev --extra experiments
+
+# Optional: install FastAPI + official MCP Python SDK + Pydantic extras
+pip install -e ".[product]"
 ```
+
+### GraphLox Product Quickstart (v0.2.0 — CLI, MCP & Studio)
+
+```bash
+# Check version
+graphlox --version   # graphlox 0.2.0
+
+# Initialize .graphlox/config.json, .gitignore, graph DB, and telemetry DB
+graphlox init --root .
+
+# Index repository with the polyglot product engine and record telemetry
+graphlox index --product --root .
+
+# Check status and environment health
+graphlox status --root .
+graphlox doctor --root .
+
+# Start the zero-dependency STDIO MCP server (10 typed tools, stderr-only logs)
+graphlox mcp --root .
+
+# Launch GraphLox Studio locally at http://127.0.0.1:8765
+graphlox open --root . --port 8765
+```
+
+**Verified locally (no Node.js required):** Python CLI, zero-dep STDIO MCP server (verified against official `mcp==1.30.0` client), optional `FastMCP` + `FastAPI` adapters (`graphlox[product]`), zero-build Studio SPA (`studio_ui/index.html`), and clean wheel/sdist builds.  
+**Awaiting external verification (requires Node.js >= 18 / desktop browser / IDE clients):** `cd studio && npm install && npm run build`, `node packages/npm-graphlox/bin/graphlox.js doctor`, visual browser click-through, and IDE MCP integration tests.
+
+**Research archive:** Historical experiments, frozen specifications, and archived implementations are preserved separately in a standalone local research repository (`graphlox-research/`, sibling archive directory — *not required to install or run GraphLox*). See [Repository Separation Report](docs/audit/REPOSITORY_SEPARATION_REPORT.md).
+
+Product documentation: [Architecture](docs/product/ARCHITECTURE.md) · [CLI](docs/product/CLI.md) · [MCP Setup](docs/product/MCP_SETUP.md) · [Studio](docs/product/STUDIO.md) · [Telemetry](docs/product/TASK_TELEMETRY.md) · [Security](docs/product/SECURITY.md) · [Development](docs/product/DEVELOPMENT.md) · [Release Checklist](docs/product/RELEASE_CHECKLIST.md) · [Release Readiness](docs/product/RELEASE_READINESS_REPORT.md) · [Final Internal Completion](docs/product/FINAL_INTERNAL_COMPLETION_REPORT.md).
+
+Agent Skill: [skills/graphlox-repository-intelligence/SKILL.md](skills/graphlox-repository-intelligence/SKILL.md).
 
 ---
 

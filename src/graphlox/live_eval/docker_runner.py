@@ -10,11 +10,13 @@ Provides isolated per-task container execution with:
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import tempfile
 import time
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -67,6 +69,14 @@ def default_swebench_image(task: LiveEvalTask) -> str:
     return f"swebench/sweb.eval.x86_64.{safe_id}:latest"
 
 
+_DEFAULT_TEST_PATCHES_PATH = (
+    Path(__file__).resolve().parents[3]
+    / "research"
+    / "phase4_execution"
+    / "swebench_test_patches.json"
+)
+
+
 class SubprocessDockerRunner:
     """Real subprocess-based SWE-bench Docker runner with guaranteed container cleanup."""
 
@@ -77,11 +87,34 @@ class SubprocessDockerRunner:
         image_resolver: object | None = None,
         memory_limit: str = "4g",
         cpu_limit: str = "2",
+        test_patches: Mapping[str, str] | None = None,
+        test_patches_path: Path | str | None = None,
+        require_test_patch: bool = False,
     ) -> None:
         self._docker_bin = docker_bin
         self._image_resolver = image_resolver
         self._memory_limit = memory_limit
         self._cpu_limit = cpu_limit
+        self._require_test_patch = require_test_patch
+        self._test_patches: dict[str, str] = {}
+        if test_patches is not None:
+            self._test_patches = {str(k): str(v) for k, v in test_patches.items()}
+        else:
+            p = (
+                Path(test_patches_path)
+                if test_patches_path is not None
+                else _DEFAULT_TEST_PATCHES_PATH
+            )
+            if p.exists():
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                mapping = raw.get("test_patches", raw) if isinstance(raw, dict) else {}
+                if isinstance(mapping, dict):
+                    self._test_patches = {str(k): str(v) for k, v in mapping.items()}
+
+    def test_patch_for_task(self, task: LiveEvalTask) -> str | None:
+        """Return the official SWE-bench test_patch for *task*, if available."""
+        tp = self._test_patches.get(task.task_id)
+        return tp if tp and tp.strip() else None
 
     def image_for_task(self, task: LiveEvalTask) -> str:
         if callable(self._image_resolver):
@@ -114,6 +147,56 @@ class SubprocessDockerRunner:
             available=True, detail=f"Docker server {proc.stdout.strip() or 'running'}"
         )
 
+    def check_image_available(self, image: str) -> DockerCheckResult:
+        """Verify whether *image* exists locally without pulling or building it."""
+        if shutil.which(self._docker_bin) is None:
+            return DockerCheckResult(available=False, detail="Docker binary not found in PATH")
+        try:
+            proc = subprocess.run(
+                [self._docker_bin, "image", "inspect", image],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return DockerCheckResult(available=False, detail=f"Image inspect error: {exc}")
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout).strip()[:200]
+            return DockerCheckResult(
+                available=False,
+                detail=f"Missing Docker image {image!r}: {err or 'not found locally'}",
+            )
+        return DockerCheckResult(available=True, detail=f"Image {image!r} available locally")
+
+    def verify_required_images(self, tasks: list[LiveEvalTask] | tuple[LiveEvalTask, ...]) -> dict[str, object]:
+        """Preflight check reporting all present vs missing local SWE-bench images."""
+        daemon = self.check_docker()
+        if not daemon.available:
+            return {
+                "docker_available": False,
+                "detail": daemon.detail,
+                "total_images": len({self.image_for_task(t) for t in tasks}),
+                "present_images": [],
+                "missing_images": sorted({self.image_for_task(t) for t in tasks}),
+            }
+        unique_images = sorted({self.image_for_task(t) for t in tasks})
+        present: list[str] = []
+        missing: list[str] = []
+        for img in unique_images:
+            res = self.check_image_available(img)
+            if res.available:
+                present.append(img)
+            else:
+                missing.append(img)
+        return {
+            "docker_available": True,
+            "detail": daemon.detail,
+            "total_images": len(unique_images),
+            "present_images": present,
+            "missing_images": missing,
+        }
+
     def _force_remove_container(self, container_name: str) -> None:
         try:
             subprocess.run(
@@ -132,8 +215,9 @@ class SubprocessDockerRunner:
         task: LiveEvalTask,
         patch_text: str,
         timeout_seconds: float = 300.0,
+        test_patch: str | None = None,
     ) -> DockerValidationResult:
-        """Apply *patch_text* inside an isolated per-task container and run *task.test_command*."""
+        """Apply *patch_text* and *test_patch* inside an isolated container and run tests."""
         image = self.image_for_task(task)
         check = self.check_docker()
         if not check.available:
@@ -172,23 +256,71 @@ class SubprocessDockerRunner:
                 container_name=None,
             )
 
+        resolved_test_patch = (
+            test_patch if test_patch is not None else self.test_patch_for_task(task)
+        )
+        if self._require_test_patch and (
+            not resolved_test_patch or not resolved_test_patch.strip()
+        ):
+            return DockerValidationResult(
+                validation=ValidationTelemetry(
+                    docker_execution_status=DockerExecutionStatus.CONTAINER_STARTUP_FAILED,
+                    container_image=image,
+                    test_command=task.test_command,
+                    exit_code=None,
+                    test_outcome=None,
+                    test_duration_seconds=0.0,
+                    timed_out=False,
+                    failure_classification=FailureCategory.CONTAINER_STARTUP_FAILED,
+                    error_detail=f"Missing required SWE-bench test_patch for task {task.task_id}",
+                ),
+                stdout="",
+                stderr=f"Missing required SWE-bench test_patch for task {task.task_id}",
+                container_name=None,
+            )
+
         container_name = f"graphlox_eval_{uuid.uuid4().hex[:12]}"
         t0 = time.perf_counter()
 
-        # Run patch application + exact task validation inside a fresh read-only-patch container.
-        # Exit code 99 signals deterministic git apply failure vs container startup (125/126/127)
-        # vs test failure (any other non-zero code).
-        inner_script = (
-            "set -e\n"
-            "cd /testbed\n"
-            "git apply --check /tmp/graphlox_patch.diff || exit 99\n"
-            "git apply /tmp/graphlox_patch.diff || exit 99\n"
-            f"{task.test_command}\n"
-        )
+        # Run conda testbed activation, model patch application, SWE-bench test_patch application,
+        # and exact task validation inside a fresh container.
+        # Exit code 99: model git apply failure; Exit code 98: test_patch apply failure (infra);
+        # Exit codes 125/126/127: Docker/command startup failure; other non-zero: test failure.
+        script_lines = [
+            "set -e",
+            (
+                "if [ -f /opt/miniconda3/bin/activate ]; then "
+                "source /opt/miniconda3/bin/activate testbed || true; fi"
+            ),
+            "cd /testbed",
+            "git apply --check /tmp/graphlox_patch.diff || exit 99",
+            "git apply /tmp/graphlox_patch.diff || exit 99",
+        ]
+        if resolved_test_patch and resolved_test_patch.strip():
+            script_lines.append("git apply /tmp/graphlox_test_patch.diff || exit 98")
+        # SymPy SWE-bench images use /testbed/bin/test instead of pytest.
+        if task.test_command.startswith("pytest "):
+            test_args = task.test_command.removeprefix("pytest ").removeprefix("-rA ").strip()
+            script_lines.append(
+                "if command -v pytest >/dev/null 2>&1; then "
+                f"{task.test_command}; "
+                "elif [ -x /testbed/bin/test ]; then "
+                f"PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
+                f"bin/test -C --verbose {test_args}; "
+                f"else {task.test_command}; fi"
+            )
+        else:
+            script_lines.append(task.test_command)
+        inner_script = "\n".join(script_lines) + "\n"
 
         with tempfile.TemporaryDirectory(prefix="graphlox_patch_") as tmp_dir:
             patch_file = Path(tmp_dir) / "graphlox_patch.diff"
             patch_file.write_text(patch_text, encoding="utf-8")
+            volume_args = ["-v", f"{patch_file}:/tmp/graphlox_patch.diff:ro"]
+            if resolved_test_patch and resolved_test_patch.strip():
+                test_patch_file = Path(tmp_dir) / "graphlox_test_patch.diff"
+                test_patch_file.write_text(resolved_test_patch, encoding="utf-8")
+                volume_args.extend(["-v", f"{test_patch_file}:/tmp/graphlox_test_patch.diff:ro"])
             cmd = [
                 self._docker_bin,
                 "run",
@@ -200,8 +332,7 @@ class SubprocessDockerRunner:
                 self._memory_limit,
                 "--cpus",
                 self._cpu_limit,
-                "-v",
-                f"{patch_file}:/tmp/graphlox_patch.diff:ro",
+                *volume_args,
                 image,
                 "bash",
                 "-lc",
@@ -301,8 +432,8 @@ class SubprocessDockerRunner:
                 container_name=container_name,
             )
 
-        # Docker CLI uses exit codes 125/126/127 for daemon/image/command startup failures.
-        if rc in (125, 126, 127):
+        # Exit 98: SWE-bench test_patch apply failure; 125/126/127: Docker/command startup failure.
+        if rc in (98, 125, 126, 127):
             return DockerValidationResult(
                 validation=ValidationTelemetry(
                     docker_execution_status=DockerExecutionStatus.CONTAINER_STARTUP_FAILED,

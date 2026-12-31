@@ -75,6 +75,29 @@ def _format_first_paragraph_docstring(doc: str) -> str:
     return f'    """{escaped}"""'
 
 
+_AST_PARSE_CACHE: dict[str, ast.Module | None] = {}
+_MAX_AST_CACHE_SIZE = 4096
+
+
+def _get_cached_class_ast(source_text: str) -> ast.ClassDef | None:
+    """Parse and cache ``ast.ClassDef`` keyed by SHA-256 of Tier-3 source content."""
+    digest = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+    if digest in _AST_PARSE_CACHE:
+        parsed = _AST_PARSE_CACHE[digest]
+    else:
+        from graphlox.adco_v121.intelligence import _parse_dedented_snippet
+
+        parsed = _parse_dedented_snippet(source_text)
+        if len(_AST_PARSE_CACHE) >= _MAX_AST_CACHE_SIZE:
+            _AST_PARSE_CACHE.clear()
+        _AST_PARSE_CACHE[digest] = parsed
+    if parsed is not None:
+        for item in parsed.body:
+            if isinstance(item, ast.ClassDef):
+                return item
+    return None
+
+
 def render_compact_class_tier2(graph: CodeGraph, class_symbol_id: str) -> str:
     """Pure, deterministic, non-mutating compact class Tier-2 contract (Spec 28 §14).
 
@@ -100,17 +123,10 @@ def render_compact_class_tier2(graph: CodeGraph, class_symbol_id: str) -> str:
     else:
         header_text = f"class {sym.name}:"
 
-    # Parse Tier-3 class AST if available (non-mutating, read-only)
+    # Parse Tier-3 class AST if available (non-mutating, read-only, content-hash cached)
     cls_node: ast.ClassDef | None = None
     if t3 is not None and t3.content:
-        from graphlox.adco_v121.intelligence import _parse_dedented_snippet
-
-        parsed = _parse_dedented_snippet(t3.content)
-        if parsed is not None:
-            for item in parsed.body:
-                if isinstance(item, ast.ClassDef):
-                    cls_node = item
-                    break
+        cls_node = _get_cached_class_ast(t3.content)
 
     body_lines: list[str] = []
 
@@ -336,10 +352,21 @@ class ADCOv121BlockTokenizer:
         self._profile = PROFILE_V1_2_COMPACT if use_compact_class_tier2 else PROFILE_V1_1_FULL
         self._block_cache: dict[tuple[str, str, str, ContextTier], int] = {}
         self._raw_block_cache: dict[tuple[str, str, str, ContextTier], int] = {}
+        self._rendered_cache: dict[tuple[str, str, str, ContextTier], str] = {}
         self._edge_cache: dict[str, int] = {}
         self._hits = 0
         self._misses = 0
         self._sep_tokens = self._tokenizer.count_tokens(BLOCK_SEPARATOR)
+
+    def _source_version_key(self, graph: CodeGraph, symbol_id: str) -> str | None:
+        """Fast O(1) source-file content-hash key for cache-first lookup before rendering."""
+        sym = graph.get_symbol(symbol_id)
+        if sym is None:
+            return None
+        sf = graph.get_source_file(sym.file_id)
+        if sf is None or not sf.content_hash:
+            return None
+        return sf.content_hash
 
     @property
     def tokenizer(self) -> TokenizerInterface:
@@ -362,6 +389,22 @@ class ADCOv121BlockTokenizer:
         return self._misses
 
     def render_block(self, graph: CodeGraph, symbol_id: str, tier: ContextTier) -> str:
+        if tier == ContextTier.EXCLUDED:
+            return ""
+        src_ver = self._source_version_key(graph, symbol_id)
+        if src_ver is not None:
+            rkey = (self._profile, src_ver, symbol_id, tier)
+            cached_txt = self._rendered_cache.get(rkey)
+            if cached_txt is not None:
+                return cached_txt
+            txt = render_symbol_block_v121(
+                graph,
+                symbol_id,
+                tier,
+                use_compact_class_tier2=self._use_compact,
+            )
+            self._rendered_cache[rkey] = txt
+            return txt
         return render_symbol_block_v121(
             graph,
             symbol_id,
@@ -370,9 +413,24 @@ class ADCOv121BlockTokenizer:
         )
 
     def raw_block_tokens(self, graph: CodeGraph, symbol_id: str, tier: ContextTier) -> int:
-        """Exact token count of rendered block text without separator."""
+        """Exact token count of rendered block text without separator (cache-first)."""
         if tier == ContextTier.EXCLUDED:
             return 0
+        src_ver = self._source_version_key(graph, symbol_id)
+        if src_ver is not None:
+            fast_key = (self._profile, f"sf:{src_ver}", symbol_id, tier)
+            cached = self._raw_block_cache.get(fast_key)
+            if cached is not None:
+                self._hits += 1
+                return cached
+            block = self.render_block(graph, symbol_id, tier)
+            if not block:
+                self._raw_block_cache[fast_key] = 0
+                return 0
+            self._misses += 1
+            toks = self._tokenizer.count_tokens(block)
+            self._raw_block_cache[fast_key] = toks
+            return toks
         block = self.render_block(graph, symbol_id, tier)
         if not block:
             return 0
@@ -388,9 +446,24 @@ class ADCOv121BlockTokenizer:
         return toks
 
     def block_tokens_with_sep(self, graph: CodeGraph, symbol_id: str, tier: ContextTier) -> int:
-        """Memoized token count for ``(symbol_id, tier)`` including ``\\n---\\n`` separator."""
+        """Memoized token count for ``(symbol_id, tier)`` including ``\\n---\\n`` separator (cache-first)."""
         if tier == ContextTier.EXCLUDED:
             return 0
+        src_ver = self._source_version_key(graph, symbol_id)
+        if src_ver is not None:
+            fast_key = (self._profile, f"sf:{src_ver}", symbol_id, tier)
+            cached = self._block_cache.get(fast_key)
+            if cached is not None:
+                self._hits += 1
+                return cached
+            block = self.render_block(graph, symbol_id, tier)
+            if not block:
+                self._block_cache[fast_key] = 0
+                return 0
+            self._misses += 1
+            toks = self._tokenizer.count_tokens(block) + self._sep_tokens
+            self._block_cache[fast_key] = toks
+            return toks
         block = self.render_block(graph, symbol_id, tier)
         if not block:
             return 0
