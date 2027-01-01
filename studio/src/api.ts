@@ -217,6 +217,14 @@ export const graphloxApi = {
       body: JSON.stringify({ task_description: taskDescription, token_budget: tokenBudget }),
     }),
   metrics: () => req<MetricsResponse>("/api/metrics"),
+  costOptimization: () => req<Record<string, unknown>>("/api/cost-optimization"),
+  strategy: (task: string, tokenBudget?: number) =>
+    req<Record<string, unknown>>(
+      `/api/cost-optimization/strategy?${new URLSearchParams({
+        task,
+        ...(tokenBudget != null ? { token_budget: String(tokenBudget) } : {}),
+      }).toString()}`,
+    ),
   config: () => req<ProductConfigData>("/api/config"),
   updateConfig: (patch: Partial<ProductConfigData>) =>
     req<ProductConfigData>("/api/config", {

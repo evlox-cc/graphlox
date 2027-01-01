@@ -1,0 +1,26 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "platforms": {
+    "macos": {
+      "status": "PASS",
+      "native_runtime_verified": true,
+      "os_detail": "Darwin 24.6.0 (x86_64)",
+      "checks": {
+        "spaces_and_unicode_paths": true,
+        "symlink_escape_rejected": true,
+        "env_var_propagation_and_eof": true
+      }
+    },
+    "linux": {
+      "status": "BLOCKED",
+      "native_runtime_verified": false,
+      "reason": "No Linux host available and local Docker Desktop daemon is stopped (docker.sock unreachable)."
+    },
+    "windows": {
+      "status": "BLOCKED",
+      "native_runtime_verified": false,
+      "reason": "No native Windows host or Windows CI runner available; storage.py msvcrt lock fallback audited statically only."
+    }
+  }
+}

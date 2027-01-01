@@ -1,0 +1,253 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "repositories_count": 4,
+  "tasks_count": 16,
+  "total_agent_runs": 48,
+  "summary_by_arm": {
+    "A_baseline": {
+      "tasks": 16,
+      "mean_turns": 4,
+      "mean_tool_calls": 6.56,
+      "mean_mcp_calls": 0,
+      "mean_files_opened": 4.56,
+      "mean_irrelevant_files_opened": 1,
+      "mean_repeated_file_reads": 1,
+      "mean_system_prompt_tokens": 33,
+      "mean_tool_schema_tokens": 159,
+      "mean_mcp_response_tokens": 0,
+      "mean_raw_input_tokens": 7066.2,
+      "mean_output_tokens": 85.5,
+      "mean_total_tokens_raw": 7151.7,
+      "mean_repeated_context_tokens": 6168.2,
+      "mean_cache_creation_tokens_sim": 0,
+      "mean_cache_read_tokens_sim": 0,
+      "provider_cache_eligible_tasks": 0,
+      "provider_cache_hit_tasks_sim": 0,
+      "discovery_recall_pct": 100.0,
+      "retrieval_success_rate_pct": 100.0,
+      "implementation_success_rate_pct": 100.0,
+      "test_success_rate_pct": 100.0,
+      "complete_task_success_rate_pct": 100.0,
+      "mean_estimated_cost_usd_offline_non_financial": 0.014987,
+      "verified_financial_cost_usd": null
+    },
+    "B_graphlox_038": {
+      "tasks": 16,
+      "mean_turns": 2.44,
+      "mean_tool_calls": 1.44,
+      "mean_mcp_calls": 0.94,
+      "mean_files_opened": 0.5,
+      "mean_irrelevant_files_opened": 0,
+      "mean_repeated_file_reads": 0,
+      "mean_system_prompt_tokens": 53.4,
+      "mean_tool_schema_tokens": 254.9,
+      "mean_mcp_response_tokens": 951.8,
+      "mean_raw_input_tokens": 2787.6,
+      "mean_output_tokens": 50.4,
+      "mean_total_tokens_raw": 2838,
+      "mean_repeated_context_tokens": 1940.7,
+      "mean_cache_creation_tokens_sim": 0,
+      "mean_cache_read_tokens_sim": 0,
+      "provider_cache_eligible_tasks": 0,
+      "provider_cache_hit_tasks_sim": 0,
+      "discovery_recall_pct": 100.0,
+      "retrieval_success_rate_pct": 100.0,
+      "implementation_success_rate_pct": 100.0,
+      "test_success_rate_pct": 100.0,
+      "complete_task_success_rate_pct": 100.0,
+      "mean_estimated_cost_usd_offline_non_financial": 0.006079,
+      "verified_financial_cost_usd": null
+    },
+    "C_graphlox_038_cached": {
+      "tasks": 16,
+      "mean_turns": 2.44,
+      "mean_tool_calls": 1.44,
+      "mean_mcp_calls": 0.94,
+      "mean_files_opened": 0.5,
+      "mean_irrelevant_files_opened": 0,
+      "mean_repeated_file_reads": 0,
+      "mean_system_prompt_tokens": 78.8,
+      "mean_tool_schema_tokens": 263.4,
+      "mean_mcp_response_tokens": 954.5,
+      "mean_raw_input_tokens": 2874.8,
+      "mean_output_tokens": 50.4,
+      "mean_total_tokens_raw": 2925.2,
+      "mean_repeated_context_tokens": 1944.7,
+      "mean_cache_creation_tokens_sim": 1267.2,
+      "mean_cache_read_tokens_sim": 710.3,
+      "provider_cache_eligible_tasks": 14,
+      "provider_cache_hit_tasks_sim": 7,
+      "discovery_recall_pct": 100.0,
+      "retrieval_success_rate_pct": 100.0,
+      "implementation_success_rate_pct": 100.0,
+      "test_success_rate_pct": 100.0,
+      "complete_task_success_rate_pct": 100.0,
+      "mean_estimated_cost_usd_offline_non_financial": 0.005538,
+      "verified_financial_cost_usd": null
+    }
+  },
+  "v037_matched_reference": {
+    "tasks": 16,
+    "mean_turns": 3,
+    "mean_tool_calls": 2,
+    "mean_mcp_calls": 1,
+    "mean_files_opened": 1,
+    "mean_irrelevant_files_opened": 0,
+    "mean_repeated_file_reads": 0,
+    "mean_system_prompt_tokens": 94,
+    "mean_tool_schema_tokens": 588,
+    "mean_mcp_response_tokens": 964.8,
+    "mean_raw_input_tokens": 4862.5,
+    "mean_output_tokens": 54.8,
+    "mean_total_tokens_raw": 4917.2,
+    "mean_repeated_context_tokens": 2719,
+    "mean_cache_creation_tokens_sim": 0,
+    "mean_cache_read_tokens_sim": 0,
+    "provider_cache_eligible_tasks": 0,
+    "provider_cache_hit_tasks_sim": 0,
+    "discovery_recall_pct": 100.0,
+    "retrieval_success_rate_pct": 100.0,
+    "implementation_success_rate_pct": 100.0,
+    "test_success_rate_pct": 100.0,
+    "complete_task_success_rate_pct": 100.0,
+    "mean_estimated_cost_usd_offline_non_financial": 0.010273,
+    "verified_financial_cost_usd": null
+  },
+  "overall_deltas": {
+    "v037_vs_baseline_raw_input_pct": -31.19,
+    "v038_B_vs_baseline_raw_input_pct": -60.55,
+    "v038_B_vs_baseline_total_tokens_pct": -60.32,
+    "v038_B_vs_baseline_tool_calls_pct": -78.05,
+    "v038_B_vs_baseline_files_opened_pct": -89.04,
+    "v038_B_vs_v037_raw_input_pct": -42.67,
+    "v038_B_vs_baseline_est_cost_pct": -59.44,
+    "v038_C_vs_baseline_est_cost_pct": -63.05
+  },
+  "context_mode_comparison": {
+    "polyglot_crm": {
+      "minimal": {
+        "mean_tokens": 556.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      },
+      "balanced": {
+        "mean_tokens": 585.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      },
+      "deep": {
+        "mean_tokens": 585.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      },
+      "adaptive": {
+        "mean_tokens": 584.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      }
+    },
+    "psf_requests": {
+      "minimal": {
+        "mean_tokens": 730.8,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      },
+      "balanced": {
+        "mean_tokens": 946.8,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      },
+      "deep": {
+        "mean_tokens": 1054,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      },
+      "adaptive": {
+        "mean_tokens": 996.8,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      }
+    },
+    "pallets_flask": {
+      "minimal": {
+        "mean_tokens": 832,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      },
+      "balanced": {
+        "mean_tokens": 1158,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      },
+      "deep": {
+        "mean_tokens": 1224.2,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      },
+      "adaptive": {
+        "mean_tokens": 1224.2,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      }
+    },
+    "django_django": {
+      "minimal": {
+        "mean_tokens": 837.2,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      },
+      "balanced": {
+        "mean_tokens": 1043.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      },
+      "deep": {
+        "mean_tokens": 1088,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      },
+      "adaptive": {
+        "mean_tokens": 1088,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      }
+    }
+  }
+}

@@ -1,196 +1,131 @@
-# GraphLox
+# GraphLox — Local-First Repository Intelligence & Adaptive Context Engine
 
-**Working Research Title:** *GraphLox: An Agent-Agnostic Knowledge Graph Framework for Context Optimization in AI-Assisted Software Development*
+**By EVLOX** (`https://evlox.cc`) | **Package Version:** `0.2.0` | **License:** Apache-2.0
 
-> **Status:** Independent Python-first, Apache-2.0 research and software framework implementing Repository Intelligence, Incremental SHA-256 Graph Updates, Conservative OOP Dependency Resolution, Deterministic Candidate Intelligence (`UDD-2`), Frozen **ADCO v1.1** (default) and **ADCO v1.2.1** (opt-in) Context Optimization (with optional SciPy/HiGHS MILP Oracles), Two-Zone Cache-Aware Context Assembly (`UDD-1`), Public Python API, `graphlox` CLI, Agent-Agnostic Delivery & MCP JSON-RPC 2.0 Adapter, Offline Benchmarks, Phase 4 Live Evaluation Runner & Statistical Analysis Pipeline, and Standalone Controlled Pilot Runner.  
-> *Note:* Live LLM prompt-cache savings and held-out SWE-bench resolve rates require external LLM API credentials and Docker container execution; no live held-out claims are fabricated offline (see [docs/limitations.md](docs/limitations.md)).
-
----
-
-## 1. Overview & Architecture
-
-**GraphLox** optimizes repository context supplied to AI coding agents under strict token budgets while preserving 1-hop mandatory dependency contracts (`Tier 3 full_code -> Tier 2 signature`), exact source provenance, freshness safety, and deterministic reproducibility. GraphLox has **zero external knowledge-graph application dependencies** (Strategy D, [ADR-001](docs/decisions/ADR-001-graphify-foundation.md)).
-
-```text
-Layer A: Ingestion & Incremental Updates       (src/graphlox/ingestion/, parsing/)
-   ▼
-Layer B: Knowledge Graph, OOP Resolver & Store (src/graphlox/graph/, persistence/)
-   ▼
-Layer D: Candidate Intelligence (UDD-2)        (src/graphlox/intelligence/)
-   ▼
-Layer E: Context Optimization Engines
-   ├── ADCO v1.1   [default, frozen]           (src/graphlox/optimization/)
-   └── ADCO v1.2.1 [opt-in, frozen]            (src/graphlox/adco_v121/)
-   ▼
-Layer F: Two-Zone Context Assembly (UDD-1)     (src/graphlox/assembly/)
-   ├──► Layer G: Public API, CLI & MCP Adapter (api.py, cli.py, integrations/)
-   ├──► Layer H: Offline Benchmarks & Harness  (benchmarks/, experiments/)
-   ├──► Layer I: Phase 4 Live Eval & Analysis  (src/graphlox/live_eval/)
-   └──► Layer J: Controlled Arm A vs B Pilot   (src/graphlox/pilot/)
-```
-
-### Core Capabilities
-
-- **Repository Intelligence & Graph Persistence:** Tree-sitter Python parsing (`tree-sitter-python`), canonical 5-relation `NetworkX MultiDiGraph` (`CONTAINS`, `IMPORTS`, `CALLS`, `INHERITS`, `REFERENCES`), conservative OOP method resolution (`oop_resolver.py`), SQLite + deterministic JSON persistence, and SHA-256 incremental re-indexing.
-- **Frozen Optimization Engines:**
-  - **ADCO v1.1 (`adco_v1_1`, default):** Submodular-style marginal-gain greedy optimizer with 1-hop mandatory Tier-3 → Tier-2 dependency closure, hard span-containment deduplication, fixed-seed task-weighted PPR, strict final token-budget enforcement (`Tok(Render) <= B`), and optional HiGHS MILP oracle.
-  - **ADCO v1.2.1 (`adco_v1_2_1`, opt-in):** Extends v1.1 without modifying it — adding edit-target body preservation, bounded-regret anchor selection, compact class Tier-2 representation, hub-damped PPR, dual-regime (`STRICT` / `RELAXED_DIAGNOSTIC`) dependency handling, and independent HiGHS MILP verification.
-- **Two-Zone Context Assembly (`UDD-1`):** Append-only stable Zone 1 prefix + dynamic Zone 2 turn delta, explicit `PREFIX_RESET` on budget overflow, injected `SourceHashProvider` live freshness checks (`VERIFIED_FRESH` / `SNAPSHOT_ONLY` / `STALE` / `MISSING_SOURCE` / `VERIFICATION_ERROR`), and strict stale-source exclusion.
-- **Agent Integrations & MCP Adapter:** Provider-agnostic delivery payloads (`DeliveryPayload`) and an in-process JSON-RPC 2.0 `MCPToolHandler` (`src/graphlox/integrations/mcp_adapter.py`). *Limitation:* A standalone long-lived stdio/HTTP MCP server daemon CLI is not yet packaged; agents invoke `MCPToolHandler` programmatically or via the `graphlox` CLI.
-- **Evaluation, Live Runner & Statistical Analysis:**
-  - Reproducible offline benchmark suite (`src/graphlox/benchmarks/`) and 18-arm ADCO v1.2.1 harness (`v121_harness.py`).
-  - Phase 4 live evaluation runner (`src/graphlox/live_eval/`, `graphlox eval`) with atomic JSONL telemetry, Docker test-validation hooks, held-out split guards, and preregistered statistical analysis (`analysis.py` / `graphlox eval analyze`: Cochran's Q, exact two-sided McNemar, Holm–Bonferroni family control, paired Wilcoxon signed-rank, Cliff's delta, deterministic paired bootstrap CIs, and automated 5-gate falsification audit).
-  - Standalone controlled Arm A (baseline) vs. Arm B (GraphLox ADCO v1.2.1) coding pilot runner (`src/graphlox/pilot/`, `graphlox pilot`).
+GraphLox is a local-first, model-agnostic code knowledge graph and adaptive context retrieval engine for AI coding agents. It indexes your repository into a local SQLite dependency graph, computes minimal dependency-aware code context for natural-language tasks, exposes a zero-dependency **STDIO MCP server** (`full`, `compact`, `minimal`, and `adaptive` tool profiles), and ships with a local **GraphLox Studio** dashboard.
 
 ---
 
-## 2. Installation
+## What GraphLox Does (and Does Not Do)
 
-Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/):
+**GraphLox does:**
+- Build and incrementally synchronize a local polyglot code knowledge graph (`.graphlox/repo_graph.sqlite`, SQLite WAL mode) with SHA-256 freshness checks.
+- Retrieve compact, deduplicated, dependency-aware source context under strict token budgets (`tiktoken`).
+- Automatically adapt retrieval strategy and MCP tool-schema overhead to repository scale (`tiny`, `small`, `medium`, `large`) and query complexity.
+- Serve AI coding agents via STDIO JSON-RPC 2.0 MCP (`graphlox mcp`) and developers via localhost-only GraphLox Studio (`graphlox open`).
+- Keep 100% of indexing, retrieval, and telemetry local inside `<repo>/.graphlox/`.
+
+**GraphLox does not:**
+- Execute repository code during indexing (static parsing only).
+- Make remote telemetry calls or hidden paid LLM API requests.
+- Edit files or run tests on your behalf (it delivers verified source context to your coding agent).
+- Substitute offline token estimates for actual provider API billing (Studio displays `Unavailable` whenever real provider usage records are absent).
+
+---
+
+## Installation
+
+**Requirements:** Python `>= 3.12`.
 
 ```bash
-# Core + development & test tools (locked in uv.lock)
+# Install with pip
+pip install graphlox
+
+# Or install with uv
+uv pip install graphlox
+
+# Optional FastAPI + official MCP Python SDK extras
+pip install "graphlox[product]"
+```
+
+From a local source checkout:
+```bash
 uv sync --frozen --extra dev
-
-# Optional: include SciPy/HiGHS MILP oracle and exact statistical distributions
-uv sync --frozen --extra dev --extra experiments
-
-# Optional: install FastAPI + official MCP Python SDK + Pydantic extras
-pip install -e ".[product]"
+# or
+pip install -e .
 ```
 
-### GraphLox Product Quickstart (v0.2.0 — CLI, MCP & Studio)
+> **Supported Platforms:** Verified natively on **macOS** (Python 3.12). Cross-platform path handling and POSIX (`fcntl`) / Windows (`msvcrt`) lock fallbacks are implemented; native **Linux** and **Windows** runtime verification should be run on target CI/host environments before claiming full OS certification. The `packages/npm-graphlox` launcher is currently a private (`"private": true`) preparation package and requires Node.js `>= 18` plus Python `>= 3.12`.
+
+---
+
+## Quick Start
 
 ```bash
-# Check version
-graphlox --version   # graphlox 0.2.0
+# 1. Verify installation
+graphlox --version
+python -m graphlox --version
 
-# Initialize .graphlox/config.json, .gitignore, graph DB, and telemetry DB
-graphlox init --root .
+# 2. Initialize and index your repository
+graphlox init --root /path/to/your/repo
+graphlox index --product --root /path/to/your/repo
 
-# Index repository with the polyglot product engine and record telemetry
-graphlox index --product --root .
+# 3. Inspect repository status and health diagnostics
+graphlox status --root /path/to/your/repo
+graphlox doctor --root /path/to/your/repo
 
-# Check status and environment health
-graphlox status --root .
-graphlox doctor --root .
+# 4. Launch GraphLox Studio locally (http://127.0.0.1:8765)
+graphlox open --root /path/to/your/repo
 
-# Start the zero-dependency STDIO MCP server (10 typed tools, stderr-only logs)
-graphlox mcp --root .
-
-# Launch GraphLox Studio locally at http://127.0.0.1:8765
-graphlox open --root . --port 8765
-```
-
-**Verified locally (no Node.js required):** Python CLI, zero-dep STDIO MCP server (verified against official `mcp==1.30.0` client), optional `FastMCP` + `FastAPI` adapters (`graphlox[product]`), zero-build Studio SPA (`studio_ui/index.html`), and clean wheel/sdist builds.  
-**Awaiting external verification (requires Node.js >= 18 / desktop browser / IDE clients):** `cd studio && npm install && npm run build`, `node packages/npm-graphlox/bin/graphlox.js doctor`, visual browser click-through, and IDE MCP integration tests.
-
-**Research archive:** Historical experiments, frozen specifications, and archived implementations are preserved separately in a standalone local research repository (`graphlox-research/`, sibling archive directory — *not required to install or run GraphLox*). See [Repository Separation Report](docs/audit/REPOSITORY_SEPARATION_REPORT.md).
-
-Product documentation: [Architecture](docs/product/ARCHITECTURE.md) · [CLI](docs/product/CLI.md) · [MCP Setup](docs/product/MCP_SETUP.md) · [Studio](docs/product/STUDIO.md) · [Telemetry](docs/product/TASK_TELEMETRY.md) · [Security](docs/product/SECURITY.md) · [Development](docs/product/DEVELOPMENT.md) · [Release Checklist](docs/product/RELEASE_CHECKLIST.md) · [Release Readiness](docs/product/RELEASE_READINESS_REPORT.md) · [Final Internal Completion](docs/product/FINAL_INTERNAL_COMPLETION_REPORT.md).
-
-Agent Skill: [skills/graphlox-repository-intelligence/SKILL.md](skills/graphlox-repository-intelligence/SKILL.md).
-
----
-
-## 3. Quickstart
-
-### Command-Line Interface
-
-```bash
-# Initialize and index a Python repository
-uv run graphlox init --root /path/to/repo
-uv run graphlox index --root /path/to/repo
-uv run graphlox inspect --root /path/to/repo
-
-# Generate strictly budget-compliant ADCO v1.1 (default) or ADCO v1.2.1 context
-uv run graphlox context \
-  --root /path/to/repo \
-  --task "Fix AuthService.verify when calling normalize_token" \
-  --budget 2000 \
-  --algorithm adco_v1_1 \
-  --mode two_zone_append_only \
-  --session dev_01
-
-# Opt in to ADCO v1.2.1 (with conservative OOP resolution during indexing)
-uv run graphlox index --root /path/to/repo --algorithm adco_v1_2_1 --full
-uv run graphlox context \
-  --root /path/to/repo \
-  --task "Fix AuthService.verify when calling normalize_token" \
-  --budget 2000 \
-  --algorithm adco_v1_2_1
-
-# Export context or canonical CodeGraph JSON
-uv run graphlox export --root /path/to/repo --task "Fix auth" --budget 2000 --output ctx.md
-
-# Run the built-in repo-disjoint offline benchmark suite
-uv run graphlox benchmark --root . --budgets 400,1000 --output-dir experiments/results
-
-# Phase 4 live evaluation preflight, manifest validation, and preregistered statistical analysis
-uv run graphlox eval validate-manifest --manifest research/datasets/phase_4_dataset_manifest.json
-uv run graphlox eval analyze \
-  --records /path/to/records.jsonl \
-  --manifest research/datasets/phase_4_dataset_manifest.json \
-  --output-dir /path/to/analysis_out
-
-# Standalone Arm A vs. Arm B controlled pilot runner (dry/config validation)
-uv run graphlox pilot validate-config --config experiments/pilot/pilot_config.example.json
-```
-
-### Python API
-
-```python
-from graphlox import AssemblyMode, GraphLoxWorkspace, TaskKind
-
-ws = GraphLoxWorkspace("/path/to/repo")
-ws.index()
-bundle = ws.build_context(
-    "Fix AuthService.verify when calling normalize_token",
-    token_budget=1500,
-    mode=AssemblyMode.TWO_ZONE_APPEND_ONLY,
-    task_kind=TaskKind.BUG_FIX,
-    session_id="session_01",
-    algorithm_version="adco_v1_1",  # or "adco_v1_2_1"
-)
-print(bundle.rendered_markdown)
-
-# Only advance Zone 1 after confirmed delivery to an AI model:
-ws.acknowledge_delivery("session_01", bundle.context)
+# 5. Start the STDIO MCP server (recommended adaptive profile)
+graphlox mcp --root /path/to/your/repo --tool-profile adaptive
 ```
 
 ---
 
-## 4. Documentation & Research Index
+## MCP Integration (4 Tool Profiles)
 
-### Engineering Documentation
-- [Architecture Overview](docs/architecture.md) | [ADR-001 Foundation](docs/decisions/ADR-001-graphify-foundation.md) | [ADR-002 Tech Stack](docs/decisions/ADR-002-technology-stack-and-dependency-selection.md)
-- [Development Guide](docs/development.md) | [Reproducibility Details](docs/reproducibility.md)
-- [Python Parsing](docs/python_parsing.md) | [Knowledge Graph](docs/knowledge_graph.md) | [Candidate Intelligence](docs/candidate_intelligence.md)
-- [ADCO v1.1 Optimization Engine](docs/optimization_engine.md) | [Context Assembly (UDD-1)](docs/context_assembly.md)
-- [Public Python API](docs/python_api.md) | [CLI Reference](docs/cli.md) | [Agent Integrations & MCP](docs/integrations.md)
-- [Benchmarking & Errata](docs/benchmarking.md) | [Pilot Experiment Runner](docs/pilot_runner.md) | [Troubleshooting](docs/troubleshooting.md) | [Known Limitations](docs/limitations.md)
+GraphLox ships a zero-dependency STDIO JSON-RPC 2.0 MCP server (`protocolVersion`: `2025-06-18`, `2025-03-26`, `2024-11-05`). Protocol frames go strictly to `stdout`; diagnostic logs go strictly to `stderr`.
 
-### Frozen Research Specifications & Protocols
-- [Frozen ADCO v1.1 Specification](research/15_adco_v1_1_specification.md) | [ADCO v1.1 Consistency Audit](research/16_adco_v1_1_final_consistency_audit.md)
-- [Conservative OOP Dependency Resolution Report](research/27_oop_dependency_resolution_phase_2_2_report.md)
-- [Frozen ADCO v1.2.1 Specification](research/28_adco_v1_2_1_specification.md) | [ADCO v1.2.1 Consistency Audit](research/30_adco_v1_2_1_independent_consistency_audit.md)
-- [Preregistered Phase 4 Experiment Protocol](research/37_phase_4_preregistered_experiment_protocol.md) | [Live Runner Report](research/40_phase_4_live_runner_implementation_report.md)
+| Profile | Tools Advertised | Schema Tokens / Turn (`tiktoken`) | Recommended Use |
+|---|---:|---:|---|
+| `adaptive` | `1` (tiny/small) or `5` (medium/large) | `80` or `422` | **Recommended default for AI coding agents** |
+| `minimal` | `1` (`get_task_context`) | `80` | Tiny/small repos & single-pass workflows (`-81.0%` vs `compact`) |
+| `compact` | `5` core retrieval & dependency tools | `422` | Medium/large repos needing multi-hop symbol/dependency queries |
+| `full` | `10` tools (CLI default for backward compatibility) | `725` | Full administrative + Studio inspection workflows |
 
----
+Configure via CLI flag (`--tool-profile adaptive`) or environment variable (`GRAPHLOX_MCP_TOOL_PROFILE=adaptive`).
 
-## 5. Verification & CI
+### Example MCP Client Configuration (Claude Code, Cursor, VS Code, Windsurf)
 
-Continuous integration runs via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on Python 3.12 with locked dependencies. Run the exact same verification suite locally:
-
-```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src/graphlox
-uv run pytest -q
+```json
+{
+  "mcpServers": {
+    "graphlox": {
+      "command": "graphlox",
+      "args": ["mcp", "--root", "/absolute/path/to/your/repo", "--tool-profile", "adaptive"]
+    }
+  }
+}
 ```
 
+See [MCP Integration Guide](docs/product/MCP_INTEGRATION_GUIDE.md) for per-IDE configuration templates and troubleshooting.
+
 ---
 
-## 6. License
+## Cost Optimization: Offline Estimates vs Actual Provider Usage
 
-Licensed under the **Apache License 2.0** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)).
+GraphLox separates context optimization metrics into distinct, non-conflated categories:
+- **Estimated Token Reduction (Offline):** Measured using exact `tiktoken` (`cl100k_base`) on retrieved context and deterministic multi-turn agent simulations.
+- **Local Cache Reuse:** Sub-12 ms warm retrieval hits tracked in local SQLite telemetry (`measurement_source: graphlox_telemetry`), automatically invalidated on file modify, delete, rename, dependency change, or graph rebuild (WAL-aware).
+- **Provider Prompt Caching:** Stable repository prefixes and Anthropic `cache_control` breakpoint helpers (`1,024`-token minimum threshold) prepare requests for provider caching.
+- **Actual Provider Usage & Financial Savings:** Reported **only** when real provider usage telemetry (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`, billed USD) is recorded via `POST /api/cost-optimization/usage`. When absent, GraphLox Studio displays **`Unavailable`** and never presents offline token estimates as verified financial savings.
+
+---
+
+## Documentation Index
+
+- [Installation & Quick Start](docs/product/INSTALLATION_AND_QUICKSTART.md)
+- [Developer CLI Reference](docs/product/CLI.md)
+- [MCP Setup Guide](docs/product/MCP_SETUP.md)
+- [MCP IDE Integration Guide](docs/product/MCP_INTEGRATION_GUIDE.md)
+- [GraphLox Studio User Guide](docs/product/STUDIO_USER_GUIDE.md)
+- [Architecture Overview](docs/product/ARCHITECTURE.md)
+- [Security Model](docs/product/SECURITY.md)
+- [Configuration Reference, Troubleshooting & FAQ](docs/product/CONFIGURATION_AND_TROUBLESHOOTING.md)
+
+---
+
+## License
+
+Apache-2.0 — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

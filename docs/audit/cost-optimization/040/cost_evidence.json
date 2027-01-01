@@ -1,0 +1,47 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "six_way_separation": {
+    "A_offline_estimated_token_usage": {
+      "raw_input_reduction_pct": 60.55,
+      "total_token_reduction_pct": 60.32,
+      "tool_call_reduction_pct": 78.05,
+      "source": "tiktoken_cl100k_base_offline_simulation"
+    },
+    "B_offline_estimated_financial_cost": {
+      "pricing_model": "claude-sonnet-5-6",
+      "arm_a_usd_per_task": 0.014987,
+      "arm_b_usd_per_task": 0.006079,
+      "arm_c_cached_usd_per_task": 0.005538,
+      "estimated_reduction_b_pct": 59.44,
+      "estimated_reduction_c_pct": 63.05,
+      "source": "offline_non_financial_projection"
+    },
+    "C_local_cache_reuse": {
+      "verified_in_telemetry_and_mcp": true,
+      "warm_p50_ms_range": "7.6-10.0 ms",
+      "invalidation_mutations_passed": "5/5",
+      "source": "graphlox_local_telemetry"
+    },
+    "D_actual_provider_prompt_cache_reads": {
+      "status": "Unavailable",
+      "tokens": null,
+      "reason": "Zero paid API calls executed."
+    },
+    "E_actual_provider_input_output_usage": {
+      "status": "Unavailable",
+      "input_tokens": null,
+      "output_tokens": null,
+      "reason": "Zero paid API calls executed."
+    },
+    "F_actual_provider_financial_cost": {
+      "status": "Unavailable",
+      "cost_usd": null,
+      "savings_usd": null,
+      "reason": "Zero paid API calls executed."
+    }
+  },
+  "required_evidence_for_live_savings_claim": "User-approved live 3-arm execution (lifting LIVE_EXECUTION_LOCKED) capturing provider-reported usage.input_tokens, usage.output_tokens, usage.cache_creation_input_tokens, usage.cache_read_input_tokens, and billed USD cost across matched tasks."
+}

@@ -1,0 +1,18 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "zero_build_studio_ui_verified": true,
+  "react_vite_build_status": "BLOCKED",
+  "react_vite_build_reason": "Node.js and npm are not installed on this macOS host; zero-build studio_ui/index.html is packaged and verified end-to-end.",
+  "browser_console_test_status": "BLOCKED",
+  "browser_console_test_reason": "Headless/live browser console audit not executed in this offline CLI pass; HTTP API, SPA routing, and asset serving verified directly.",
+  "checks": {
+    "empty_repo_graceful": true,
+    "all_9_spa_direct_routes_and_refresh_200": true,
+    "all_9_views_api_endpoints_200": true,
+    "studio_retrieve_cache_and_invalidation": true,
+    "studio_error_and_security_responses": true,
+    "large_django_studio_ok": true,
+    "large_django_studio_startup_ms": 5592.96
+  }
+}

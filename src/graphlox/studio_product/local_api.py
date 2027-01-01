@@ -265,6 +265,20 @@ class GraphLoxLocalAPIRouter:
         if path == "/api/metrics":
             return 200, svc.get_context_metrics()
 
+        if path == "/api/cost-optimization":
+            return 200, svc.get_cost_optimization_summary()
+
+        if path == "/api/cost-optimization/strategy":
+            task_q = _parse_str_param(qs, "task") or "Inspect repository architecture"
+            budget = _parse_int_param(
+                qs,
+                "token_budget",
+                svc.config.default_context_budget,
+                100,
+                svc.config.max_context_budget,
+            )
+            return 200, svc.recommend_retrieval_strategy(task_q, max_budget=budget)
+
         if path == "/api/config":
             return 200, svc.config.to_dict()
 
@@ -294,6 +308,15 @@ class GraphLoxLocalAPIRouter:
             budget = body.get("token_budget")
             if budget is not None:
                 budget = int(budget)
+            mode = body.get("mode")
+            if mode is not None:
+                res = svc.get_adaptive_task_context(
+                    task_desc.strip(),
+                    token_budget=budget,
+                    mode=str(mode),
+                    source="studio",
+                )
+                return 200, res
             engine = body.get("engine")
             if engine is not None:
                 engine = str(engine)
@@ -302,6 +325,29 @@ class GraphLoxLocalAPIRouter:
                 token_budget=budget,
                 engine_override=engine,
                 source="studio",
+            )
+            return 200, res
+
+        if path == "/api/cost-optimization/usage":
+            provider = str(body.get("provider") or "").strip()
+            model = str(body.get("model") or "").strip()
+            if not provider or not model:
+                raise ValueError("Fields 'provider' and 'model' are required.")
+            res = svc.record_provider_usage(
+                provider=provider,
+                model=model,
+                input_tokens=int(body.get("input_tokens") or 0),
+                output_tokens=int(body.get("output_tokens") or 0),
+                cache_creation_tokens=int(body.get("cache_creation_tokens") or 0),
+                cache_read_tokens=int(body.get("cache_read_tokens") or 0),
+                request_count=int(body.get("request_count") or 1),
+                billed_cost_usd=float(body["billed_cost_usd"]) if body.get("billed_cost_usd") is not None else None,
+                experiment_id=body.get("experiment_id"),
+                task_id=body.get("task_id"),
+                condition=str(body.get("condition") or "graphlox"),
+                task_outcome=body.get("task_outcome"),
+                quality_score=float(body["quality_score"]) if body.get("quality_score") is not None else None,
+                measurement_source=str(body.get("measurement_source") or "imported_usage"),
             )
             return 200, res
 

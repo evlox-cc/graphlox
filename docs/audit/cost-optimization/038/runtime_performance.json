@@ -1,0 +1,170 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "repositories": {
+    "polyglot_crm": {
+      "repo_profile": {
+        "file_count": 14,
+        "total_code_bytes": 2866,
+        "avg_file_bytes": 204.7,
+        "estimated_total_code_tokens": 716,
+        "symbol_count": 18,
+        "edge_count": 93,
+        "graph_density": 6.643,
+        "language_count": 4,
+        "languages": {
+          "python": 10,
+          "tsx": 1,
+          "typescript": 1,
+          "go": 2
+        },
+        "size_tier": "tiny"
+      },
+      "index_mode": "full_rebuild",
+      "index_duration_ms": 41.77,
+      "incremental_noop_sync_ms": 6.49,
+      "peak_index_tracemalloc_mib": 0.16,
+      "cold_latency_ms": {
+        "samples": [
+          45.14,
+          25.43,
+          17.22,
+          20.26
+        ],
+        "mean": 27.01,
+        "p50": 25.43,
+        "p95": 45.14,
+        "p99": 45.14
+      },
+      "warm_cache_latency_ms": {
+        "mean": 8.79,
+        "p50": 9.15,
+        "p95": 9.59,
+        "p99": 10.92
+      },
+      "peak_query_tracemalloc_mib": 0.21
+    },
+    "psf_requests": {
+      "repo_profile": {
+        "file_count": 75,
+        "total_code_bytes": 747708,
+        "avg_file_bytes": 9969.4,
+        "estimated_total_code_tokens": 186927,
+        "symbol_count": 720,
+        "edge_count": 2701,
+        "graph_density": 36.013,
+        "language_count": 1,
+        "languages": {
+          "python": 75
+        },
+        "size_tier": "small"
+      },
+      "index_mode": "full_rebuild",
+      "index_duration_ms": 1256.5,
+      "incremental_noop_sync_ms": 50.6,
+      "peak_index_tracemalloc_mib": 15.36,
+      "cold_latency_ms": {
+        "samples": [
+          75.23,
+          29.02,
+          26.26,
+          35.8
+        ],
+        "mean": 41.58,
+        "p50": 35.8,
+        "p95": 75.23,
+        "p99": 75.23
+      },
+      "warm_cache_latency_ms": {
+        "mean": 9.54,
+        "p50": 9.79,
+        "p95": 10.17,
+        "p99": 10.95
+      },
+      "peak_query_tracemalloc_mib": 0.87
+    },
+    "pallets_flask": {
+      "repo_profile": {
+        "file_count": 80,
+        "total_code_bytes": 555846,
+        "avg_file_bytes": 6948.1,
+        "estimated_total_code_tokens": 138962,
+        "symbol_count": 1735,
+        "edge_count": 5365,
+        "graph_density": 67.062,
+        "language_count": 1,
+        "languages": {
+          "python": 80
+        },
+        "size_tier": "small"
+      },
+      "index_mode": "full_rebuild",
+      "index_duration_ms": 1445.57,
+      "incremental_noop_sync_ms": 110.2,
+      "peak_index_tracemalloc_mib": 8.2,
+      "cold_latency_ms": {
+        "samples": [
+          127.12,
+          39.85,
+          35.72,
+          39.18
+        ],
+        "mean": 60.47,
+        "p50": 39.85,
+        "p95": 127.12,
+        "p99": 127.12
+      },
+      "warm_cache_latency_ms": {
+        "mean": 9.52,
+        "p50": 9.58,
+        "p95": 10.21,
+        "p99": 10.39
+      },
+      "peak_query_tracemalloc_mib": 1.91
+    },
+    "django_django": {
+      "repo_profile": {
+        "file_count": 2989,
+        "total_code_bytes": 19895949,
+        "avg_file_bytes": 6656.4,
+        "estimated_total_code_tokens": 4973987,
+        "symbol_count": 45726,
+        "edge_count": 176792,
+        "graph_density": 59.148,
+        "language_count": 2,
+        "languages": {
+          "javascript": 45,
+          "python": 2944
+        },
+        "size_tier": "large"
+      },
+      "index_mode": "incremental_existing_snapshot",
+      "index_duration_ms": 14261.43,
+      "incremental_noop_sync_ms": 5482.01,
+      "peak_index_tracemalloc_mib": 374.56,
+      "cold_latency_ms": {
+        "samples": [
+          3835.95,
+          471.85,
+          454.41,
+          469.35
+        ],
+        "mean": 1307.89,
+        "p50": 471.85,
+        "p95": 3835.95,
+        "p99": 3835.95
+      },
+      "warm_cache_latency_ms": {
+        "mean": 10.69,
+        "p50": 10.55,
+        "p95": 11.71,
+        "p99": 12.95
+      },
+      "peak_query_tracemalloc_mib": 56.42
+    }
+  }
+}

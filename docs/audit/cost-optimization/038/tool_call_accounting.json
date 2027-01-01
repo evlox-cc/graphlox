@@ -1,0 +1,124 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "by_arm": {
+    "A_baseline": {
+      "mean_turns": 4,
+      "mean_tool_calls": 6.56,
+      "mean_mcp_calls": 0,
+      "mean_files_opened": 4.56,
+      "mean_irrelevant_files_opened": 1,
+      "mean_repeated_file_reads": 1
+    },
+    "B_graphlox_038": {
+      "mean_turns": 2.44,
+      "mean_tool_calls": 1.44,
+      "mean_mcp_calls": 0.94,
+      "mean_files_opened": 0.5,
+      "mean_irrelevant_files_opened": 0,
+      "mean_repeated_file_reads": 0
+    },
+    "C_graphlox_038_cached": {
+      "mean_turns": 2.44,
+      "mean_tool_calls": 1.44,
+      "mean_mcp_calls": 0.94,
+      "mean_files_opened": 0.5,
+      "mean_irrelevant_files_opened": 0,
+      "mean_repeated_file_reads": 0
+    }
+  },
+  "per_repo": {
+    "django/django": {
+      "A_baseline": {
+        "mean_tool_calls": 6.75,
+        "mean_files_opened": 4.75,
+        "mean_turns": 4
+      },
+      "V037_fixed_compact": {
+        "mean_tool_calls": 2,
+        "mean_files_opened": 1,
+        "mean_turns": 3
+      },
+      "B_graphlox_038": {
+        "mean_tool_calls": 1.5,
+        "mean_files_opened": 0.5,
+        "mean_turns": 2.5
+      },
+      "C_graphlox_038_cached": {
+        "mean_tool_calls": 1.5,
+        "mean_files_opened": 0.5,
+        "mean_turns": 2.5
+      }
+    },
+    "pallets/flask": {
+      "A_baseline": {
+        "mean_tool_calls": 6.5,
+        "mean_files_opened": 4.5,
+        "mean_turns": 4
+      },
+      "V037_fixed_compact": {
+        "mean_tool_calls": 2,
+        "mean_files_opened": 1,
+        "mean_turns": 3
+      },
+      "B_graphlox_038": {
+        "mean_tool_calls": 1.5,
+        "mean_files_opened": 0.5,
+        "mean_turns": 2.5
+      },
+      "C_graphlox_038_cached": {
+        "mean_tool_calls": 1.5,
+        "mean_files_opened": 0.5,
+        "mean_turns": 2.5
+      }
+    },
+    "polyglot_crm": {
+      "A_baseline": {
+        "mean_tool_calls": 6.5,
+        "mean_files_opened": 4.5,
+        "mean_turns": 4
+      },
+      "V037_fixed_compact": {
+        "mean_tool_calls": 2,
+        "mean_files_opened": 1,
+        "mean_turns": 3
+      },
+      "B_graphlox_038": {
+        "mean_tool_calls": 1,
+        "mean_files_opened": 0.25,
+        "mean_turns": 2
+      },
+      "C_graphlox_038_cached": {
+        "mean_tool_calls": 1,
+        "mean_files_opened": 0.25,
+        "mean_turns": 2
+      }
+    },
+    "psf/requests": {
+      "A_baseline": {
+        "mean_tool_calls": 6.5,
+        "mean_files_opened": 4.5,
+        "mean_turns": 4
+      },
+      "V037_fixed_compact": {
+        "mean_tool_calls": 2,
+        "mean_files_opened": 1,
+        "mean_turns": 3
+      },
+      "B_graphlox_038": {
+        "mean_tool_calls": 1.75,
+        "mean_files_opened": 0.75,
+        "mean_turns": 2.75
+      },
+      "C_graphlox_038_cached": {
+        "mean_tool_calls": 1.75,
+        "mean_files_opened": 0.75,
+        "mean_turns": 2.75
+      }
+    }
+  }
+}

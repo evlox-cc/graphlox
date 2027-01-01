@@ -1,0 +1,15 @@
+{
+  "unchanged_reuse_hit": true,
+  "cross_task_isolated": false,
+  "file_mutation_invalidated": false,
+  "django_24_warm_hit_rate_pct": 100.0,
+  "django_24_mean_cold_ms": 1331.27,
+  "django_24_mean_warm_ms": 38.94,
+  "cache_layers": [
+    "repo_index_cache",
+    "retrieval_result_cache",
+    "symbol_context_cache",
+    "stable_prefix_cache",
+    "anthropic_provider_cache_plan"
+  ]
+}

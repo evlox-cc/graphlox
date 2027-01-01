@@ -1,0 +1,37 @@
+{
+  "version": "0.3.9",
+  "date_utc": "2027-01-01",
+  "public_package_version": "0.2.0",
+  "final_status": "PARTIALLY READY",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "pytest_total": 261,
+  "pytest_passed": 261,
+  "pytest_failed": 0,
+  "pytest_skipped": 0,
+  "failure_recovery_passed": "12/12",
+  "mcp_cli_profiles_verified": [
+    "full",
+    "compact",
+    "minimal",
+    "adaptive"
+  ],
+  "repo_tiers_verified": [
+    "tiny",
+    "small",
+    "medium",
+    "large"
+  ],
+  "wheel_build_ok": true,
+  "production_fixes_applied_in_039": [
+    "Added --tool-profile (full|compact|minimal|adaptive) and GRAPHLOX_MCP_TOOL_PROFILE env var to `graphlox mcp` in cli_ext.py",
+    "Wired sync_res.renamed_files into index_repository() return payload and adaptive cache invalidation in service.py",
+    "Added Windows msvcrt fallback alongside POSIX fcntl in product/storage.py to prevent ModuleNotFoundError on win32"
+  ],
+  "remaining_gaps_before_full_launch": [
+    "Live paid provider evaluation remains locked (0 paid API calls); actual provider billing and live prompt-cache read hits are Unavailable until user-approved live run",
+    "External desktop IDE MCP client click-throughs (Claude Desktop, Cursor, Windsurf, VS Code) not yet executed on target workstations",
+    "Node.js/npm not installed locally; npm launcher (private: true) and React studio_dist/ bundle not runtime-tested (zero-build studio_ui/index.html ships cleanly)",
+    "Top-level README.md and docs/product/MCP_SETUP.md need refresh to document `graphlox mcp --tool-profile` and remove outdated research-only limitations note"
+  ]
+}

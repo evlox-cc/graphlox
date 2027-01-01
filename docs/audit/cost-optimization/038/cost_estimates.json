@@ -1,0 +1,63 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "pricing_model": "claude-sonnet-5-6",
+  "pricing_snapshot": {
+    "snapshot_date": "2026-12-31",
+    "currency": "USD",
+    "input_per_1m": 2.0,
+    "output_per_1m": 10.0,
+    "cache_creation_per_1m": 2.5,
+    "cache_read_per_1m": 0.1,
+    "min_cacheable_tokens": 1024,
+    "cache_ttl_minutes": 5,
+    "status": "current_verified"
+  },
+  "strict_separation": {
+    "raw_input_token_reduction_pct": 60.55,
+    "total_token_reduction_pct": 60.32,
+    "tool_call_reduction_pct": 78.05,
+    "estimated_cost_reduction_B_offline_non_financial_pct": 59.44,
+    "estimated_cost_reduction_C_cached_offline_non_financial_pct": 63.05,
+    "actual_provider_cost_usd": null,
+    "verified_financial_savings_usd": null,
+    "verified_financial_savings_pct": null,
+    "status": "Unavailable \u2014 offline simulation only; requires future user-approved live API run."
+  },
+  "per_arm_offline_non_financial_estimates_usd": {
+    "A_baseline": 0.014987,
+    "V037_fixed_compact": 0.010273,
+    "B_graphlox_038": 0.006079,
+    "C_graphlox_038_cached": 0.005538
+  },
+  "per_repo_offline_non_financial_estimates_usd": {
+    "django/django": {
+      "A_baseline": 0.017487,
+      "V037_fixed_compact": 0.011157,
+      "B_graphlox_038": 0.006391,
+      "C_graphlox_038_cached": 0.005769
+    },
+    "pallets/flask": {
+      "A_baseline": 0.022127,
+      "V037_fixed_compact": 0.012032,
+      "B_graphlox_038": 0.007069,
+      "C_graphlox_038_cached": 0.006436
+    },
+    "polyglot_crm": {
+      "A_baseline": 0.004063,
+      "V037_fixed_compact": 0.007506,
+      "B_graphlox_038": 0.002844,
+      "C_graphlox_038_cached": 0.003256
+    },
+    "psf/requests": {
+      "A_baseline": 0.016272,
+      "V037_fixed_compact": 0.010395,
+      "B_graphlox_038": 0.008015,
+      "C_graphlox_038_cached": 0.006692
+    }
+  }
+}

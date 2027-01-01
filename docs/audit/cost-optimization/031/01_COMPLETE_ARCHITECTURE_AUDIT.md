@@ -1,0 +1,31 @@
+# 01 — Complete Architecture Audit (GraphLox 0.3 → 0.3.1)
+
+**Date:** 2026-12-31  
+**Target Repository:** `/Users/asifrec/Desktop/graphlox` (`main`, HEAD `2cb22b1`, public version `0.2.0` preserved)  
+**Evidence Sources:**
+- Live Claude A/B experiment (`docs/audit/cost-optimization/live-claude-ab/`)
+- Unmodified 0.3 Django 8-task offline baseline (`docs/audit/cost-optimization/031/_baseline_v03_django_raw.json`, snapshot `django/django` @ `bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5`, `2,989` indexed source files)
+- Direct source audit of `src/graphlox/studio_product/` (`mcp_server.py`, `adaptive_context.py`, `service.py`, `telemetry.py`, `local_api.py`, `studio_ui/index.html`)
+
+---
+
+## 1. Executive Summary of Verified Findings
+
+Direct source inspection and live/offline reproduction confirmed **every failure mode** from the `live-claude-ab` experiment (`+28.47%` higher actual API spend, `+33.40%` more input tokens) and uncovered the **#1 root cause**:
+
+On the 2,989-file `django/django` snapshot across 8 representative real-world coding tasks, **unmodified GraphLox 0.3 achieved only `13.12%` mean expected-file recall and `11.37%` precision** (`0.0%` recall on 4 of 8 tasks) while emitting **`13,260` characters (`~3,315` estimated tokens) per MCP response**! Because GraphLox missed the actual target files and dependencies, Claude had to fall back to ordinary `search_files` + `read_file` exploration while carrying a 13 KB redundant JSON payload across every subsequent turn.
+
+---
+
+## 2. Detailed Defect Register
+
+| ID | Component & File | Root Cause (Verified in Source) | Severity | Cost / Quality Impact | Proposed 0.3.1 Fix |
+|---|---|---|---|---|---|
+| **AUD-01** | Task-aware retrieval (`adaptive_context.py`, `service.py`) | `get_adaptive_task_context()` relies solely on `RepoIntelligenceEngine.context()` without resolving explicit file paths, symbol names, 1-hop graph dependencies, config files, or matching test files in the indexed graph. Mean Django recall = **`13.12%`** (`0%` on T2, T3, T6, T7). | **CRITICAL** | Forces full fallback exploration (`+1` turn, more `read_file` calls, `+28–44%` live cost). | Build graph-grounded `TaskAwareRetriever` using the indexed graph (`nodes`, `edges`, path/symbol matching, 1-hop caller/callee/importer expansion, task-category routing for all 8 categories, and explicit sufficiency/missing-evidence reporting). |
+| **AUD-02** | MCP response wire format (`mcp_server.py:409`) | `call_tool()` serializes the full dict with `json.dumps(scrubbed, indent=2, sort_keys=True)` into `content[0]["text"]`, duplicating `context` (`~7.5 KB`), `selected_symbols` (`~4.0 KB`), `selected_files`, and `~1.8 KB` of indentation → **`13,260` chars/call**. | **CRITICAL** | `+3,315` est tokens injected into Turn 1 and re-billed on every subsequent turn. | Implement compact deterministic MCP wire renderer (`_format_mcp_text`) that emits deduplicated markdown/compact text for `get_task_context` and compact JSON (`separators=(",", ":")`) for other tools while preserving paths, line numbers, symbols, dependencies, confidence, and missing-evidence markers. |
+| **AUD-03** | MCP tool schemas (`mcp_server.py:106-267`) | 10 verbose tools total **`5,218` chars (`1,304` est tokens)**; 5 core tools total **`2,986` chars (`746` est tokens)** — measured at **`+1,029` actual Claude input tokens/turn** in `live-claude-ab`. | **HIGH** | `+7,200`–`8,232` extra input tokens per 7–8 turn uncached task. | Tighten all tool descriptions & schemas (preserving full backward compatibility) AND support a `compact` 5-tool profile (`get_task_context`, `search_code_graph`, `get_dependencies`, `get_symbol_details`, `get_related_files`) alongside `full` (10 tools). |
+| **AUD-04** | Adaptive budget & `minimal` mode (`adaptive_context.py:92-116`) | `minimal` blindly slashes budget to `30%` and drops anchor files before emitting their symbol index/paths (caused `29.4%` recall in 0.3 ablation). Budget ignores repo size, task category, and retrieval confidence. | **HIGH** | Destroys recall in minimal mode or over-fills simple queries. | Implement category-, repo-size-, and confidence-aware budget allocation with a **recall guardrail**: always emit compact file/symbol/dependency index for all high-confidence anchors before body truncation. |
+| **AUD-05** | Pricing snapshot & cost accounting (`adaptive_context.py:30`, `telemetry.py`) | `PRICING_SNAPSHOTS["claude-sonnet-5-6"]["cache_read_per_1m"]` was `0.20` instead of verified official `0.10` (`claude.com`, `2026-12-31`). `record_provider_usage()` lacks idempotent `request_id` deduplication and explicit `charged_error` flag. | **MEDIUM** | Misstates cache-read savings by 2×; risks duplicate billing records. | Update verified pricing snapshots (`claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-opus-5-6`), add `UNIQUE`/idempotent `request_id` deduplication and `is_error_charged` tracking in `telemetry.py`. |
+| **AUD-06** | Prompt caching integration (`adaptive_context.py`) | `format_cache_friendly_context()` computes `stable_prefix_sha256` but provides no Anthropic `cache_control` request builder and mixes per-task symbol indexes into the "stable" prefix. | **HIGH** | `0 / 0` cache write/read tokens across all 36 live calls. | Separate repo-stable prefix from task-dynamic context and provide `build_anthropic_cached_payload()` with verified `cache_control: {"type": "ephemeral"}` breakpoints and `≥1,024`-token eligibility check. |
+| **AUD-07** | Multi-layer cache separation (`adaptive_context.py`) | Single `_cache` dict mixes task retrieval and prefix caching without symbol-level cache or cross-task isolation validation tests. | **MEDIUM** | Risk of cross-task contamination or missed reuse. | Explicitly separate 5 cache layers (Repo Index, Retrieval Result, Symbol Context, Stable Prefix, Provider Prompt Cache) with strict hash/mtime invalidation tests. |
+| **AUD-08** | Studio `AI Cost Optimization` view (`studio_ui/index.html`, `local_api.py`) | Missing MCP payload size, standard vs MCP tool call counts, estimated vs actual API cost breakdown, and recall telemetry columns. | **LOW** | Incomplete developer visibility. | Extend `GET /api/cost-optimization` and `renderCostOptimization()` with strict source badges (`Estimated` vs `Actual provider` vs `Unavailable`). |

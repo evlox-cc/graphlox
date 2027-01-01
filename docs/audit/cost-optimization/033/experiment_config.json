@@ -1,0 +1,53 @@
+{
+  "experiment_id": "graphlox_032_live_claude_3arm_validation",
+  "phase": "preflight_ready_pending_user_approval",
+  "graphlox_source_version": "0.2.0 (0.3.2 development branch working tree)",
+  "repository": {
+    "name": "django/django",
+    "commit_sha": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
+    "tree_sha": "120c14078a6c80017d8704945426edfb28198430",
+    "snapshot_path": "/Users/asifrec/.gemini/antigravity/brain/de7bc49b-7855-47d9-81cb-bae5dd927150/scratch/django_snapshot_ab",
+    "indexed_source_files": 2989
+  },
+  "model": "claude-sonnet-5-6",
+  "provider": "anthropic",
+  "endpoint": "https://api.anthropic.com/v1/messages",
+  "anthropic_version": "2023-06-01",
+  "temperature": null,
+  "temperature_note": "Omitted because claude-sonnet-5-6 returns HTTP 400 when temperature is supplied.",
+  "max_turns": 7,
+  "tool_turn_max_output_tokens": 1200,
+  "final_synthesis_max_output_tokens": 3000,
+  "arms": [
+    {
+      "id": "A_baseline",
+      "description": "Claude without GraphLox (list_directory, search_files, read_file only; cache_control OFF)",
+      "mcp_enabled": false,
+      "prompt_caching_enabled": false
+    },
+    {
+      "id": "B_graphlox_032",
+      "description": "Claude with GraphLox 0.3.2 compact MCP (5 tools, 416 tiktoken tokens; cache_control OFF)",
+      "mcp_enabled": true,
+      "mcp_tool_profile": "compact",
+      "mcp_mode": "adaptive",
+      "prompt_caching_enabled": false
+    },
+    {
+      "id": "C_graphlox_032_cached",
+      "description": "Claude with GraphLox 0.3.2 compact MCP + Anthropic ephemeral cache_control breakpoints",
+      "mcp_enabled": true,
+      "mcp_tool_profile": "compact",
+      "mcp_mode": "adaptive",
+      "prompt_caching_enabled": true
+    }
+  ],
+  "safety_controls": {
+    "sequential_only": true,
+    "automatic_retries": 0,
+    "persistent_spend_ledger": "spend_ledger.jsonl",
+    "idempotent_request_id_dedup": true,
+    "protected_reserve_pct": 15,
+    "require_explicit_approval_flag": "--i-approve-paid-api-spend"
+  }
+}

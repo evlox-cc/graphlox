@@ -1,0 +1,39 @@
+{
+  "version": "0.3.9",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "separated_metrics": {
+    "estimated_token_reduction_pct": {
+      "raw_input_B_vs_A": 60.55,
+      "total_tokens_B_vs_A": 60.32,
+      "source": "tiktoken_exact_on_offline_simulated_agent_turns"
+    },
+    "estimated_provider_cost_offline_non_financial": {
+      "model": "claude-sonnet-5-6",
+      "pricing_snapshot_date": "2026-12-31",
+      "arm_a_usd_per_task": 0.014987,
+      "arm_b_usd_per_task": 0.006079,
+      "arm_c_cached_usd_per_task": 0.005538,
+      "estimated_reduction_b_pct": 59.44,
+      "estimated_reduction_c_pct": 63.05,
+      "source": "offline_non_financial_formula"
+    },
+    "actual_provider_usage": {
+      "status": "Unavailable",
+      "provider_input_tokens": null,
+      "provider_output_tokens": null,
+      "provider_cache_creation_tokens": null,
+      "provider_cache_read_tokens": null,
+      "reason": "Zero paid API calls executed under strict 0.3.9 no-spend policy."
+    },
+    "actual_financial_savings": {
+      "status": "Unavailable",
+      "verified_savings_usd": null,
+      "verified_savings_pct": null,
+      "reason": "Offline token estimates are never substituted for actual provider billing."
+    }
+  },
+  "studio_and_api_honesty_verified": true,
+  "budget_ledger_exactness_verified": true
+}

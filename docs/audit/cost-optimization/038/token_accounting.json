@@ -1,0 +1,192 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "mcp_overhead_8_bucket_audit": {
+    "tokenizer": "tiktoken_cl100k_base",
+    "1_tool_schema_tokens_per_turn": {
+      "baseline_3_tools": 159,
+      "mcp_minimal_1_tool": 80,
+      "mcp_compact_5_tools": 422,
+      "mcp_full_10_tools": 725,
+      "minimal_vs_compact_reduction_pct": 81.04,
+      "minimal_vs_full_reduction_pct": 88.97
+    },
+    "2_system_prompt_addition_tokens_per_turn": {
+      "baseline": 33,
+      "minimal_addon": 19,
+      "compact_addon": 61,
+      "cache_hint_addon": 9
+    },
+    "3_tool_call_argument_tokens": 48,
+    "4_tool_response_metadata_header_tokens": 36,
+    "5_code_snippet_formatting_tokens": 74,
+    "6_dependency_graph_section_tokens": 328,
+    "7_wire_serialization_comparison_tokens": {
+      "pretty_json_tokens": 3668,
+      "compact_json_tokens": 2905,
+      "graphlox_compact_wire_text_tokens": 1094,
+      "wire_text_vs_pretty_json_reduction_pct": 70.17
+    }
+  },
+  "by_arm": {
+    "A_baseline": {
+      "mean_system_prompt_tokens": 33,
+      "mean_tool_schema_tokens": 159,
+      "mean_mcp_response_tokens": 0,
+      "mean_raw_input_tokens": 7066.2,
+      "mean_output_tokens": 85.5,
+      "mean_total_tokens_raw": 7151.7,
+      "mean_repeated_context_tokens": 6168.2,
+      "mean_cache_creation_tokens_sim": 0,
+      "mean_cache_read_tokens_sim": 0
+    },
+    "B_graphlox_038": {
+      "mean_system_prompt_tokens": 53.4,
+      "mean_tool_schema_tokens": 254.9,
+      "mean_mcp_response_tokens": 951.8,
+      "mean_raw_input_tokens": 2787.6,
+      "mean_output_tokens": 50.4,
+      "mean_total_tokens_raw": 2838,
+      "mean_repeated_context_tokens": 1940.7,
+      "mean_cache_creation_tokens_sim": 0,
+      "mean_cache_read_tokens_sim": 0
+    },
+    "C_graphlox_038_cached": {
+      "mean_system_prompt_tokens": 78.8,
+      "mean_tool_schema_tokens": 263.4,
+      "mean_mcp_response_tokens": 954.5,
+      "mean_raw_input_tokens": 2874.8,
+      "mean_output_tokens": 50.4,
+      "mean_total_tokens_raw": 2925.2,
+      "mean_repeated_context_tokens": 1944.7,
+      "mean_cache_creation_tokens_sim": 1267.2,
+      "mean_cache_read_tokens_sim": 710.3
+    }
+  },
+  "context_mode_comparison": {
+    "polyglot_crm": {
+      "minimal": {
+        "mean_tokens": 556.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      },
+      "balanced": {
+        "mean_tokens": 585.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      },
+      "deep": {
+        "mean_tokens": 585.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      },
+      "adaptive": {
+        "mean_tokens": 584.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 55
+      }
+    },
+    "psf_requests": {
+      "minimal": {
+        "mean_tokens": 730.8,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      },
+      "balanced": {
+        "mean_tokens": 946.8,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      },
+      "deep": {
+        "mean_tokens": 1054,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      },
+      "adaptive": {
+        "mean_tokens": 996.8,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 46
+      }
+    },
+    "pallets_flask": {
+      "minimal": {
+        "mean_tokens": 832,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      },
+      "balanced": {
+        "mean_tokens": 1158,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      },
+      "deep": {
+        "mean_tokens": 1224.2,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      },
+      "adaptive": {
+        "mean_tokens": 1224.2,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 70
+      }
+    },
+    "django_django": {
+      "minimal": {
+        "mean_tokens": 837.2,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      },
+      "balanced": {
+        "mean_tokens": 1043.5,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      },
+      "deep": {
+        "mean_tokens": 1088,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      },
+      "adaptive": {
+        "mean_tokens": 1088,
+        "mean_recall_pct": 100.0,
+        "total_dup_symbols_removed": 0,
+        "total_dup_rels_removed": 0,
+        "mean_stable_prefix_tokens": 79
+      }
+    }
+  }
+}

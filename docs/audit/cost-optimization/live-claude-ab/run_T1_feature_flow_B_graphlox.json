@@ -1,0 +1,416 @@
+{
+  "task_id": "T1_feature_flow",
+  "condition": "B_graphlox",
+  "phase": "primary_ab",
+  "enable_cache_control": false,
+  "status": "completed",
+  "error": null,
+  "totals": {
+    "requests": 7,
+    "input_tokens": 154998,
+    "output_tokens": 4180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 159178,
+    "actual_cost_usd": 0.351796,
+    "total_api_latency_ms": 29348.41,
+    "total_tool_calls": 24,
+    "mcp_tool_calls": 1
+  },
+  "turns": [
+    {
+      "timestamp_utc": "2026-12-31T13:23:30.652613+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 1,
+      "http_status": 200,
+      "request_id": "msg_011CiZsm5ixxRTvt8dftPNBM",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 2090,
+      "output_tokens": 388,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.00806,
+      "cumulative_spend_usd": 0.253032,
+      "latency_ms": 2883.2
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:23:41.011641+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 2,
+      "http_status": 200,
+      "request_id": "msg_011CiZsmi8xqDz7gfuycy4MZ",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 14218,
+      "output_tokens": 812,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.036556,
+      "cumulative_spend_usd": 0.289588,
+      "latency_ms": 4762.39
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:23:45.379033+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 3,
+      "http_status": 200,
+      "request_id": "msg_011CiZsn7CHuLizP5ZZwe4Yx",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 20644,
+      "output_tokens": 590,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.047188,
+      "cumulative_spend_usd": 0.336776,
+      "latency_ms": 3699.21
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:23:48.367259+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 4,
+      "http_status": 200,
+      "request_id": "msg_011CiZsnNr8M5SzqTMQ5Auwc",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 25777,
+      "output_tokens": 380,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.055354,
+      "cumulative_spend_usd": 0.39213,
+      "latency_ms": 2984.05
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:23:51.504510+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 5,
+      "http_status": 200,
+      "request_id": "msg_011CiZsneUyRzepJn7tJEhUR",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 30028,
+      "output_tokens": 264,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.062696,
+      "cumulative_spend_usd": 0.454826,
+      "latency_ms": 2614.98
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:23:56.364401+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 6,
+      "http_status": 200,
+      "request_id": "msg_011CiZsnqay6QiuTHAaQa42P",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 30819,
+      "output_tokens": 546,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.067098,
+      "cumulative_spend_usd": 0.521924,
+      "latency_ms": 4857.46
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:24:03.915508+00:00",
+      "phase": "primary_ab",
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "turn": 7,
+      "http_status": 200,
+      "request_id": "msg_011CiZsoDgW2tcaGZCYeaf5N",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "max_tokens",
+      "input_tokens": 31422,
+      "output_tokens": 1200,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.074844,
+      "cumulative_spend_usd": 0.596768,
+      "latency_ms": 7547.12
+    }
+  ],
+  "tool_calls": [
+    {
+      "turn": 1,
+      "tool": "graphlox_get_task_context",
+      "kind": "mcp",
+      "args": {
+        "task_description": "Django request lifecycle: WSGIHandler __call__, BaseHandler load_middleware, get_response, _get_response, resolve_request, convert_exception_to_response, response_for_exception, URLResolver.resolve",
+        "token_budget": 4000
+      },
+      "chars": 12031
+    },
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/base.py",
+        "end_line": 200
+      },
+      "chars": 9034
+    },
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/exception.py"
+      },
+      "chars": 5752
+    },
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/wsgi.py",
+        "start_line": 55,
+        "end_line": 145
+      },
+      "chars": 4065
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/base.py",
+        "start_line": 198,
+        "end_line": 375
+      },
+      "chars": 8418
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/exception.py",
+        "start_line": 140,
+        "end_line": 187
+      },
+      "chars": 1901
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/urls/resolvers.py",
+        "start_line": 99,
+        "end_line": 125
+      },
+      "chars": 1075
+    },
+    {
+      "turn": 2,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "^def get_resolver|^def _get_cached_resolver|^class URLResolver|^class URLPattern|^class RegexPattern|^class RoutePattern|def resolve_error_handler|def url_patterns|def urlconf_module|^class ResolverMatch",
+        "path_prefix": "django/urls"
+      },
+      "chars": 865
+    },
+    {
+      "turn": 2,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def get_wsgi_application|return WSGIHandler|def get_internal_wsgi_application|class MiddlewareMixin",
+        "path_prefix": "django"
+      },
+      "chars": 374
+    },
+    {
+      "turn": 2,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "^class \\w+\\(.*TestCase\\)|WSGIHandler\\(\\)",
+        "path_prefix": "tests/handlers",
+        "max_results": 40
+      },
+      "chars": 1285
+    },
+    {
+      "turn": 2,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "^class \\w+\\(.*TestCase\\)",
+        "path_prefix": "tests/middleware_exceptions",
+        "max_results": 40
+      },
+      "chars": 603
+    },
+    {
+      "turn": 3,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/urls/resolvers.py",
+        "start_line": 422,
+        "end_line": 503
+      },
+      "chars": 3343
+    },
+    {
+      "turn": 3,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/urls/resolvers.py",
+        "start_line": 719,
+        "end_line": 755
+      },
+      "chars": 1790
+    },
+    {
+      "turn": 3,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/middleware/__init__.py"
+      },
+      "chars": 2645
+    },
+    {
+      "turn": 3,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/wsgi.py"
+      },
+      "chars": 530
+    },
+    {
+      "turn": 3,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def test_|^class ",
+        "path_prefix": "tests/handlers/test_exception.py"
+      },
+      "chars": 56
+    },
+    {
+      "turn": 3,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/wsgi.py",
+        "start_line": 145,
+        "end_line": 207
+      },
+      "chars": 2843
+    },
+    {
+      "turn": 3,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def close\\(self\\)|signals.request_finished.send",
+        "path_prefix": "django/http/response.py"
+      },
+      "chars": 89
+    },
+    {
+      "turn": 4,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def close\\(|request_finished|def __getitem__\\(self, index\\)",
+        "path_prefix": "django",
+        "max_results": 40
+      },
+      "chars": 2774
+    },
+    {
+      "turn": 4,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def test_",
+        "path_prefix": "tests/handlers",
+        "max_results": 40
+      },
+      "chars": 2952
+    },
+    {
+      "turn": 4,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def test_",
+        "path_prefix": "tests/middleware_exceptions",
+        "max_results": 40
+      },
+      "chars": 3503
+    },
+    {
+      "turn": 5,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/http/response.py",
+        "start_line": 343,
+        "end_line": 358
+      },
+      "chars": 681
+    },
+    {
+      "turn": 5,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/urls/resolvers.py",
+        "start_line": 70,
+        "end_line": 82
+      },
+      "chars": 594
+    },
+    {
+      "turn": 6,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "class Resolver404",
+        "path_prefix": "django/urls"
+      },
+      "chars": 115
+    }
+  ],
+  "mcp_calls": [
+    {
+      "turn": 1,
+      "mcp_tool": "get_task_context",
+      "arguments": {
+        "task_description": "Django request lifecycle: WSGIHandler __call__, BaseHandler load_middleware, get_response, _get_response, resolve_request, convert_exception_to_response, response_for_exception, URLResolver.resolve",
+        "token_budget": 4000,
+        "mode": "adaptive"
+      },
+      "is_error": false,
+      "latency_ms": 5593.19,
+      "response_chars": 12031
+    }
+  ],
+  "final_answer": "## Django WSGI request/response lifecycle\n\n### 1. Startup: entry point and chain construction\n\n- `get_wsgi_application()` in `django/core/wsgi.py` calls `django.setup(set_prefix=False)` and returns `WSGIHandler()`.\n- `WSGIHandler` (`django/core/handlers/wsgi.py`) subclasses `BaseHandler`. Its `__init__` calls `load_middleware()`, so the chain is built once per handler instance, not per request.\n\n`BaseHandler.load_middleware()` in `django/core/handlers/base.py`:\n\n1. The innermost handler is `convert_exception_to_response(self._get_response)`.\n2. It walks `reversed(settings.MIDDLEWARE)`, imports each factory and calls it with the next handler. `adapt_method_mode()` bridges sync and async with `async_to_sync` or `sync_to_async`.\n3. Each instance is wrapped in `convert_exception_to_response()`. `MiddlewareNotUsed` skips that layer, and a factory returning `None` raises `ImproperlyConfigured`.\n4. It collects the hooks:\n\n| Hook | Execution order relative to `MIDDLEWARE` |\n|---|---|\n| `process_view` | listed order |\n| `process_template_response` | reverse order |\n| `process_exception` | reverse order |\n\n5. It assigns `_middleware_chain` last, as the flag that initialization is complete.\n\n`MiddlewareMixin.__call__` (`django/middleware/__init__.py`) implements the onion for classes that use it: `process_request`, then `get_response` (skipped if `process_request` returned a response), then `process_response`.\n\n### 2. Per request\n\n```\nWSGIHandler.__call__(environ, start_response)\n\u251c\u2500 set_script_prefix(); signals.request_started.send()\n\u251c\u2500 WSGIRequest(environ)\n\u251c\u2500 BaseHandler.get_response(request)\n\u2502  \u251c\u2500 set_urlconf(settings.ROOT_URLCONF)\n\u2502  \u251c\u2500 self._middleware_chain(request)\n\u2502  \u2502  \u2514\u2500 [wrapper \u2192 middleware]\u2026 \u2192 wrapper \u2192 BaseHandler._get_response\n\u2502  \u2502       \u251c\u2500 resolve_request() \u2192 URLResolver.resolve()\n\u2502  \u2502       \u251c\u2500 process_view hooks\n\u2502  \u2502       \u251c\u2500 make_view_atomic(view) \u2192 view(request, *args, **kwargs)\n\u2502  \u2502       \u251c\u2500 check_response()\n\u2502  \u2502       \u2514\u2500 if renderable: process_template_response hooks \u2192 render()\n\u2502  \u251c\u2500 response._resource_closers.append(request.close)\n\u2502  \u2514\u2500 log_response() if status >= 400\n\u251c\u2500 start_response(status, headers + Set-Cookie)\n\u2514\u2500 return response (or wsgi.file_wrapper for file responses)\n```\n\nLater, `HttpResponseBase.close()` (`django/http/response.py`) runs the resource closers and sends `request_finished`. That signal triggers `reset_urlconf` (in `base.py`), among other receivers.\n\n### 3. URL resolution and view dispatch\n\n- **Resolver selection:** `BaseHandler.resolve_request()` uses `request.urlconf` if a middleware set it, otherwise `ROOT_URLCONF`. `get_resolver()` returns a cached root `URLResolver` (`django/urls/resolvers.py`).\n- **Matching:** `URLResolver.resolve()` matches its prefix, then tries `url_patterns` in order, recursing into nested resolvers. `URLPattern.resolve()` produces a `ResolverMatch`, and failure raises `"
+}

@@ -1,0 +1,63 @@
+{
+  "model": "claude-sonnet-5-6",
+  "pricing_snapshot_date": "2026-12-31",
+  "n_configured_tasks": 6,
+  "max_turns": 7,
+  "per_task_expected_usd": {
+    "A_baseline": 0.212,
+    "B_graphlox_032": 0.098,
+    "C_graphlox_032_cached": 0.08525,
+    "combined_3_arms": 0.39525
+  },
+  "per_task_worst_case_usd": {
+    "A_baseline": 0.462,
+    "B_graphlox_032": 0.402,
+    "C_graphlox_032_cached": 0.377,
+    "combined_3_arms": 1.241
+  },
+  "total_configured_tasks_expected_usd": 2.3715,
+  "total_configured_tasks_worst_case_usd": 7.446,
+  "spending_limit_scenarios": [
+    {
+      "hard_budget_cap_usd": 1.0,
+      "protected_reserve_usd": 0.15,
+      "operating_cap_usd": 0.85,
+      "recommended_tasks_3arm_expected": 2,
+      "guaranteed_tasks_3arm_worst_case": 0,
+      "projected_cost_for_recommended_tasks_usd": 0.7905
+    },
+    {
+      "hard_budget_cap_usd": 1.5,
+      "protected_reserve_usd": 0.22,
+      "operating_cap_usd": 1.28,
+      "recommended_tasks_3arm_expected": 3,
+      "guaranteed_tasks_3arm_worst_case": 1,
+      "projected_cost_for_recommended_tasks_usd": 1.1858
+    },
+    {
+      "hard_budget_cap_usd": 2.0,
+      "protected_reserve_usd": 0.3,
+      "operating_cap_usd": 1.7,
+      "recommended_tasks_3arm_expected": 4,
+      "guaranteed_tasks_3arm_worst_case": 1,
+      "projected_cost_for_recommended_tasks_usd": 1.581
+    },
+    {
+      "hard_budget_cap_usd": 3.0,
+      "protected_reserve_usd": 0.3,
+      "operating_cap_usd": 2.7,
+      "recommended_tasks_3arm_expected": 6,
+      "guaranteed_tasks_3arm_worst_case": 2,
+      "projected_cost_for_recommended_tasks_usd": 2.3715
+    },
+    {
+      "hard_budget_cap_usd": 5.0,
+      "protected_reserve_usd": 0.3,
+      "operating_cap_usd": 4.7,
+      "recommended_tasks_3arm_expected": 6,
+      "guaranteed_tasks_3arm_worst_case": 3,
+      "projected_cost_for_recommended_tasks_usd": 2.3715
+    }
+  ],
+  "note": "Estimates ONLY. Actual spend depends on live Claude tool behavior and must be bounded by the persistent spend ledger."
+}

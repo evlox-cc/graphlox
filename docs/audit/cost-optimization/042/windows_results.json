@@ -1,0 +1,14 @@
+{
+  "version": "0.3.12",
+  "date_utc": "2027-01-01",
+  "platform": "windows-2022",
+  "status": "BLOCKED",
+  "native_execution_completed": false,
+  "workflow_path": ".github/workflows/cross-platform-release-validation.yml",
+  "workflow_syntax_and_python_validated": true,
+  "windows_defects_proactively_fixed_in_0312": [
+    "Fixed storage.py exclusive_lock() Windows msvcrt.locking() empty-file bug: switched to binary 'a+b' mode and ensured 1 byte is written before locking [0, 1) on NTFS.",
+    "Guarded symlink_to() OSError strictly on sys.platform == 'win32' in test_v038_adaptive_overhead_and_quality.py so unprivileged Windows hosts still run traversal checks without false failures."
+  ],
+  "authorization_required": "Authorize pushing `.github/workflows/cross-platform-release-validation.yml` to `origin` so GitHub Actions `windows-2022` matrix jobs execute natively."
+}

@@ -28,7 +28,7 @@ from typing import Any
 
 from graphlox.studio_product.security_util import redact_secrets
 
-TELEMETRY_SCHEMA_VERSION = 1
+TELEMETRY_SCHEMA_VERSION = 2
 
 _MIGRATIONS: tuple[tuple[int, str], ...] = (
     (
@@ -157,6 +157,56 @@ _MIGRATIONS: tuple[tuple[int, str], ...] = (
         CREATE INDEX IF NOT EXISTS idx_events_task ON retrieval_events(task_id, created_at_utc DESC);
         CREATE INDEX IF NOT EXISTS idx_events_repo ON retrieval_events(repo_id, created_at_utc DESC);
         CREATE INDEX IF NOT EXISTS idx_entities_event ON retrieved_entities(event_id);
+        """,
+    ),
+    (
+        2,
+        """
+        CREATE TABLE IF NOT EXISTS optimization_metrics (
+            opt_id TEXT PRIMARY KEY,
+            event_id TEXT NOT NULL,
+            repo_id TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            baseline_tokens INTEGER NOT NULL DEFAULT 0,
+            optimized_tokens INTEGER NOT NULL DEFAULT 0,
+            duplicate_symbols_removed INTEGER NOT NULL DEFAULT 0,
+            duplicate_relationships_removed INTEGER NOT NULL DEFAULT 0,
+            symbols_retrieved INTEGER NOT NULL DEFAULT 0,
+            dependencies_retrieved INTEGER NOT NULL DEFAULT 0,
+            cache_reused INTEGER NOT NULL DEFAULT 0,
+            stable_prefix_tokens INTEGER NOT NULL DEFAULT 0,
+            stable_prefix_sha256 TEXT NOT NULL DEFAULT '',
+            measurement_source TEXT NOT NULL DEFAULT 'graphlox_telemetry',
+            created_at_utc TEXT NOT NULL,
+            FOREIGN KEY (event_id) REFERENCES retrieval_events(event_id) ON DELETE CASCADE,
+            FOREIGN KEY (repo_id) REFERENCES repositories(repo_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS provider_usage_records (
+            usage_id TEXT PRIMARY KEY,
+            repo_id TEXT NOT NULL,
+            experiment_id TEXT,
+            task_id TEXT,
+            condition TEXT NOT NULL DEFAULT 'graphlox',
+            provider TEXT NOT NULL,
+            model TEXT NOT NULL,
+            input_tokens INTEGER NOT NULL DEFAULT 0,
+            output_tokens INTEGER NOT NULL DEFAULT 0,
+            cache_creation_tokens INTEGER NOT NULL DEFAULT 0,
+            cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+            request_count INTEGER NOT NULL DEFAULT 1,
+            billed_cost_usd REAL,
+            currency TEXT NOT NULL DEFAULT 'USD',
+            pricing_snapshot_json TEXT NOT NULL DEFAULT '{}',
+            task_outcome TEXT,
+            quality_score REAL,
+            measurement_source TEXT NOT NULL DEFAULT 'actual_provider_usage',
+            created_at_utc TEXT NOT NULL,
+            FOREIGN KEY (repo_id) REFERENCES repositories(repo_id)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_opt_repo ON optimization_metrics(repo_id, created_at_utc DESC);
+        CREATE INDEX IF NOT EXISTS idx_usage_repo ON provider_usage_records(repo_id, created_at_utc DESC);
         """,
     ),
 )
@@ -704,5 +754,252 @@ class TelemetryStore:
                 )
                 conn.commit()
                 return removed
+            finally:
+                conn.close()
+
+    def record_optimization_metric(
+        self,
+        *,
+        event_id: str,
+        repo_id: str,
+        mode: str,
+        baseline_tokens: int,
+        optimized_tokens: int,
+        duplicate_symbols_removed: int = 0,
+        duplicate_relationships_removed: int = 0,
+        symbols_retrieved: int = 0,
+        dependencies_retrieved: int = 0,
+        cache_reused: bool = False,
+        stable_prefix_tokens: int = 0,
+        stable_prefix_sha256: str = "",
+        measurement_source: str = "graphlox_telemetry",
+    ) -> str:
+        opt_id = f"opt_{uuid.uuid4().hex[:12]}"
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO optimization_metrics(
+                        opt_id, event_id, repo_id, mode, baseline_tokens, optimized_tokens,
+                        duplicate_symbols_removed, duplicate_relationships_removed,
+                        symbols_retrieved, dependencies_retrieved, cache_reused,
+                        stable_prefix_tokens, stable_prefix_sha256, measurement_source, created_at_utc
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        opt_id, event_id, repo_id, mode, int(baseline_tokens), int(optimized_tokens),
+                        int(duplicate_symbols_removed), int(duplicate_relationships_removed),
+                        int(symbols_retrieved), int(dependencies_retrieved), 1 if cache_reused else 0,
+                        int(stable_prefix_tokens), str(stable_prefix_sha256), measurement_source, _utc_now(),
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        return opt_id
+
+    def record_provider_usage(
+        self,
+        *,
+        repo_id: str,
+        provider: str,
+        model: str,
+        input_tokens: int,
+        output_tokens: int,
+        cache_creation_tokens: int = 0,
+        cache_read_tokens: int = 0,
+        request_count: int = 1,
+        billed_cost_usd: float | None = None,
+        currency: str = "USD",
+        pricing_snapshot: dict[str, Any] | None = None,
+        experiment_id: str | None = None,
+        task_id: str | None = None,
+        condition: str = "graphlox",
+        task_outcome: str | None = None,
+        quality_score: float | None = None,
+        measurement_source: str = "actual_provider_usage",
+        request_id: str | None = None,
+    ) -> str:
+        # Idempotent deduplication by provider request_id prevents double-counting API spend!
+        uid = f"req_{hashlib.sha256(request_id.encode('utf-8')).hexdigest()[:16]}" if request_id else f"usg_{uuid.uuid4().hex[:12]}"
+        with self._lock:
+            conn = self._connect()
+            try:
+                if request_id:
+                    existing = conn.execute(
+                        "SELECT usage_id FROM provider_usage_records WHERE usage_id = ?",
+                        (uid,),
+                    ).fetchone()
+                    if existing is not None:
+                        return str(existing["usage_id"])
+                conn.execute(
+                    """
+                    INSERT INTO provider_usage_records(
+                        usage_id, repo_id, experiment_id, task_id, condition, provider, model,
+                        input_tokens, output_tokens, cache_creation_tokens, cache_read_tokens,
+                        request_count, billed_cost_usd, currency, pricing_snapshot_json,
+                        task_outcome, quality_score, measurement_source, created_at_utc
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        uid, repo_id, experiment_id, task_id, condition, provider, model,
+                        max(0, int(input_tokens)), max(0, int(output_tokens)),
+                        max(0, int(cache_creation_tokens)), max(0, int(cache_read_tokens)),
+                        max(1, int(request_count)),
+                        round(float(billed_cost_usd), 8) if billed_cost_usd is not None else None,
+                        currency, json.dumps(pricing_snapshot or {}, sort_keys=True),
+                        task_outcome, float(quality_score) if quality_score is not None else None,
+                        measurement_source, _utc_now(),
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        return uid
+
+    def compute_cost_optimization_summary(self, repo_id: str) -> dict[str, Any]:
+        """Return strictly source-labeled AI Cost Optimization metrics (never fabricates unavailable data!)."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                ev = conn.execute(
+                    """
+                    SELECT COUNT(*) AS total_events,
+                           COUNT(DISTINCT task_id) AS sessions,
+                           SUM(CASE WHEN source = 'mcp' THEN 1 ELSE 0 END) AS mcp_calls,
+                           SUM(tokens_used) AS sum_est_tokens,
+                           AVG(duration_ms) AS avg_latency_ms
+                    FROM retrieval_events WHERE repo_id = ?
+                    """,
+                    (repo_id,),
+                ).fetchone()
+                opt = conn.execute(
+                    """
+                    SELECT COUNT(*) AS opt_runs,
+                           SUM(baseline_tokens) AS sum_base,
+                           SUM(optimized_tokens) AS sum_opt,
+                           SUM(duplicate_symbols_removed) AS sum_dup_syms,
+                           SUM(duplicate_relationships_removed) AS sum_dup_rels,
+                           SUM(symbols_retrieved) AS sum_syms,
+                           SUM(dependencies_retrieved) AS sum_deps,
+                           SUM(cache_reused) AS sum_reused,
+                           AVG(stable_prefix_tokens) AS avg_stable_prefix
+                    FROM optimization_metrics WHERE repo_id = ?
+                    """,
+                    (repo_id,),
+                ).fetchone()
+                prov = conn.execute(
+                    """
+                    SELECT COUNT(*) AS rows,
+                           SUM(input_tokens) AS sum_in,
+                           SUM(output_tokens) AS sum_out,
+                           SUM(cache_creation_tokens) AS sum_cc,
+                           SUM(cache_read_tokens) AS sum_cr,
+                           SUM(request_count) AS sum_req,
+                           SUM(billed_cost_usd) AS sum_cost
+                    FROM provider_usage_records WHERE repo_id = ?
+                    """,
+                    (repo_id,),
+                ).fetchone()
+                by_cond_rows = conn.execute(
+                    """
+                    SELECT condition,
+                           COUNT(*) AS runs,
+                           SUM(input_tokens) AS sum_in,
+                           SUM(output_tokens) AS sum_out,
+                           SUM(cache_creation_tokens) AS sum_cc,
+                           SUM(cache_read_tokens) AS sum_cr,
+                           SUM(request_count) AS sum_req,
+                           SUM(billed_cost_usd) AS sum_cost
+                    FROM provider_usage_records
+                    WHERE repo_id = ?
+                    GROUP BY condition
+                    """,
+                    (repo_id,),
+                ).fetchall()
+                exp_rows = conn.execute(
+                    """
+                    SELECT usage_id, experiment_id, task_id, condition, provider, model,
+                           input_tokens, output_tokens, cache_creation_tokens, cache_read_tokens,
+                           request_count, billed_cost_usd, currency, task_outcome, quality_score,
+                           measurement_source, created_at_utc
+                    FROM provider_usage_records
+                    WHERE repo_id = ?
+                    ORDER BY created_at_utc DESC LIMIT 50
+                    """,
+                    (repo_id,),
+                ).fetchall()
+
+                has_prov = bool(prov and int(prov["rows"] or 0) > 0)
+                by_cond = {str(r["condition"]): dict(r) for r in by_cond_rows}
+                base_c = by_cond.get("baseline")
+                gx_c = by_cond.get("graphlox")
+
+                comparison: dict[str, Any]
+                if base_c and gx_c and base_c.get("sum_cost") is not None and gx_c.get("sum_cost") is not None:
+                    b_cost = float(base_c["sum_cost"])
+                    g_cost = float(gx_c["sum_cost"])
+                    cost_diff = round(g_cost - b_cost, 6)
+                    pct = round(((b_cost - g_cost) / b_cost) * 100.0, 2) if b_cost > 0 else None
+                    comparison = {
+                        "available": True,
+                        "measurement_source": "actual_provider_usage",
+                        "baseline_cost_usd": round(b_cost, 6),
+                        "graphlox_cost_usd": round(g_cost, 6),
+                        "cost_difference_usd": cost_diff,
+                        "cost_reduction_pct": pct,
+                        "input_token_diff": int((gx_c["sum_in"] or 0) - (base_c["sum_in"] or 0)),
+                        "output_token_diff": int((gx_c["sum_out"] or 0) - (base_c["sum_out"] or 0)),
+                        "cached_token_diff": int((gx_c["sum_cr"] or 0) - (base_c["sum_cr"] or 0)),
+                        "request_count_diff": int((gx_c["sum_req"] or 0) - (base_c["sum_req"] or 0)),
+                    }
+                else:
+                    comparison = {
+                        "available": False,
+                        "measurement_source": "unavailable",
+                        "baseline_cost_usd": None,
+                        "graphlox_cost_usd": None,
+                        "cost_difference_usd": None,
+                        "cost_reduction_pct": None,
+                        "note": "Unavailable — requires matched baseline and GraphLox provider usage records.",
+                    }
+
+                opt_runs = int(opt["opt_runs"] or 0) if opt else 0
+                return {
+                    "overview": {
+                        "observed_sessions": int(ev["sessions"] or 0),
+                        "mcp_tool_calls": int(ev["mcp_calls"] or 0),
+                        "context_events": int(ev["total_events"] or 0),
+                        "estimated_context_tokens": int(ev["sum_est_tokens"] or 0),
+                        "provider_input_tokens": int(prov["sum_in"] or 0) if has_prov else None,
+                        "provider_output_tokens": int(prov["sum_out"] or 0) if has_prov else None,
+                        "provider_cache_creation_tokens": int(prov["sum_cc"] or 0) if has_prov else None,
+                        "provider_cache_read_tokens": int(prov["sum_cr"] or 0) if has_prov else None,
+                        "actual_api_cost_usd": round(float(prov["sum_cost"]), 6) if (has_prov and prov["sum_cost"] is not None) else None,
+                        "measured_cost_reduction_pct": comparison.get("cost_reduction_pct"),
+                        "sources": {
+                            "graphlox_telemetry": "observed_sessions, mcp_tool_calls, context_events",
+                            "estimated_tokens": "estimated_context_tokens",
+                            "actual_provider_usage": "provider_input_tokens, provider_output_tokens, actual_api_cost_usd" if has_prov else "Unavailable",
+                        },
+                    },
+                    "context_optimization": {
+                        "available": opt_runs > 0,
+                        "measurement_source": "graphlox_telemetry",
+                        "optimization_runs": opt_runs,
+                        "tokens_before": int(opt["sum_base"] or 0) if opt_runs else None,
+                        "tokens_after": int(opt["sum_opt"] or 0) if opt_runs else None,
+                        "duplicate_symbols_removed": int(opt["sum_dup_syms"] or 0) if opt_runs else None,
+                        "duplicate_relationships_removed": int(opt["sum_dup_rels"] or 0) if opt_runs else None,
+                        "symbols_retrieved": int(opt["sum_syms"] or 0) if opt_runs else None,
+                        "dependencies_retrieved": int(opt["sum_deps"] or 0) if opt_runs else None,
+                        "cache_reuse_hits": int(opt["sum_reused"] or 0) if opt_runs else None,
+                        "avg_stable_prefix_tokens": round(float(opt["avg_stable_prefix"]), 1) if (opt_runs and opt["avg_stable_prefix"] is not None) else None,
+                        "avg_retrieval_latency_ms": round(float(ev["avg_latency_ms"]), 2) if ev["avg_latency_ms"] is not None else None,
+                    },
+                    "cost_comparison": comparison,
+                    "experiment_history": [dict(r) for r in exp_rows],
+                }
             finally:
                 conn.close()

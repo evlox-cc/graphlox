@@ -18,6 +18,7 @@ from typing import Any
 
 from graphlox.product.graph_model import EdgeKind, NodeKind, RepoGraph
 from graphlox.product.repo_intel import RepoIntelligenceEngine
+from graphlox.studio_product.adaptive_context import AdaptiveContextOptimizer, calculate_provider_cost
 from graphlox.studio_product.security_util import is_sensitive_file, redact_secrets
 from graphlox.product.traversal import affected_nodes, get_callees, get_callers, get_importers, get_neighbors, resolve_node_query
 from graphlox.studio_product.config import (
@@ -45,6 +46,7 @@ class GraphLoxProductService:
         self._repo_id = make_repo_id(self._root)
         self._telemetry = TelemetryStore(self._config.telemetry_db_file(self._root))
         self._engine: RepoIntelligenceEngine = RepoIntelligenceEngine(self._root)
+        self._optimizer = AdaptiveContextOptimizer(self._root)
         self._telemetry.upsert_repository(
             repo_id=self._repo_id,
             name=self._config.repository_name,
@@ -151,6 +153,17 @@ class GraphLoxProductService:
             rel_count = int(stats.get("edge_count", 0))
             dur_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             errors = list(sync_res.integrity_errors)
+            # Invalidate adaptive caches whenever the repository graph actually changed
+            if (
+                sync_res.full_rebuild
+                or sync_res.added_files
+                or sync_res.modified_files
+                or sync_res.deleted_files
+                or sync_res.renamed_files
+            ):
+                self._optimizer.invalidate_all()
+                self._summary_mtime_cache = None
+                self._repo_profile_cache = None
             run_id = self._telemetry.record_index_run(
                 repo_id=self._repo_id,
                 mode=mode,
@@ -179,6 +192,7 @@ class GraphLoxProductService:
                 "added_files": list(sync_res.added_files),
                 "modified_files": list(sync_res.modified_files),
                 "deleted_files": list(sync_res.deleted_files),
+                "renamed_files": [[a, b] for a, b in sync_res.renamed_files],
                 "symbols_count": symbols_count,
                 "relationships_count": rel_count,
                 "languages": stats.get("languages", {}),
@@ -924,6 +938,283 @@ class GraphLoxProductService:
     def get_task_history(self, *, limit: int = 50, offset: int = 0) -> dict[str, Any]:
         items, total = self._telemetry.list_tasks(self._repo_id, limit=limit, offset=offset)
         return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+    def get_repo_profile(self) -> Any:
+        """Return a cached multi-factor ``RepoProfile`` (invalidated on graph changes)."""
+        from graphlox.studio_product.adaptive_strategy import profile_repository
+
+        graph_db_path = self._config.graph_db_file(self._root)
+        sig = self._optimizer._graph_mtime(graph_db_path)
+        cached = getattr(self, "_repo_profile_cache", None)
+        if cached is not None and cached[0] == sig:
+            return cached[1]
+        graph_obj = self._safe_load_graph()
+        summary = self.get_repository_summary() if graph_obj is None else None
+        prof = profile_repository(self._root, summary=summary, graph=graph_obj)
+        self._repo_profile_cache = (sig, prof)
+        return prof
+
+    def recommend_retrieval_strategy(
+        self,
+        task_description: str,
+        *,
+        max_budget: int | None = None,
+    ) -> dict[str, Any]:
+        """Recommend the lowest-overhead, recall-safe retrieval strategy for a task."""
+        from graphlox.studio_product.adaptive_strategy import AdaptiveRetrievalOverheadEstimator
+
+        budget = int(max_budget if max_budget is not None else self._config.default_context_budget)
+        repo_prof = self.get_repo_profile()
+        decision = AdaptiveRetrievalOverheadEstimator().select_strategy(
+            repo_prof,
+            task_description,
+            max_budget=budget,
+        )
+        return decision.to_dict()
+
+    def get_adaptive_task_context(
+        self,
+        task_description: str,
+        *,
+        token_budget: int | None = None,
+        mode: str = "adaptive",
+        enable_dedup: bool = True,
+        enable_reuse: bool = True,
+        cache_friendly: bool = True,
+        source: str = "studio",
+    ) -> dict[str, Any]:
+        """Run adaptive context optimization on top of the real GraphLox retrieval engine."""
+        t0 = time.perf_counter()
+        max_budget = int(token_budget if token_budget is not None else self._config.default_context_budget)
+        max_budget = max(200, min(max_budget, self._config.max_context_budget))
+        if not self._engine._sync_engine.store.exists():
+            return self.get_task_context(task_description, token_budget=max_budget, source=source)
+
+        strategy_rec = self.recommend_retrieval_strategy(task_description, max_budget=max_budget)
+        graph_db_path = self._config.graph_db_file(self._root)
+        opt = None
+        if enable_reuse:
+            opt = self._optimizer.try_get_cached(
+                task_description=task_description,
+                graph_db=graph_db_path,
+                max_budget=max_budget,
+                mode=mode,
+                enable_dedup=enable_dedup,
+                cache_friendly=cache_friendly,
+            )
+        if opt is None:
+            # Cache lightweight repository summary by WAL-aware graph signature
+            cur_sig = self._optimizer._graph_mtime(graph_db_path)
+            cached_sum = getattr(self, "_summary_mtime_cache", None)
+            if cached_sum is not None and cached_sum[0] == cur_sig and cur_sig > 0:
+                summary = cached_sum[1]
+            else:
+                summary = self.get_repository_summary()
+                self._summary_mtime_cache = (cur_sig, summary)
+            try:
+                graph_obj = self._engine._ensure_graph()
+            except Exception:
+                graph_obj = None
+            raw = self._engine.context(task_description, token_budget=max_budget) if graph_obj is None else {}
+            opt = self._optimizer.optimize(
+                task_description=task_description,
+                raw_result=raw,
+                repo_name=summary["name"],
+                major_modules=summary.get("major_modules") or [],
+                graph_db=graph_db_path,
+                max_budget=max_budget,
+                mode=mode,
+                enable_dedup=enable_dedup,
+                enable_reuse=enable_reuse,
+                cache_friendly=cache_friendly,
+                graph=graph_obj,
+                repo_file_count=int(summary.get("files_indexed") or summary.get("file_count") or 0),
+            )
+            # Fall back to base engine only if graph-grounded retrieval found ZERO anchors
+            if len(opt.get("selected_files") or []) == 0 and graph_obj is not None:
+                raw = self._engine.context(task_description, token_budget=max_budget)
+                opt = self._optimizer.optimize(
+                    task_description=task_description,
+                    raw_result=raw,
+                    repo_name=summary["name"],
+                    major_modules=summary.get("major_modules") or [],
+                    graph_db=graph_db_path,
+                    max_budget=max_budget,
+                    mode=mode,
+                    enable_dedup=enable_dedup,
+                    enable_reuse=enable_reuse,
+                    cache_friendly=cache_friendly,
+                    graph=graph_obj,
+                    repo_file_count=int(summary.get("files_indexed") or summary.get("file_count") or 0),
+                    bypass_cache=True,
+                )
+        dur_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        status = "success" if opt["selected_snippets"] else "empty"
+        tid = eid = ""
+        if self._config.telemetry_enabled:
+            tid, eid = self._telemetry.record_retrieval_event(
+                repo_id=self._repo_id,
+                task_description=task_description,
+                source=source,
+                engine=f"adaptive_{mode}",
+                status=status,
+                token_budget=opt["effective_budget"],
+                tokens_used=opt["optimized_tokens"],
+                selected_files=opt["selected_files"],
+                selected_entities=opt["selected_snippets"],
+                relationships=opt["relationships"],
+                duration_ms=dur_ms,
+                warnings=[],
+                config={"mode": mode, "max_budget": max_budget, "effective_budget": opt["effective_budget"]},
+                rendered_context=opt["rendered_context"],
+                privacy_mode=self._config.telemetry_privacy_mode,
+                store_snapshot=self._config.telemetry_store_context_snapshot,
+                max_context_chars=self._config.telemetry_max_context_chars,
+            )
+            self._telemetry.record_optimization_metric(
+                event_id=eid,
+                repo_id=self._repo_id,
+                mode=mode,
+                baseline_tokens=opt["baseline_tokens"],
+                optimized_tokens=opt["optimized_tokens"],
+                duplicate_symbols_removed=opt["duplicate_symbols_removed"],
+                duplicate_relationships_removed=opt["duplicate_relationships_removed"],
+                symbols_retrieved=opt["symbols_selected"],
+                dependencies_retrieved=opt["dependencies_selected"],
+                cache_reused=opt["cache_reused"],
+                stable_prefix_tokens=opt["stable_prefix_tokens"],
+                stable_prefix_sha256=opt["stable_prefix_sha256"],
+            )
+        return {
+            "task_id": tid,
+            "event_id": eid,
+            "status": status,
+            "engine": f"adaptive_{mode}",
+            "token_budget": opt["effective_budget"],
+            "tokens_used": opt["optimized_tokens"],
+            "selected_files": opt["selected_files"],
+            "selected_symbols": opt["selected_snippets"],
+            "dependencies": opt["relationships"],
+            "context": opt["rendered_context"],
+            "optimization": {
+                "mode": opt["mode"],
+                "task_category": opt.get("task_category", "general"),
+                "confidence": opt.get("confidence", "medium"),
+                "sufficient_to_proceed": bool(opt.get("sufficient_to_proceed", False)),
+                "complete_source_included": bool(opt.get("complete_source_included", False)),
+                "missing_evidence": list(opt.get("missing_evidence") or []),
+                "budget_reason": opt["budget_reason"],
+                "baseline_tokens": opt["baseline_tokens"],
+                "optimized_tokens": opt["optimized_tokens"],
+                "tokens_saved": opt["tokens_saved"],
+                "duplicate_symbols_removed": opt["duplicate_symbols_removed"],
+                "duplicate_relationships_removed": opt["duplicate_relationships_removed"],
+                "stable_prefix_tokens": opt["stable_prefix_tokens"],
+                "stable_prefix_sha256": opt["stable_prefix_sha256"],
+                "cache_reused": opt["cache_reused"],
+                "strategy": strategy_rec,
+            },
+            "warnings": [],
+            "duration_ms": dur_ms,
+        }
+
+    def record_provider_usage(
+        self,
+        *,
+        provider: str,
+        model: str,
+        input_tokens: int,
+        output_tokens: int,
+        cache_creation_tokens: int = 0,
+        cache_read_tokens: int = 0,
+        request_count: int = 1,
+        billed_cost_usd: float | None = None,
+        experiment_id: str | None = None,
+        task_id: str | None = None,
+        condition: str = "graphlox",
+        task_outcome: str | None = None,
+        quality_score: float | None = None,
+        measurement_source: str = "actual_provider_usage",
+        request_id: str | None = None,
+    ) -> dict[str, Any]:
+        pricing = calculate_provider_cost(
+            model=model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cache_creation_tokens=cache_creation_tokens,
+            cache_read_tokens=cache_read_tokens,
+        )
+        eff_cost = billed_cost_usd if billed_cost_usd is not None else pricing.get("total_cost_usd")
+        uid = self._telemetry.record_provider_usage(
+            repo_id=self._repo_id,
+            provider=provider,
+            model=model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cache_creation_tokens=cache_creation_tokens,
+            cache_read_tokens=cache_read_tokens,
+            request_count=request_count,
+            billed_cost_usd=eff_cost,
+            pricing_snapshot=pricing.get("pricing_snapshot"),
+            experiment_id=experiment_id,
+            task_id=task_id,
+            condition=condition,
+            task_outcome=task_outcome,
+            quality_score=quality_score,
+            measurement_source=measurement_source,
+            request_id=request_id,
+        )
+        return {"usage_id": uid, "billed_cost_usd": eff_cost, "pricing": pricing}
+
+    def get_cost_optimization_summary(self) -> dict[str, Any]:
+        from graphlox.studio_product.adaptive_strategy import AdaptiveRetrievalOverheadEstimator
+
+        base = self._telemetry.compute_cost_optimization_summary(self._repo_id)
+        repo_prof = self.get_repo_profile()
+        est = AdaptiveRetrievalOverheadEstimator()
+        default_profile = est.recommend_default_mcp_profile(repo_prof)
+        schema_overhead = {
+            "none": 0,
+            "minimal": est.measure_mcp_profile_overhead("minimal"),
+            "compact": est.measure_mcp_profile_overhead("compact"),
+            "full": est.measure_mcp_profile_overhead("full"),
+            "adaptive_resolved_profile": default_profile,
+            "adaptive_tokens_per_turn": est.measure_mcp_profile_overhead(default_profile),
+            "measurement_source": "tiktoken_exact",
+        }
+        ov = base.get("overview") or {}
+        opt = base.get("context_optimization") or {}
+        return {
+            "repo_id": self._repo_id,
+            "repository_name": self._config.repository_name,
+            **base,
+            "repository_profile": repo_prof.to_dict(),
+            "indexing_status": self._engine.status().get("indexed", False),
+            "retrieval_mode": self._config.retrieval_engine,
+            "mcp_schema_overhead": schema_overhead,
+            "cache_separation": {
+                "local_cache_reuse_hits": opt.get("cache_reuse_hits"),
+                "local_cache_source": "graphlox_telemetry",
+                "provider_cache_creation_tokens": ov.get("provider_cache_creation_tokens"),
+                "provider_cache_read_tokens": ov.get("provider_cache_read_tokens"),
+                "provider_cache_source": (
+                    "actual_provider_usage"
+                    if ov.get("provider_input_tokens") is not None
+                    else "Unavailable"
+                ),
+            },
+            "savings_separation": {
+                "estimated_non_financial_context_tokens": ov.get("estimated_context_tokens"),
+                "estimated_source": "estimated_tokens_non_financial",
+                "verified_api_cost_usd": ov.get("actual_api_cost_usd"),
+                "verified_cost_reduction_pct": ov.get("measured_cost_reduction_pct"),
+                "verified_source": (
+                    "actual_provider_usage"
+                    if ov.get("actual_api_cost_usd") is not None
+                    else "Unavailable"
+                ),
+            },
+        }
 
     def doctor(self) -> dict[str, Any]:
         """Run local environment, installation, config, database, MCP, and API diagnostics."""

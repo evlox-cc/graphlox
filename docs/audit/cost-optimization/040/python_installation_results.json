@@ -1,0 +1,101 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "all_environments_passed": true,
+  "archives": {
+    "wheel": {
+      "filename": "graphlox-0.2.0-py3-none-any.whl",
+      "size_kib": 403.2,
+      "file_count": 117,
+      "has_main_py": true,
+      "has_studio_ui_html": true,
+      "has_adaptive_strategy": true,
+      "excludes_research_modules": true,
+      "excludes_secrets": true
+    },
+    "sdist": {
+      "filename": "graphlox-0.2.0.tar.gz",
+      "size_kib": 352.7,
+      "file_count": 143,
+      "has_pyproject": true,
+      "has_main_py": true,
+      "has_studio_ui_html": true,
+      "excludes_env_local": true
+    }
+  },
+  "environments": [
+    {
+      "env": "uv_wheel_clean",
+      "passed": true,
+      "checks": {
+        "python_m_graphlox_help": true,
+        "python_m_graphlox_version": true,
+        "graphlox_help": true,
+        "graphlox_version": true,
+        "imported_from_isolated_venv": true,
+        "init_index_status_doctor": true,
+        "mcp_default_full_10_tools": true,
+        "mcp_adaptive_profile_and_call": true,
+        "studio_open_and_serve": true,
+        "studio_graceful_sigterm": true,
+        "no_dev_or_optional_deps_required": true
+      },
+      "imported_module_path": "/var/folders/75/b24sxhkx0w9c1wwysvys_bs80000gn/T/gx_v040_venvs_dw1zjk0o/uv_wheel/lib/python3.12/site-packages/graphlox/__init__.py",
+      "studio_startup_ms": 641.91
+    },
+    {
+      "env": "pip_wheel_clean",
+      "passed": true,
+      "checks": {
+        "python_m_graphlox_help": true,
+        "python_m_graphlox_version": true,
+        "graphlox_help": true,
+        "graphlox_version": true,
+        "imported_from_isolated_venv": true,
+        "init_index_status_doctor": true,
+        "mcp_default_full_10_tools": true,
+        "mcp_adaptive_profile_and_call": true,
+        "studio_open_and_serve": true,
+        "studio_graceful_sigterm": true
+      },
+      "imported_module_path": "/var/folders/75/b24sxhkx0w9c1wwysvys_bs80000gn/T/gx_v040_venvs_dw1zjk0o/pip_wheel/lib/python3.12/site-packages/graphlox/__init__.py",
+      "studio_startup_ms": 625.51
+    },
+    {
+      "env": "pip_sdist_clean",
+      "passed": true,
+      "checks": {
+        "python_m_graphlox_help": true,
+        "python_m_graphlox_version": true,
+        "graphlox_help": true,
+        "graphlox_version": true,
+        "imported_from_isolated_venv": true,
+        "init_index_status_doctor": true,
+        "mcp_default_full_10_tools": true,
+        "mcp_adaptive_profile_and_call": true,
+        "studio_open_and_serve": true,
+        "studio_graceful_sigterm": true
+      },
+      "imported_module_path": "/var/folders/75/b24sxhkx0w9c1wwysvys_bs80000gn/T/gx_v040_venvs_dw1zjk0o/pip_sdist/lib/python3.12/site-packages/graphlox/__init__.py",
+      "studio_startup_ms": 620.92
+    },
+    {
+      "env": "uv_sdist_clean",
+      "passed": true,
+      "checks": {
+        "python_m_graphlox_help": true,
+        "python_m_graphlox_version": true,
+        "graphlox_help": true,
+        "graphlox_version": true,
+        "imported_from_isolated_venv": true,
+        "init_index_status_doctor": true,
+        "mcp_default_full_10_tools": true,
+        "mcp_adaptive_profile_and_call": true,
+        "studio_open_and_serve": true,
+        "studio_graceful_sigterm": true
+      },
+      "imported_module_path": "/var/folders/75/b24sxhkx0w9c1wwysvys_bs80000gn/T/gx_v040_venvs_dw1zjk0o/uv_sdist/lib/python3.12/site-packages/graphlox/__init__.py",
+      "studio_startup_ms": 714.83
+    }
+  ]
+}

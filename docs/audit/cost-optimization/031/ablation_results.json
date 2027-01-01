@@ -1,0 +1,52 @@
+{
+  "1_compact_mcp_response_only": {
+    "mean_chars_before": 13260.12,
+    "mean_chars_after": 6863.62,
+    "wire_reduction_pct": 48.25
+  },
+  "2_lean_mcp_schemas_only": {
+    "v03_10_tools_chars": 5218,
+    "v03_10_tools_est_tokens": 1304,
+    "v03_5_core_chars": 2986,
+    "v03_5_core_est_tokens": 746,
+    "v031_10_tools_chars": 3313,
+    "v031_10_tools_est_tokens": 828,
+    "v031_5_compact_chars": 1889,
+    "v031_5_compact_est_tokens": 472,
+    "reduction_full_vs_v03_full_pct": 36.51,
+    "reduction_compact_vs_v03_full_pct": 63.8,
+    "reduction_compact_vs_v03_5core_pct": 36.74
+  },
+  "3_retrieval_optimization_only": {
+    "v03_mean_recall_pct": 13.12,
+    "v031_mean_recall_pct": 81.25,
+    "v03_mean_deps": 2.0,
+    "v031_mean_deps": 103.38
+  },
+  "4_deduplication_only": {
+    "total_dup_syms_removed": 0,
+    "total_dup_rels_removed": 0
+  },
+  "5_adaptive_budget_only": {
+    "minimal_recall_pct": 81.25,
+    "minimal_est_tokens": 950.5,
+    "adaptive_est_tokens": 1715.38
+  },
+  "6_local_caching_only": {
+    "warm_reuse_hits": 8,
+    "total_tasks": 8,
+    "cold_ms": 1741.64,
+    "warm_ms": 1246.94
+  },
+  "7_combined_031": {
+    "mean_mcp_chars": 6863.62,
+    "mean_mcp_est_tokens": 1715.38,
+    "mean_recall_pct": 81.25,
+    "mean_precision_pct": 53.57,
+    "mean_mrr": 1.0,
+    "mean_deps": 103.38,
+    "mean_latency_ms": 1741.64,
+    "minimal_mode_mean_recall_pct": 81.25,
+    "minimal_mode_mean_est_tokens": 950.5
+  }
+}

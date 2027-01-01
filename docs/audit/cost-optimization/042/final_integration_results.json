@@ -1,0 +1,20 @@
+{
+  "version": "0.3.12",
+  "date_utc": "2027-01-01",
+  "public_package_version": "0.2.0",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "frozen_research_modified": false,
+  "historical_reports_031_to_041_preserved": true,
+  "pytest_total": 266,
+  "pytest_passed": 266,
+  "pytest_failed": 0,
+  "pytest_skipped": 0,
+  "rebuilt_artifacts_verified_post_storage_fix": {
+    "python_wheel_clean_install": "PASS",
+    "python_sdist_clean_install": "PASS",
+    "npm_package_macos_verified_0311": "PASS (12/12 under Node v22.14.0)"
+  },
+  "ci_workflow_validated": true,
+  "proactive_windows_lock_fix_applied": true
+}

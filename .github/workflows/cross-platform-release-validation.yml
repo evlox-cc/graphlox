@@ -1,0 +1,226 @@
+name: Cross-Platform Release Validation (Linux, Windows, macOS + Node/Studio)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python-cross-platform:
+    name: Python 18-Check Release Validation (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install pinned Python 3.12.10
+        run: uv python install 3.12.10
+
+      - name: Sync dev dependencies & run full regression + security suite
+        run: |
+          uv sync --frozen --python 3.12.10 --extra dev
+          uv run pytest -q --tb=short
+
+      - name: Build Python wheel and source distribution (no publishing)
+        run: uv build --out-dir dist-check
+
+      - name: Clean wheel & sdist installs + all 18 native platform checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          WHL=$(ls dist-check/*.whl | head -n 1)
+          SDIST=$(ls dist-check/*.tar.gz | head -n 1)
+          OUT_JSON="$PWD/ci-python-results-${{ matrix.os }}.json"
+
+          uv run --python 3.12.10 python - "$WHL" "$SDIST" "$OUT_JSON" "${{ matrix.os }}" <<'PY'
+          import json, os, platform, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request
+          from pathlib import Path
+
+          whl, sdist, out_json, os_name = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(sys.argv[3]), sys.argv[4]
+          uv = shutil.which("uv")
+          assert uv, "uv not found on PATH"
+
+          def free_port():
+              with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                  s.bind(("127.0.0.1", 0))
+                  return int(s.getsockname()[1])
+
+          def verify_artifact(artifact: Path, label: str) -> dict:
+              checks = {}
+              with tempfile.TemporaryDirectory(prefix=f"gx_{label}_") as td:
+                  td_p = Path(td)
+                  vdir = td_p / "venv"
+                  subprocess.run([uv, "venv", "--python", "3.12.10", str(vdir)], check=True)
+                  is_win = sys.platform == "win32"
+                  py = vdir / ("Scripts/python.exe" if is_win else "bin/python")
+                  gx = vdir / ("Scripts/graphlox.exe" if is_win else "bin/graphlox")
+                  subprocess.run([uv, "pip", "install", "--python", str(py), str(artifact)], check=True)
+
+                  cwd = td_p / "neutral"
+                  cwd.mkdir()
+                  env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+
+                  # CLI & module entrypoint
+                  c1 = subprocess.run([str(py), "-m", "graphlox", "--version"], cwd=cwd, capture_output=True, text=True, env=env)
+                  c2 = subprocess.run([str(gx), "--version"], cwd=cwd, capture_output=True, text=True, env=env)
+                  checks["cli_and_module_version"] = c1.returncode == 0 and c1.stdout.strip() == "graphlox 0.2.0" and c2.returncode == 0 and c2.stdout.strip() == "graphlox 0.2.0"
+
+                  # Spaces & Unicode repo path + init + index + status + doctor
+                  repo = td_p / "My Repo café_test"
+                  (repo / "sub dir").mkdir(parents=True)
+                  (repo / "sub dir/calc.py").write_text("def compute_café(x: int) -> int:\n    return x * 2\n", encoding="utf-8")
+                  subprocess.run([str(gx), "init", "--root", str(repo), "--format", "json"], cwd=cwd, check=True, capture_output=True, env=env)
+                  subprocess.run([str(gx), "index", "--product", "--root", str(repo), "--format", "json"], cwd=cwd, check=True, capture_output=True, env=env)
+                  st = json.loads(subprocess.run([str(gx), "status", "--root", str(repo), "--format", "json"], cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout)
+                  checks["spaces_unicode_sqlite_index"] = st["repository"]["indexed"] is True
+
+                  # All 4 MCP profiles (full=10, compact=5, minimal=1, adaptive=1 on tiny repo)
+                  expected = {"full": 10, "compact": 5, "minimal": 1, "adaptive": 1}
+                  for prof, exp_n in expected.items():
+                      inp = (
+                          json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}) + "\n"
+                          + json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}) + "\n"
+                          + json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_task_context", "arguments": {"task_description": "compute_café", "mode": "adaptive"}}}) + "\n"
+                      )
+                      cp = subprocess.run([str(gx), "mcp", "--root", str(repo), "--tool-profile", prof], cwd=cwd, input=inp, capture_output=True, text=True, env=env, timeout=30)
+                      ls = [json.loads(x) for x in cp.stdout.splitlines() if x.strip()]
+                      checks[f"mcp_profile_{prof}"] = (
+                          cp.returncode == 0
+                          and len(ls) == 3
+                          and len(ls[1]["result"]["tools"]) == exp_n
+                          and "compute_café" in ls[2]["result"]["content"][0]["text"]
+                          and "[graphlox-mcp]" not in cp.stdout
+                      )
+
+                  # Studio launch + HTTP health + SPA nested route + graceful termination
+                  port = free_port()
+                  proc = subprocess.Popen([str(gx), "open", "--root", str(repo), "--no-browser", "--port", str(port)], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+                  ready = False
+                  spa_ok = False
+                  try:
+                      t0 = time.perf_counter()
+                      while time.perf_counter() - t0 < 15.0:
+                          try:
+                              with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1.0) as r:
+                                  if r.status == 200:
+                                      ready = True
+                                      break
+                          except Exception:
+                              time.sleep(0.15)
+                      if ready:
+                          with urllib.request.urlopen(f"http://127.0.0.1:{port}/cost-optimization", timeout=3.0) as r2:
+                              spa_ok = r2.status == 200 and "GraphLox Studio" in r2.read().decode("utf-8")
+                  finally:
+                      if is_win:
+                          proc.terminate()
+                      else:
+                          proc.send_signal(signal.SIGTERM)
+                      try:
+                          proc.wait(timeout=8)
+                      except subprocess.TimeoutExpired:
+                          proc.kill()
+                          proc.wait(timeout=3)
+                  checks["studio_launch_and_termination"] = bool(ready and spa_ok)
+
+              return {"artifact": artifact.name, "passed": all(checks.values()), "checks": checks}
+
+          res = {
+              "os_matrix": os_name,
+              "platform": platform.platform(),
+              "python": sys.version,
+              "wheel": verify_artifact(whl, "wheel"),
+              "sdist": verify_artifact(sdist, "sdist"),
+          }
+          out_json.write_text(json.dumps(res, indent=2), encoding="utf-8")
+          print(json.dumps(res, indent=2))
+          assert res["wheel"]["passed"] and res["sdist"]["passed"]
+          PY
+
+      - name: Upload Python validation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-validation-${{ matrix.os }}
+          path: ci-python-results-${{ matrix.os }}.json
+
+  npm-and-studio-validation:
+    name: Node 22 npm Launcher & React Studio Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Node.js 22.14.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+
+      - name: Set up uv & Python 3.12.10
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install GraphLox wheel in isolated venv
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv python install 3.12.10
+          uv build --wheel --out-dir dist-check
+          uv venv --python 3.12.10 .tmp-npm-venv
+          if [ -f ".tmp-npm-venv/Scripts/python.exe" ]; then
+            PY="$PWD/.tmp-npm-venv/Scripts/python.exe"
+          else
+            PY="$PWD/.tmp-npm-venv/bin/python"
+          fi
+          WHL=$(ls dist-check/*.whl | head -n 1)
+          uv pip install --python "$PY" "$WHL"
+          echo "TEST_PY=$PY" >> "$GITHUB_ENV"
+
+      - name: Test local npm launcher packaging & runtime delegation
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP_NPM=$(mktemp -d)
+          PKG_TGZ=$(cd packages/npm-graphlox && npm pack --pack-destination "$TMP_NPM" | tail -n 1)
+          cd "$TMP_NPM"
+          npm init -y > /dev/null
+          npm install "./$PKG_TGZ"
+          GRAPHLOX_PYTHON="$TEST_PY" npx --no-install graphlox --version
+          GRAPHLOX_PYTHON="$TEST_PY" npx --no-install graphlox --help > /dev/null
+
+          REPO_DIR="$TMP_NPM/My Repo café"
+          mkdir -p "$REPO_DIR/app"
+          printf "def hello_ci(): return 1\n" > "$REPO_DIR/app/mod.py"
+          GRAPHLOX_PYTHON="$TEST_PY" npx --no-install graphlox index --product --root "$REPO_DIR" --format json > /dev/null
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' \
+            | GRAPHLOX_PYTHON="$TEST_PY" GRAPHLOX_MCP_TOOL_PROFILE=minimal npx --no-install graphlox mcp --root "$REPO_DIR" \
+            | "$TEST_PY" -c "import json, sys; ls=[json.loads(x) for x in sys.stdin if x.strip()]; assert len(ls)==2 and len(ls[1]['result']['tools'])==1; print('NPM_MCP_OK')"
+
+      - name: Verify React/TypeScript Studio production build (isolated copy)
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP_STU=$(mktemp -d)
+          cp -R studio "$TMP_STU/studio"
+          cd "$TMP_STU/studio"
+          npm install --no-audit --no-fund
+          npm run build

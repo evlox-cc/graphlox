@@ -1,0 +1,29 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "passed_count": 20,
+  "total_checks": 20,
+  "all_passed": true,
+  "checks": {
+    "01_path_traversal": true,
+    "02_symlink_escape": true,
+    "03_malformed_json": true,
+    "04_malformed_mcp_request": true,
+    "05_unexpected_arguments": true,
+    "06_oversized_input_rejected": true,
+    "07_oversized_output_bounded": true,
+    "08_secret_exposure_blocked": true,
+    "09_bearer_token_scrubbed": true,
+    "10_api_key_scrubbed": true,
+    "11_concurrent_access": true,
+    "12_interrupted_indexing_recovery": true,
+    "13_corrupted_sqlite_detected_and_recovered": true,
+    "14_wal_recovery": true,
+    "15_permission_failure_graceful": true,
+    "16_invalid_repo_root_rejected": true,
+    "17_malformed_config_actionable_error": true,
+    "18_unexpected_termination_recovery": true,
+    "19_cache_invalidation": true,
+    "20_resource_bounds_and_live_lock": true
+  }
+}

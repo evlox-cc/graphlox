@@ -1,0 +1,15 @@
+{
+  "verified_031_claims": [
+    "compact_mcp_wire_active",
+    "compact_5tool_profile_active",
+    "idempotent_request_id",
+    "cache_invalidation_works",
+    "224_tests_pass"
+  ],
+  "discrepancies_found_and_fixed": [
+    "0.3.1 used chars//4 estimate instead of TiktokenTokenizer (actual tiktoken schema is 714 full / 416 compact)",
+    "0.3.1 acronym-prefixed CamelCase regex missed WSGIHandler/URLResolver/ASGIHandler",
+    "0.3.1 lacked dedicated test-suite anchor slots, causing 5/7 missed files to be tests/<suite>/tests.py",
+    "0.3.1 service.py called slow _engine.context() BEFORE checking optimizer cache (1,247 ms warm latency -> now <10 ms)"
+  ]
+}

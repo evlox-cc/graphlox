@@ -1,0 +1,20 @@
+{
+  "schema_overhead": {
+    "v03_10_tools_chars": 5218,
+    "v03_10_tools_est_tokens": 1304,
+    "v03_5_core_chars": 2986,
+    "v03_5_core_est_tokens": 746,
+    "v031_10_tools_chars": 3313,
+    "v031_10_tools_est_tokens": 828,
+    "v031_5_compact_chars": 1889,
+    "v031_5_compact_est_tokens": 472,
+    "reduction_full_vs_v03_full_pct": 36.51,
+    "reduction_compact_vs_v03_full_pct": 63.8,
+    "reduction_compact_vs_v03_5core_pct": 36.74
+  },
+  "mcp_wire_tokens_03_vs_031": {
+    "v03_mean": 3314.62,
+    "v031_mean": 1715.38,
+    "reduction_pct": 48.25
+  }
+}

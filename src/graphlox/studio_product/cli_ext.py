@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 from graphlox.studio_product.config import DEFAULT_API_HOST, DEFAULT_API_PORT
 from graphlox.studio_product.local_api import serve_local_api
-from graphlox.studio_product.mcp_server import GraphLoxProductMCPServer
+from graphlox.studio_product.mcp_server import VALID_TOOL_PROFILES, GraphLoxProductMCPServer
 from graphlox.studio_product.service import GraphLoxProductService
 
 
@@ -23,9 +24,15 @@ def register_product_subcommands(sub: argparse._SubParsersAction[argparse.Argume
     p_status.add_argument("--root", default=".", help="Repository root directory (default: .)")
     p_status.add_argument("--format", choices=("markdown", "json"), default="markdown")
 
-    p_mcp = sub.add_parser("mcp", help="Start the GraphLox STDIO MCP server (10 typed tools)")
+    p_mcp = sub.add_parser("mcp", help="Start the GraphLox STDIO MCP server (supports full, compact, minimal, adaptive profiles)")
     p_mcp.add_argument("--root", default=".", help="Repository root directory (default: .)")
     p_mcp.add_argument("--timeout", type=float, default=None, help="Per-tool timeout in seconds")
+    p_mcp.add_argument(
+        "--tool-profile",
+        choices=VALID_TOOL_PROFILES,
+        default=None,
+        help="MCP tool profile to advertise (default: full, or GRAPHLOX_MCP_TOOL_PROFILE env var)",
+    )
 
     p_open = sub.add_parser("open", help="Start the localhost-only Local API and GraphLox Studio UI")
     p_open.add_argument("--root", default=".", help="Repository root directory (default: .)")
@@ -63,7 +70,14 @@ def handle_product_command(args: argparse.Namespace) -> int:
         return 0
 
     if cmd == "mcp":
-        srv = GraphLoxProductMCPServer(svc, timeout_seconds=args.timeout)
+        profile = getattr(args, "tool_profile", None) or os.environ.get("GRAPHLOX_MCP_TOOL_PROFILE") or "full"
+        if profile not in VALID_TOOL_PROFILES:
+            print(
+                f"Error: invalid tool profile {profile!r}; expected one of {', '.join(VALID_TOOL_PROFILES)}.",
+                file=sys.stderr,
+            )
+            return 2
+        srv = GraphLoxProductMCPServer(svc, timeout_seconds=args.timeout, tool_profile=profile)
         srv.serve_stdio()
         return 0
 

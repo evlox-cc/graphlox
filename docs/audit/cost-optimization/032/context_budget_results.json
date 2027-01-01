@@ -1,0 +1,52 @@
+{
+  "budget_sweep": {
+    "500": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 727.6,
+      "mean_chars": 2644.1
+    },
+    "1000": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 1004.0,
+      "mean_chars": 3877.5
+    },
+    "2000": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 1436.9,
+      "mean_chars": 5806.6
+    },
+    "3000": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 1986.2,
+      "mean_chars": 8288.5
+    },
+    "4000": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 2039.5,
+      "mean_chars": 8546.0
+    },
+    "6000": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 2039.5,
+      "mean_chars": 8546.0
+    }
+  },
+  "mode_comparison": {
+    "minimal": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 1015.1
+    },
+    "balanced": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 1494.6
+    },
+    "deep": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 2038.5
+    },
+    "adaptive": {
+      "mean_recall_pct": 91.88,
+      "mean_tiktoken_tokens": 1704.6
+    }
+  }
+}

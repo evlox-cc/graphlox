@@ -1,0 +1,2444 @@
+[
+  {
+    "task_id": "T1_feature_flow",
+    "condition": "A_baseline",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "completed",
+    "error": null,
+    "totals": {
+      "requests": 6,
+      "input_tokens": 103906,
+      "output_tokens": 3700,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 107606,
+      "actual_cost_usd": 0.244812,
+      "total_api_latency_ms": 25000.3,
+      "total_tool_calls": 22,
+      "mcp_tool_calls": 0
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:23:05.877038+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "A_baseline",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZsjBd7baju3kEvmpXdg",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 1061,
+        "output_tokens": 637,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.008492,
+        "cumulative_spend_usd": 0.008652,
+        "latency_ms": 3857.52
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:12.049156+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "A_baseline",
+        "turn": 2,
+        "http_status": 200,
+        "request_id": "msg_011CiZsjWsFNn5x18bawMrdW",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 12562,
+        "output_tokens": 990,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.035024,
+        "cumulative_spend_usd": 0.043676,
+        "latency_ms": 5489.06
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:16.396135+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "A_baseline",
+        "turn": 3,
+        "http_status": 200,
+        "request_id": "msg_011CiZsjvXYZVzEadLH8kqXs",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 21187,
+        "output_tokens": 568,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.048054,
+        "cumulative_spend_usd": 0.09173,
+        "latency_ms": 4333.23
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:18.159617+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "A_baseline",
+        "turn": 4,
+        "http_status": 200,
+        "request_id": "msg_011CiZskFYnNfZbQmsJj7DVU",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 22336,
+        "output_tokens": 139,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.046062,
+        "cumulative_spend_usd": 0.137792,
+        "latency_ms": 1738.74
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:19.832002+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "A_baseline",
+        "turn": 5,
+        "http_status": 200,
+        "request_id": "msg_011CiZskNRmvAnUBAqgZqUTk",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 23096,
+        "output_tokens": 166,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.047852,
+        "cumulative_spend_usd": 0.185644,
+        "latency_ms": 1652.79
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:27.766491+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "A_baseline",
+        "turn": 6,
+        "http_status": 200,
+        "request_id": "msg_011CiZskVviofDf3aAY5yPzp",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 23664,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.059328,
+        "cumulative_spend_usd": 0.244972,
+        "latency_ms": 7928.96
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/wsgi.py",
+          "start_line": 55,
+          "end_line": 145
+        },
+        "chars": 4065
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/base.py",
+          "end_line": 200
+        },
+        "chars": 9034
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/base.py",
+          "start_line": 200,
+          "end_line": 375
+        },
+        "chars": 8301
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/exception.py"
+        },
+        "chars": 5752
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (get_resolver|_get_cached_resolver|resolve|resolve_error_handler|_populate|match|url_patterns|urlconf_module)\\b|^class ",
+          "path_prefix": "django/urls",
+          "max_results": 40
+        },
+        "chars": 1855
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def get_wsgi_application|WSGIHandler\\(|def get_internal_wsgi_application",
+          "path_prefix": "django"
+        },
+        "chars": 462
+      },
+      {
+        "turn": 1,
+        "tool": "list_directory",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/handlers"
+        },
+        "chars": 170
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 105,
+          "end_line": 128
+        },
+        "chars": 1010
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 422,
+          "end_line": 545
+        },
+        "chars": 5126
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 660,
+          "end_line": 760
+        },
+        "chars": 5168
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/exception.py",
+          "start_line": 140,
+          "end_line": 187
+        },
+        "chars": 1901
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/wsgi.py"
+        },
+        "chars": 530
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/servers/basehttp.py",
+          "start_line": 29,
+          "end_line": 55
+        },
+        "chars": 1273
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "^class |def test_|ROOT_URLCONF|MIDDLEWARE=",
+          "path_prefix": "tests/handlers",
+          "max_results": 40
+        },
+        "chars": 3103
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "^class .*(Middleware|Exception).*TestCase|^class .*Tests?\\(",
+          "path_prefix": "tests/middleware_exceptions"
+        },
+        "chars": 636
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def __call__|def process_request|def process_response|get_response\\(request\\)",
+          "path_prefix": "django/utils/deprecation.py"
+        },
+        "chars": 119
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def as_view|def view\\(|def dispatch|def setup\\(",
+          "path_prefix": "django/views/generic/base.py"
+        },
+        "chars": 89
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def close\\(|request_finished\\.send|_resource_closers",
+          "path_prefix": "django/http"
+        },
+        "chars": 681
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "class MiddlewareMixin|def __call__\\(self, request\\)|self\\.process_request|self\\.process_response|self\\.get_response\\(request\\)",
+          "path_prefix": "django/utils"
+        },
+        "chars": 173
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def as_view|def view\\(request|def dispatch\\(|self\\.dispatch\\(",
+          "path_prefix": "django/views/generic"
+        },
+        "chars": 410
+      },
+      {
+        "turn": 4,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "MiddlewareMixin|process_request|process_response|get_response",
+          "path_prefix": "django/utils"
+        },
+        "chars": 1615
+      },
+      {
+        "turn": 5,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "class MiddlewareMixin|def __call__|def __acall__|process_request\\(request\\)|process_response|get_response\\(request\\)",
+          "path_prefix": "django/middleware",
+          "max_results": 12
+        },
+        "chars": 1087
+      }
+    ],
+    "mcp_calls": [],
+    "final_answer": ""
+  },
+  {
+    "task_id": "T1_feature_flow",
+    "condition": "B_graphlox",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "completed",
+    "error": null,
+    "totals": {
+      "requests": 7,
+      "input_tokens": 154998,
+      "output_tokens": 4180,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 159178,
+      "actual_cost_usd": 0.351796,
+      "total_api_latency_ms": 29348.41,
+      "total_tool_calls": 24,
+      "mcp_tool_calls": 1
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:23:30.652613+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZsm5ixxRTvt8dftPNBM",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 2090,
+        "output_tokens": 388,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.00806,
+        "cumulative_spend_usd": 0.253032,
+        "latency_ms": 2883.2
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:41.011641+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 2,
+        "http_status": 200,
+        "request_id": "msg_011CiZsmi8xqDz7gfuycy4MZ",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 14218,
+        "output_tokens": 812,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.036556,
+        "cumulative_spend_usd": 0.289588,
+        "latency_ms": 4762.39
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:45.379033+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 3,
+        "http_status": 200,
+        "request_id": "msg_011CiZsn7CHuLizP5ZZwe4Yx",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 20644,
+        "output_tokens": 590,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.047188,
+        "cumulative_spend_usd": 0.336776,
+        "latency_ms": 3699.21
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:48.367259+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 4,
+        "http_status": 200,
+        "request_id": "msg_011CiZsnNr8M5SzqTMQ5Auwc",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 25777,
+        "output_tokens": 380,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.055354,
+        "cumulative_spend_usd": 0.39213,
+        "latency_ms": 2984.05
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:51.504510+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 5,
+        "http_status": 200,
+        "request_id": "msg_011CiZsneUyRzepJn7tJEhUR",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 30028,
+        "output_tokens": 264,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.062696,
+        "cumulative_spend_usd": 0.454826,
+        "latency_ms": 2614.98
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:23:56.364401+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 6,
+        "http_status": 200,
+        "request_id": "msg_011CiZsnqay6QiuTHAaQa42P",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 30819,
+        "output_tokens": 546,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.067098,
+        "cumulative_spend_usd": 0.521924,
+        "latency_ms": 4857.46
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:03.915508+00:00",
+        "phase": "primary_ab",
+        "task_id": "T1_feature_flow",
+        "condition": "B_graphlox",
+        "turn": 7,
+        "http_status": 200,
+        "request_id": "msg_011CiZsoDgW2tcaGZCYeaf5N",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 31422,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.074844,
+        "cumulative_spend_usd": 0.596768,
+        "latency_ms": 7547.12
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "graphlox_get_task_context",
+        "kind": "mcp",
+        "args": {
+          "task_description": "Django request lifecycle: WSGIHandler __call__, BaseHandler load_middleware, get_response, _get_response, resolve_request, convert_exception_to_response, response_for_exception, URLResolver.resolve",
+          "token_budget": 4000
+        },
+        "chars": 12031
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/base.py",
+          "end_line": 200
+        },
+        "chars": 9034
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/exception.py"
+        },
+        "chars": 5752
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/wsgi.py",
+          "start_line": 55,
+          "end_line": 145
+        },
+        "chars": 4065
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/base.py",
+          "start_line": 198,
+          "end_line": 375
+        },
+        "chars": 8418
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/exception.py",
+          "start_line": 140,
+          "end_line": 187
+        },
+        "chars": 1901
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 99,
+          "end_line": 125
+        },
+        "chars": 1075
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "^def get_resolver|^def _get_cached_resolver|^class URLResolver|^class URLPattern|^class RegexPattern|^class RoutePattern|def resolve_error_handler|def url_patterns|def urlconf_module|^class ResolverMatch",
+          "path_prefix": "django/urls"
+        },
+        "chars": 865
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def get_wsgi_application|return WSGIHandler|def get_internal_wsgi_application|class MiddlewareMixin",
+          "path_prefix": "django"
+        },
+        "chars": 374
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "^class \\w+\\(.*TestCase\\)|WSGIHandler\\(\\)",
+          "path_prefix": "tests/handlers",
+          "max_results": 40
+        },
+        "chars": 1285
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "^class \\w+\\(.*TestCase\\)",
+          "path_prefix": "tests/middleware_exceptions",
+          "max_results": 40
+        },
+        "chars": 603
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 422,
+          "end_line": 503
+        },
+        "chars": 3343
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 719,
+          "end_line": 755
+        },
+        "chars": 1790
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/middleware/__init__.py"
+        },
+        "chars": 2645
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/wsgi.py"
+        },
+        "chars": 530
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test_|^class ",
+          "path_prefix": "tests/handlers/test_exception.py"
+        },
+        "chars": 56
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/wsgi.py",
+          "start_line": 145,
+          "end_line": 207
+        },
+        "chars": 2843
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def close\\(self\\)|signals.request_finished.send",
+          "path_prefix": "django/http/response.py"
+        },
+        "chars": 89
+      },
+      {
+        "turn": 4,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def close\\(|request_finished|def __getitem__\\(self, index\\)",
+          "path_prefix": "django",
+          "max_results": 40
+        },
+        "chars": 2774
+      },
+      {
+        "turn": 4,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test_",
+          "path_prefix": "tests/handlers",
+          "max_results": 40
+        },
+        "chars": 2952
+      },
+      {
+        "turn": 4,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test_",
+          "path_prefix": "tests/middleware_exceptions",
+          "max_results": 40
+        },
+        "chars": 3503
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/http/response.py",
+          "start_line": 343,
+          "end_line": 358
+        },
+        "chars": 681
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/urls/resolvers.py",
+          "start_line": 70,
+          "end_line": 82
+        },
+        "chars": 594
+      },
+      {
+        "turn": 6,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "class Resolver404",
+          "path_prefix": "django/urls"
+        },
+        "chars": 115
+      }
+    ],
+    "mcp_calls": [
+      {
+        "turn": 1,
+        "mcp_tool": "get_task_context",
+        "arguments": {
+          "task_description": "Django request lifecycle: WSGIHandler __call__, BaseHandler load_middleware, get_response, _get_response, resolve_request, convert_exception_to_response, response_for_exception, URLResolver.resolve",
+          "token_budget": 4000,
+          "mode": "adaptive"
+        },
+        "is_error": false,
+        "latency_ms": 5593.19,
+        "response_chars": 12031
+      }
+    ],
+    "final_answer": "## Django WSGI request/response lifecycle\n\n### 1. Startup: entry point and chain construction\n\n- `get_wsgi_application()` in `django/core/wsgi.py` calls `django.setup(set_prefix=False)` and returns `WSGIHandler()`.\n- `WSGIHandler` (`django/core/handlers/wsgi.py`) subclasses `BaseHandler`. Its `__init__` calls `load_middleware()`, so the chain is built once per handler instance, not per request.\n\n`BaseHandler.load_middleware()` in `django/core/handlers/base.py`:\n\n1. The innermost handler is `convert_exception_to_response(self._get_response)`.\n2. It walks `reversed(settings.MIDDLEWARE)`, imports each factory and calls it with the next handler. `adapt_method_mode()` bridges sync and async with `async_to_sync` or `sync_to_async`.\n3. Each instance is wrapped in `convert_exception_to_response()`. `MiddlewareNotUsed` skips that layer, and a factory returning `None` raises `ImproperlyConfigured`.\n4. It collects the hooks:\n\n| Hook | Execution order relative to `MIDDLEWARE` |\n|---|---|\n| `process_view` | listed order |\n| `process_template_response` | reverse order |\n| `process_exception` | reverse order |\n\n5. It assigns `_middleware_chain` last, as the flag that initialization is complete.\n\n`MiddlewareMixin.__call__` (`django/middleware/__init__.py`) implements the onion for classes that use it: `process_request`, then `get_response` (skipped if `process_request` returned a response), then `process_response`.\n\n### 2. Per request\n\n```\nWSGIHandler.__call__(environ, start_response)\n\u251c\u2500 set_script_prefix(); signals.request_started.send()\n\u251c\u2500 WSGIRequest(environ)\n\u251c\u2500 BaseHandler.get_response(request)\n\u2502  \u251c\u2500 set_urlconf(settings.ROOT_URLCONF)\n\u2502  \u251c\u2500 self._middleware_chain(request)\n\u2502  \u2502  \u2514\u2500 [wrapper \u2192 middleware]\u2026 \u2192 wrapper \u2192 BaseHandler._get_response\n\u2502  \u2502       \u251c\u2500 resolve_request() \u2192 URLResolver.resolve()\n\u2502  \u2502       \u251c\u2500 process_view hooks\n\u2502  \u2502       \u251c\u2500 make_view_atomic(view) \u2192 view(request, *args, **kwargs)\n\u2502  \u2502       \u251c\u2500 check_response()\n\u2502  \u2502       \u2514\u2500 if renderable: process_template_response hooks \u2192 render()\n\u2502  \u251c\u2500 response._resource_closers.append(request.close)\n\u2502  \u2514\u2500 log_response() if status >= 400\n\u251c\u2500 start_response(status, headers + Set-Cookie)\n\u2514\u2500 return response (or wsgi.file_wrapper for file responses)\n```\n\nLater, `HttpResponseBase.close()` (`django/http/response.py`) runs the resource closers and sends `request_finished`. That signal triggers `reset_urlconf` (in `base.py`), among other receivers.\n\n### 3. URL resolution and view dispatch\n\n- **Resolver selection:** `BaseHandler.resolve_request()` uses `request.urlconf` if a middleware set it, otherwise `ROOT_URLCONF`. `get_resolver()` returns a cached root `URLResolver` (`django/urls/resolvers.py`).\n- **Matching:** `URLResolver.resolve()` matches its prefix, then tries `url_patterns` in order, recursing into nested resolvers. `URLPattern.resolve()` produces a `ResolverMatch`, and failure raises `"
+  },
+  {
+    "task_id": "T2_cross_module_deps",
+    "condition": "B_graphlox",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "completed",
+    "error": null,
+    "totals": {
+      "requests": 8,
+      "input_tokens": 217170,
+      "output_tokens": 6179,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 223349,
+      "actual_cost_usd": 0.49613,
+      "total_api_latency_ms": 40956.72,
+      "total_tool_calls": 38,
+      "mcp_tool_calls": 1
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:24:05.457915+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZsokDHuvsCx1rpFVVgG",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 2063,
+        "output_tokens": 129,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.005416,
+        "cumulative_spend_usd": 0.602184,
+        "latency_ms": 1539.71
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:11.780345+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 2,
+        "http_status": 200,
+        "request_id": "msg_011CiZsoyPYv7kfYGVuDd5nr",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 7157,
+        "output_tokens": 773,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.022044,
+        "cumulative_spend_usd": 0.624228,
+        "latency_ms": 4816.49
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:15.483273+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 3,
+        "http_status": 200,
+        "request_id": "msg_011CiZspKhvNBtGYCttBjxAC",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 8486,
+        "output_tokens": 561,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.022582,
+        "cumulative_spend_usd": 0.64681,
+        "latency_ms": 3698.89
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:22.056681+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 4,
+        "http_status": 200,
+        "request_id": "msg_011CiZspcZgwvmU7YwEJBhNL",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 11397,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.034794,
+        "cumulative_spend_usd": 0.681604,
+        "latency_ms": 6523.86
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:27.156351+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 5,
+        "http_status": 200,
+        "request_id": "msg_011CiZsq5vEZfw59foBJvChn",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 33911,
+        "output_tokens": 848,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.076302,
+        "cumulative_spend_usd": 0.757906,
+        "latency_ms": 5091.78
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:32.889726+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 6,
+        "http_status": 200,
+        "request_id": "msg_011CiZsqYPh77bRJUDyc42GS",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 47146,
+        "output_tokens": 651,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.100802,
+        "cumulative_spend_usd": 0.858708,
+        "latency_ms": 4739.13
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:38.432305+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 7,
+        "http_status": 200,
+        "request_id": "msg_011CiZsqwZxyFZdvTpiH9C3Y",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 50232,
+        "output_tokens": 817,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.108634,
+        "cumulative_spend_usd": 0.967342,
+        "latency_ms": 4740.18
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:48.244267+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "B_graphlox",
+        "turn": 8,
+        "http_status": 200,
+        "request_id": "msg_011CiZsrJK91JcTMSChhgMbT",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 56778,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.125556,
+        "cumulative_spend_usd": 1.092898,
+        "latency_ms": 9806.68
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "graphlox_get_task_context",
+        "kind": "mcp",
+        "args": {
+          "task_description": "How QuerySet.filter().select_related() executes: query.py, sql/query.py, sql/compiler.py, sql/where.py, database backend operations",
+          "token_budget": 3500
+        },
+        "chars": 12031
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (filter|_filter_or_exclude|_filter_or_exclude_inplace|select_related|_chain|_clone|_fetch_all|__iter__)\\b|class (QuerySet|ModelIterable|RelatedPopulator)\\b|def get_related_populators|def get_prefetcher",
+          "path_prefix": "django/db/models/query.py",
+          "max_results": 40
+        },
+        "chars": 247
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (add_q|_add_q|build_filter|solve_lookup_type|setup_joins|build_lookup|trim_joins|join|chain|clone|add_select_related|get_compiler|resolve_lookup_value|check_related_objects|split_exclude|promote_joins|demote_joins)\\b|class (Query|JoinPromoter)\\b",
+          "path_prefix": "django/db/models/sql/query.py",
+          "max_results": 40
+        },
+        "chars": 291
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (execute_sql|as_sql|pre_sql_setup|setup_query|get_select|get_related_selections|compile|results_iter|apply_converters|get_converters|get_from_clause|_order_by_pairs|get_default_columns)\\b|class SQLCompiler\\b",
+          "path_prefix": "django/db/models/sql/compiler.py",
+          "max_results": 40
+        },
+        "chars": 253
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (as_sql|split_having_qualify|add|resolve_expression|relabeled_clone|clone)\\b|class (WhereNode|NothingNode|ExtraWhere)\\b",
+          "path_prefix": "django/db/models/sql/where.py"
+        },
+        "chars": 165
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (filter|_filter_or_exclude|_filter_or_exclude_inplace|select_related|_chain|_clone|_fetch_all|__iter__|get_related_populators)\\b|class (QuerySet|ModelIterable|RelatedPopulator)\\b",
+          "path_prefix": "django/db/models",
+          "max_results": 40
+        },
+        "chars": 1792
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (add_q|_add_q|build_filter|setup_joins|build_lookup|trim_joins|join|chain|clone|add_select_related|get_compiler)\\b|class (Query|WhereNode)\\b",
+          "path_prefix": "django/db/models/sql",
+          "max_results": 40
+        },
+        "chars": 1348
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (execute_sql|as_sql|pre_sql_setup|setup_query|get_select|get_related_selections|compile|results_iter|apply_converters|get_converters|get_from_clause|split_having_qualify)\\b",
+          "path_prefix": "django/db/models/sql",
+          "max_results": 40
+        },
+        "chars": 2149
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 138,
+          "end_line": 222
+        },
+        "chars": 4061
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 1760,
+          "end_line": 1885
+        },
+        "chars": 6102
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 2316,
+          "end_line": 2362
+        },
+        "chars": 2045
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 3057,
+          "end_line": 3195
+        },
+        "chars": 6215
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 367,
+          "end_line": 440
+        },
+        "chars": 3626
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1481,
+          "end_line": 1720
+        },
+        "chars": 10184
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 2444,
+          "end_line": 2460
+        },
+        "chars": 860
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 74,
+          "end_line": 100
+        },
+        "chars": 1502
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 240,
+          "end_line": 340
+        },
+        "chars": 4864
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 569,
+          "end_line": 583
+        },
+        "chars": 802
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 752,
+          "end_line": 950
+        },
+        "chars": 10428
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py"
+        },
+        "chars": 7206
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 1141,
+          "end_line": 1350
+        },
+        "chars": 9665
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 1514,
+          "end_line": 1660
+        },
+        "chars": 6399
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/where.py",
+          "start_line": 115,
+          "end_line": 190
+        },
+        "chars": 3531
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1680,
+          "end_line": 1730
+        },
+        "chars": 2269
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1890,
+          "end_line": 2045
+        },
+        "chars": 7715
+      },
+      {
+        "turn": 5,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (select_related_descend)|compiler_module|def chunked_cursor|def (as_sql|get_db_converters|lookup_cast|compiler)\\(",
+          "path_prefix": "django/db",
+          "max_results": 40
+        },
+        "chars": 3603
+      },
+      {
+        "turn": 5,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "class (SelectRelatedTests|SelectRelatedRegressTests|SelectRelatedOneToOneTests|ReverseSelectRelatedTestCase|WhereNodeTests)|def test_.*select_related.*filter|def test_.*filter.*select_related",
+          "path_prefix": "tests",
+          "max_results": 25
+        },
+        "chars": 631
+      },
+      {
+        "turn": 6,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 480,
+          "end_line": 502
+        },
+        "chars": 1274
+      },
+      {
+        "turn": 6,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def select_related_descend|def cursor_iter|class CursorWrapper|class CursorDebugWrapper|def _execute_with_wrappers|def _execute\\(|class (Join|BaseTable)\\b|class (Lookup|BuiltinLookup)\\b|def process_(lhs|rhs)|def get_rhs_op|def get_select_from_parent|def get_default_columns|class JoinPromoter|def update_join_types",
+          "path_prefix": "django/db",
+          "max_results": 40
+        },
+        "chars": 3432
+      },
+      {
+        "turn": 6,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test_filter_select_related|def test_select_related_with_filter|select_related\\([^)]*\\)\\.filter\\(|filter\\([^)]*\\)\\.select_related\\(",
+          "path_prefix": "tests",
+          "max_results": 15
+        },
+        "chars": 1021
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query_utils.py",
+          "start_line": 449,
+          "end_line": 490
+        },
+        "chars": 2232
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 2250,
+          "end_line": 2266
+        },
+        "chars": 801
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/lookups.py",
+          "start_line": 234,
+          "end_line": 256
+        },
+        "chars": 1169
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/lookups.py",
+          "start_line": 365,
+          "end_line": 410
+        },
+        "chars": 2422
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/datastructures.py",
+          "start_line": 76,
+          "end_line": 115
+        },
+        "chars": 1998
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/backends/utils.py",
+          "start_line": 79,
+          "end_line": 115
+        },
+        "chars": 1979
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/expressions_window/tests.py",
+          "start_line": 1075,
+          "end_line": 1095
+        },
+        "chars": 975
+      },
+      {
+        "turn": 7,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/select_related/tests.py",
+          "start_line": 192,
+          "end_line": 240
+        },
+        "chars": 2400
+      }
+    ],
+    "mcp_calls": [
+      {
+        "turn": 1,
+        "mcp_tool": "get_task_context",
+        "arguments": {
+          "task_description": "How QuerySet.filter().select_related() executes: query.py, sql/query.py, sql/compiler.py, sql/where.py, database backend operations",
+          "token_budget": 3500,
+          "mode": "adaptive"
+        },
+        "is_error": false,
+        "latency_ms": 1504.69,
+        "response_chars": 12031
+      }
+    ],
+    "final_answer": ""
+  },
+  {
+    "task_id": "T2_cross_module_deps",
+    "condition": "A_baseline",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "completed",
+    "error": null,
+    "totals": {
+      "requests": 7,
+      "input_tokens": 163153,
+      "output_tokens": 5703,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 168856,
+      "actual_cost_usd": 0.383336,
+      "total_api_latency_ms": 38810.36,
+      "total_tool_calls": 37,
+      "mcp_tool_calls": 0
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:24:51.939389+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZss1oEjyxYE92WyyM9C",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 1034,
+        "output_tokens": 561,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.007678,
+        "cumulative_spend_usd": 1.100576,
+        "latency_ms": 3688.15
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:24:56.342350+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 2,
+        "http_status": 200,
+        "request_id": "msg_011CiZssHeyrAbw9pC9BHNsA",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 1988,
+        "output_tokens": 684,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.010816,
+        "cumulative_spend_usd": 1.111392,
+        "latency_ms": 4400.33
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:01.375133+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 3,
+        "http_status": 200,
+        "request_id": "msg_011CiZssdFwwXq5K3UJTTfjx",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 5159,
+        "output_tokens": 882,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.019138,
+        "cumulative_spend_usd": 1.13053,
+        "latency_ms": 4952.53
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:07.909043+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 4,
+        "http_status": 200,
+        "request_id": "msg_011CiZssyrBz4hXw7uBxKb1Z",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 19849,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.051698,
+        "cumulative_spend_usd": 1.182228,
+        "latency_ms": 6519.08
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:13.032590+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 5,
+        "http_status": 200,
+        "request_id": "msg_011CiZstX1vkae29jhc9cj3h",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 41074,
+        "output_tokens": 659,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.088738,
+        "cumulative_spend_usd": 1.270966,
+        "latency_ms": 5054.7
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:17.742703+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 6,
+        "http_status": 200,
+        "request_id": "msg_011CiZstwLf8t5Gc4JTnc7ue",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 45098,
+        "output_tokens": 517,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.095366,
+        "cumulative_spend_usd": 1.366332,
+        "latency_ms": 3545.25
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:28.397587+00:00",
+        "phase": "primary_ab",
+        "task_id": "T2_cross_module_deps",
+        "condition": "A_baseline",
+        "turn": 7,
+        "http_status": 200,
+        "request_id": "msg_011CiZsuBtX3qDqbH85sGDwf",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 48951,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.109902,
+        "cumulative_spend_usd": 1.476234,
+        "latency_ms": 10650.32
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (filter|_filter_or_exclude|_filter_or_exclude_inplace|select_related|_fetch_all|_chain|_clone|__iter__|__init__)\\b|^class \\w*Iterable|^class QuerySet",
+          "path_prefix": "django/db/models/query.py",
+          "max_results": 40
+        },
+        "chars": 195
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (add_q|_add_q|build_filter|solve_lookup_type|build_lookup|setup_joins|trim_joins|join|add_select_related|get_compiler|chain|clone|resolve_lookup_value|build_where|get_initial_alias)\\b|^class Query\\b",
+          "path_prefix": "django/db/models/sql/query.py",
+          "max_results": 40
+        },
+        "chars": 244
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (execute_sql|as_sql|pre_sql_setup|setup_query|get_select|get_related_selections|compile|results_iter|apply_converters|get_converters|get_from_clause|get_order_by)\\b|^class SQLCompiler",
+          "path_prefix": "django/db/models/sql/compiler.py",
+          "max_results": 40
+        },
+        "chars": 228
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (filter|_filter_or_exclude|_filter_or_exclude_inplace|select_related|_fetch_all|_chain|_clone|__iter__)\\(|class (ModelIterable|QuerySet)\\b|def get_related_populators|class RelatedPopulator",
+          "path_prefix": "django/db/models",
+          "max_results": 40
+        },
+        "chars": 1802
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (add_q|_add_q|build_filter|build_lookup|setup_joins|trim_joins|join|add_select_related|get_compiler|chain|clone|resolve_lookup_value|solve_lookup_type|names_to_path)\\(|^class Query\\b",
+          "path_prefix": "django/db/models/sql",
+          "max_results": 40
+        },
+        "chars": 1654
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (execute_sql|as_sql|pre_sql_setup|setup_query|get_select|get_related_selections|compile|results_iter|apply_converters|get_converters|get_from_clause)\\(|^class SQLCompiler",
+          "path_prefix": "django/db/models/sql/compiler.py"
+        },
+        "chars": 215
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "class WhereNode|def (as_sql|split_having_qualify|split_having|relabeled_clone|resolve_expression|clone)\\b",
+          "path_prefix": "django/db/models/sql"
+        },
+        "chars": 1889
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 136,
+          "end_line": 222
+        },
+        "chars": 4075
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 1744,
+          "end_line": 1885
+        },
+        "chars": 6763
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 2316,
+          "end_line": 2362
+        },
+        "chars": 2045
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 3057,
+          "end_line": 3185
+        },
+        "chars": 6215
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 367,
+          "end_line": 440
+        },
+        "chars": 3626
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1397,
+          "end_line": 1730
+        },
+        "chars": 9816
+      },
+      {
+        "turn": 3,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 2444,
+          "end_line": 2462
+        },
+        "chars": 1018
+      },
+      {
+        "turn": 3,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (execute_sql|as_sql|pre_sql_setup|setup_query|get_select|get_related_selections|compile|results_iter|apply_converters|get_converters|get_from_clause)\\b|^class SQLCompiler",
+          "path_prefix": "django/db/models/sql",
+          "max_results": 40
+        },
+        "chars": 2101
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1596,
+          "end_line": 1735
+        },
+        "chars": 7099
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1890,
+          "end_line": 2060
+        },
+        "chars": 8374
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 74,
+          "end_line": 100
+        },
+        "chars": 1502
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 240,
+          "end_line": 345
+        },
+        "chars": 5122
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 569,
+          "end_line": 582
+        },
+        "chars": 733
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 752,
+          "end_line": 960
+        },
+        "chars": 10516
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 1141,
+          "end_line": 1340
+        },
+        "chars": 9665
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 1514,
+          "end_line": 1660
+        },
+        "chars": 6399
+      },
+      {
+        "turn": 4,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/where.py",
+          "start_line": 115,
+          "end_line": 214
+        },
+        "chars": 4579
+      },
+      {
+        "turn": 4,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "compiler_module|def compiler\\(|def last_executed_query|def chunked_cursor|def cursor\\(self\\)|def _cursor|class CursorWrapper|class CursorDebugWrapper|def _execute\\(|def _execute_with_wrappers",
+          "path_prefix": "django/db/backends",
+          "max_results": 40
+        },
+        "chars": 2281
+      },
+      {
+        "turn": 4,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {},
+        "chars": 24
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/backends/base/base.py",
+          "start_line": 294,
+          "end_line": 340
+        },
+        "chars": 2092
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/backends/utils.py",
+          "start_line": 79,
+          "end_line": 140
+        },
+        "chars": 2959
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/compiler.py",
+          "start_line": 1660,
+          "end_line": 1680
+        },
+        "chars": 1265
+      },
+      {
+        "turn": 5,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def select_related_descend|class DeferredAttribute|def get_default_columns|class Join\\b|class BaseTable",
+          "path_prefix": "django/db/models"
+        },
+        "chars": 506
+      },
+      {
+        "turn": 5,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test_.*(select_related.*filter|filter.*select_related)|class SelectRelatedTests|def test_access_fks_with_select_related|class JoinPromot|class WhereNodeTests|class GetPopulators",
+          "path_prefix": "tests"
+        },
+        "chars": 681
+      },
+      {
+        "turn": 5,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query.py",
+          "start_line": 480,
+          "end_line": 498
+        },
+        "chars": 1064
+      },
+      {
+        "turn": 6,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/query_utils.py",
+          "start_line": 449,
+          "end_line": 490
+        },
+        "chars": 2232
+      },
+      {
+        "turn": 6,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/datastructures.py",
+          "start_line": 76,
+          "end_line": 134
+        },
+        "chars": 2797
+      },
+      {
+        "turn": 6,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/models/sql/query.py",
+          "start_line": 1110,
+          "end_line": 1145
+        },
+        "chars": 1873
+      },
+      {
+        "turn": 6,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/db/backends/base/operations.py",
+          "start_line": 406,
+          "end_line": 415
+        },
+        "chars": 546
+      },
+      {
+        "turn": 6,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/expressions_window/tests.py",
+          "start_line": 1075,
+          "end_line": 1095
+        },
+        "chars": 975
+      }
+    ],
+    "mcp_calls": [],
+    "final_answer": ""
+  },
+  {
+    "task_id": "T3_bug_investigation",
+    "condition": "A_baseline",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "completed",
+    "error": null,
+    "totals": {
+      "requests": 3,
+      "input_tokens": 37196,
+      "output_tokens": 2798,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 39994,
+      "actual_cost_usd": 0.102372,
+      "total_api_latency_ms": 18087.14,
+      "total_tool_calls": 15,
+      "mcp_tool_calls": 0
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:25:32.586881+00:00",
+        "phase": "primary_ab",
+        "task_id": "T3_bug_investigation",
+        "condition": "A_baseline",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZsuyTvnvmNgdc9TX59W",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 1114,
+        "output_tokens": 679,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.009018,
+        "cumulative_spend_usd": 1.485252,
+        "latency_ms": 4186.3
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:38.763573+00:00",
+        "phase": "primary_ab",
+        "task_id": "T3_bug_investigation",
+        "condition": "A_baseline",
+        "turn": 2,
+        "http_status": 200,
+        "request_id": "msg_011CiZsvMm7hEKZioQmYP4BA",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 10394,
+        "output_tokens": 919,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.029978,
+        "cumulative_spend_usd": 1.51523,
+        "latency_ms": 5150.71
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:48.542271+00:00",
+        "phase": "primary_ab",
+        "task_id": "T3_bug_investigation",
+        "condition": "A_baseline",
+        "turn": 3,
+        "http_status": 200,
+        "request_id": "msg_011CiZsvpAN9gVzzrkfFLojp",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 25688,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.063376,
+        "cumulative_spend_usd": 1.578606,
+        "latency_ms": 8750.13
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/middleware/csrf.py",
+          "start_line": 150,
+          "end_line": 349
+        },
+        "chars": 8933
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/middleware/csrf.py",
+          "start_line": 350,
+          "end_line": 480
+        },
+        "chars": 7056
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (_get_raw_host|get_host|get_port|is_secure|_get_scheme|scheme|build_absolute_uri)\\b|def (split_domain_port|validate_host)\\b",
+          "path_prefix": "django"
+        },
+        "chars": 807
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def is_same_domain",
+          "path_prefix": "django/utils"
+        },
+        "chars": 120
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "CSRF_TRUSTED_ORIGINS|SECURE_PROXY_SSL_HEADER|USE_X_FORWARDED",
+          "path_prefix": "django",
+          "max_results": 40
+        },
+        "chars": 1587
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test_.*(origin|referer|wildcard|trusted|proxy|port|host)",
+          "path_prefix": "tests/csrf_tests",
+          "max_results": 40
+        },
+        "chars": 2312
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/http/request.py",
+          "start_line": 170,
+          "end_line": 345
+        },
+        "chars": 8324
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/http/request.py",
+          "start_line": 840,
+          "end_line": 890
+        },
+        "chars": 1769
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/utils/http.py",
+          "start_line": 256,
+          "end_line": 275
+        },
+        "chars": 773
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/wsgi.py",
+          "start_line": 60,
+          "end_line": 95
+        },
+        "chars": 1784
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/handlers/asgi.py",
+          "start_line": 40,
+          "end_line": 135
+        },
+        "chars": 4514
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/core/checks/compatibility/django_4_0.py"
+        },
+        "chars": 875
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/csrf_tests/tests.py",
+          "start_line": 750,
+          "end_line": 1070
+        },
+        "chars": 10163
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/csrf_tests/tests.py",
+          "start_line": 1290,
+          "end_line": 1345
+        },
+        "chars": 2805
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "SECURE_PROXY_SSL_HEADER|USE_X_FORWARDED_(HOST|PORT)|def test_.*is_same_domain|is_same_domain",
+          "path_prefix": "tests",
+          "max_results": 40
+        },
+        "chars": 2289
+      }
+    ],
+    "mcp_calls": [],
+    "final_answer": ""
+  },
+  {
+    "task_id": "T3_bug_investigation",
+    "condition": "B_graphlox",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "completed",
+    "error": null,
+    "totals": {
+      "requests": 3,
+      "input_tokens": 33717,
+      "output_tokens": 2315,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 36032,
+      "actual_cost_usd": 0.090584,
+      "total_api_latency_ms": 15224.41,
+      "total_tool_calls": 10,
+      "mcp_tool_calls": 0
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:25:51.589268+00:00",
+        "phase": "primary_ab",
+        "task_id": "T3_bug_investigation",
+        "condition": "B_graphlox",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZswTXQxMsmuG9UiUJew",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 2143,
+        "output_tokens": 464,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.008926,
+        "cumulative_spend_usd": 1.587532,
+        "latency_ms": 3044.87
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:25:55.926951+00:00",
+        "phase": "primary_ab",
+        "task_id": "T3_bug_investigation",
+        "condition": "B_graphlox",
+        "turn": 2,
+        "http_status": 200,
+        "request_id": "msg_011CiZswidG9iX7YZDkZjMQr",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 10042,
+        "output_tokens": 651,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.026594,
+        "cumulative_spend_usd": 1.614126,
+        "latency_ms": 4001.5
+      },
+      {
+        "timestamp_utc": "2026-12-31T13:26:04.535058+00:00",
+        "phase": "primary_ab",
+        "task_id": "T3_bug_investigation",
+        "condition": "B_graphlox",
+        "turn": 3,
+        "http_status": 200,
+        "request_id": "msg_011CiZsx2wLmfxFEmfAsY4i8",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "max_tokens",
+        "input_tokens": 21532,
+        "output_tokens": 1200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.055064,
+        "cumulative_spend_usd": 1.66919,
+        "latency_ms": 8178.04
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/middleware/csrf.py",
+          "start_line": 160,
+          "end_line": 359
+        },
+        "chars": 8856
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/middleware/csrf.py",
+          "start_line": 360,
+          "end_line": 480
+        },
+        "chars": 6607
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def (_get_raw_host|get_host|get_port|_get_scheme|scheme|is_secure|build_absolute_uri|validate_host|split_domain_port)\\b|def is_same_domain",
+          "path_prefix": "django"
+        },
+        "chars": 881
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "def test.*(origin|referer|trusted|wildcard|proxy|secure|port)",
+          "path_prefix": "tests/csrf_tests",
+          "max_results": 40
+        },
+        "chars": 2242
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/http/request.py",
+          "start_line": 175,
+          "end_line": 345
+        },
+        "chars": 8094
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/http/request.py",
+          "start_line": 840,
+          "end_line": 885
+        },
+        "chars": 1769
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/utils/http.py",
+          "start_line": 256,
+          "end_line": 275
+        },
+        "chars": 773
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/csrf_tests/tests.py",
+          "start_line": 750,
+          "end_line": 1075
+        },
+        "chars": 10163
+      },
+      {
+        "turn": 2,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "tests/csrf_tests/tests.py",
+          "start_line": 1290,
+          "end_line": 1345
+        },
+        "chars": 2805
+      },
+      {
+        "turn": 2,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "CSRF_TRUSTED_ORIGINS|SECURE_PROXY_SSL_HEADER|USE_X_FORWARDED_(HOST|PORT)",
+          "path_prefix": "django",
+          "max_results": 30
+        },
+        "chars": 1599
+      }
+    ],
+    "mcp_calls": [],
+    "final_answer": ""
+  },
+  {
+    "task_id": "T4_change_impact",
+    "condition": "B_graphlox",
+    "phase": "primary_ab",
+    "enable_cache_control": false,
+    "status": "stopped_budget_or_error",
+    "error": "BUDGET_GUARD_STOP: spent=$1.676404 + projected=$0.032592 exceeds cap=$1.70 (hard=$2.00)",
+    "totals": {
+      "requests": 1,
+      "input_tokens": 2077,
+      "output_tokens": 306,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "total_tokens": 2383,
+      "actual_cost_usd": 0.007214,
+      "total_api_latency_ms": 2381.08,
+      "total_tool_calls": 3,
+      "mcp_tool_calls": 1
+    },
+    "turns": [
+      {
+        "timestamp_utc": "2026-12-31T13:26:06.919352+00:00",
+        "phase": "primary_ab",
+        "task_id": "T4_change_impact",
+        "condition": "B_graphlox",
+        "turn": 1,
+        "http_status": 200,
+        "request_id": "msg_011CiZsxeHr98ekMHHPsDxXD",
+        "returned_model": "claude-sonnet-5-6",
+        "stop_reason": "tool_use",
+        "input_tokens": 2077,
+        "output_tokens": 306,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "actual_cost_usd": 0.007214,
+        "cumulative_spend_usd": 1.676404,
+        "latency_ms": 2381.08
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "graphlox_get_task_context",
+        "kind": "mcp",
+        "args": {
+          "task_description": "Add strict_same_site validation option to SessionMiddleware and SessionBase: session cookie samesite settings, set_cookie, delete_cookie, session backends, tests",
+          "token_budget": 3000
+        },
+        "chars": 12031
+      },
+      {
+        "turn": 1,
+        "tool": "search_files",
+        "kind": "baseline",
+        "args": {
+          "query": "SESSION_COOKIE_SAMESITE|samesite",
+          "path_prefix": "django",
+          "max_results": 40
+        },
+        "chars": 1444
+      },
+      {
+        "turn": 1,
+        "tool": "read_file",
+        "kind": "baseline",
+        "args": {
+          "path": "django/contrib/sessions/middleware.py"
+        },
+        "chars": 4298
+      }
+    ],
+    "mcp_calls": [
+      {
+        "turn": 1,
+        "mcp_tool": "get_task_context",
+        "arguments": {
+          "task_description": "Add strict_same_site validation option to SessionMiddleware and SessionBase: session cookie samesite settings, set_cookie, delete_cookie, session backends, tests",
+          "token_budget": 3000,
+          "mode": "adaptive"
+        },
+        "is_error": false,
+        "latency_ms": 1542.23,
+        "response_chars": 12031
+      }
+    ],
+    "final_answer": ""
+  }
+]

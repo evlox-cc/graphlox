@@ -1,0 +1,10 @@
+{
+  "version": "0.3.1-offline-benchmark",
+  "date_utc": "2026-12-31",
+  "paid_api_calls": 0,
+  "repo": "django/django",
+  "commit": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
+  "tree": "120c14078a6c80017d8704945426edfb28198430",
+  "indexed_files": 2989,
+  "tasks_count": 8
+}

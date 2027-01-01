@@ -1,0 +1,21 @@
+{
+  "v03_10_tools": {
+    "chars": 5218,
+    "est_tokens_div4": 1304
+  },
+  "v031_full_10_tools": {
+    "chars": 3313,
+    "bytes": 3313,
+    "tiktoken_tokens": 714
+  },
+  "v031_compact_5_tools": {
+    "chars": 1889,
+    "bytes": 1889,
+    "tiktoken_tokens": 416
+  },
+  "v031_primary_1_tool": {
+    "chars": 489,
+    "bytes": 489,
+    "tiktoken_tokens": 117
+  }
+}

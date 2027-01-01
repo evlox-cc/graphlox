@@ -1,0 +1,131 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "public_package_version": "0.2.0",
+  "final_status": "PARTIALLY READY",
+  "summary_counts": {
+    "PASS": 9,
+    "FAIL": 0,
+    "BLOCKED": 4,
+    "TOTAL": 13
+  },
+  "gates": [
+    {
+      "id": "RG-01",
+      "requirement": "Independent 0.3.9 baseline verification & zero unresolved internal code defects",
+      "test_performed": "Audited 0.3.9 source/JSON; fixed missing __main__.py, malformed config.json handling, Studio SPA route sync, npm launcher Python>=3.12 guard, and studio/src/api.ts sync",
+      "actual_result": "All 5 newly discovered internal defects fixed and covered by automated tests",
+      "evidence_path": "docs/audit/cost-optimization/040/01_INDEPENDENT_039_VERIFICATION.md",
+      "status": "PASS",
+      "remaining_limitation": null
+    },
+    {
+      "id": "RG-02",
+      "requirement": "Clean Python installations (pip + uv x wheel + sdist, no dev/optional deps, neutral /tmp cwd)",
+      "test_performed": "Built wheel (0.2.0) & sdist (.tar.gz); installed into 4 fresh isolated venvs; executed python -m graphlox, graphlox, init/index/status/doctor, mcp (full & adaptive), and graphlox open",
+      "actual_result": "4/4 isolated environments passed 100% of checks",
+      "evidence_path": "docs/audit/cost-optimization/040/python_installation_results.json",
+      "status": "PASS",
+      "remaining_limitation": null
+    },
+    {
+      "id": "RG-03",
+      "requirement": "Node.js / npm launcher runtime validation across macOS, Linux, Windows",
+      "test_performed": "Static audit and hardening of packages/npm-graphlox/bin/graphlox.js (Python >= 3.12 check, GRAPHLOX_PYTHON override)",
+      "actual_result": "Runtime execution blocked: node/npm/npx are not installed on this macOS host (system-wide install forbidden without permission); package remains private: true",
+      "evidence_path": "docs/audit/cost-optimization/040/npm_validation_results.json",
+      "status": "BLOCKED",
+      "remaining_limitation": "Requires Node.js >= 18 environment on macOS, Linux, and Windows to execute runtime launcher matrix."
+    },
+    {
+      "id": "RG-04",
+      "requirement": "GraphLox Studio production validation (zero-build UI served by installed wheel)",
+      "test_performed": "Launched `graphlox open` from installed wheel against empty, normal polyglot, and 2,989-file Django repos; tested all 9 views' APIs, all 11 SPA direct/refresh routes, cache invalidation, and error/Host guards",
+      "actual_result": "100% of zero-build Studio HTTP, SPA routing, telemetry, and error-handling checks passed",
+      "evidence_path": "docs/audit/cost-optimization/040/studio_validation_results.json",
+      "status": "PASS",
+      "remaining_limitation": null
+    },
+    {
+      "id": "RG-05",
+      "requirement": "React/Vite Studio bundle build (`studio_dist`) & live browser console audit",
+      "test_performed": "Audited studio/vite.config.ts, studio/src/api.ts, studio/src/App.tsx; updated api.ts with costOptimization() and strategy()",
+      "actual_result": "Vite build blocked (Node.js/npm absent locally); live browser console audit not executed in offline CLI pass",
+      "evidence_path": "docs/audit/cost-optimization/040/studio_validation_results.json",
+      "status": "BLOCKED",
+      "remaining_limitation": "Requires Node.js 22 LTS (`npm install && npm run build` in studio/) and live browser click-through."
+    },
+    {
+      "id": "RG-06",
+      "requirement": "Real MCP STDIO integration for Claude Code, Cursor, VS Code, Windsurf configs",
+      "test_performed": "Executed exact JSON-config STDIO commands from installed wheel across all 4 client formats, verifying initialize, profiles (adaptive/compact/minimal), multi-turn cache reuse, repo isolation, errors, and stdout purity",
+      "actual_result": "4/4 IDE STDIO command contracts passed; GUI click-through explicitly unverified",
+      "evidence_path": "docs/audit/cost-optimization/040/ide_integration_results.json",
+      "status": "PASS",
+      "remaining_limitation": "Desktop IDE GUI click-throughs remain to be executed on developer workstations with those GUIs installed."
+    },
+    {
+      "id": "RG-07",
+      "requirement": "Complete, accurate, tested product documentation (all 12 areas)",
+      "test_performed": "Updated README.md, CLI.md, MCP_SETUP.md, MCP_INTEGRATION_GUIDE.md, STUDIO_USER_GUIDE.md, ARCHITECTURE.md, SECURITY.md; added INSTALLATION_AND_QUICKSTART.md and CONFIGURATION_AND_TROUBLESHOOTING.md; removed outdated research-only contradictions",
+      "actual_result": "All 12 documentation areas updated and aligned with actual tested commands",
+      "evidence_path": "docs/audit/cost-optimization/040/06_DOCUMENTATION_COMPLETION_AUDIT.md",
+      "status": "PASS",
+      "remaining_limitation": null
+    },
+    {
+      "id": "RG-08",
+      "requirement": "Cross-platform compatibility \u2014 macOS native runtime",
+      "test_performed": "Native macOS execution with spaces + Unicode paths (My Project caf\u00e9_\u65e5\u672c\u8a9e), symlinks, permissions, SQLite WAL, fcntl locks, env var propagation, SIGTERM/EOF",
+      "actual_result": "All native macOS runtime checks passed",
+      "evidence_path": "docs/audit/cost-optimization/040/cross_platform_results.json",
+      "status": "PASS",
+      "remaining_limitation": null
+    },
+    {
+      "id": "RG-09",
+      "requirement": "Cross-platform compatibility \u2014 Linux & Windows native runtime",
+      "test_performed": "Audited POSIX/Windows path and lock code (fcntl + msvcrt fallback); probed local Docker daemon",
+      "actual_result": "Blocked: Docker Desktop daemon stopped (no Linux container) and no native Windows host/CI runner available",
+      "evidence_path": "docs/audit/cost-optimization/040/cross_platform_results.json",
+      "status": "BLOCKED",
+      "remaining_limitation": "Requires GitHub Actions or native Linux and Windows runners for real OS runtime verification."
+    },
+    {
+      "id": "RG-10",
+      "requirement": "Defensive security & failure-recovery audit (20 scenarios)",
+      "test_performed": "Executed all 20 security and chaos tests on disposable fixtures (traversal, symlink escape, malformed JSON/MCP/config, oversized inputs/outputs, API/Bearer/URL secrets, concurrency, SIGKILL, corrupt SQLite, WAL, permissions, live lock)",
+      "actual_result": "20/20 checks passed with zero secret leakage",
+      "evidence_path": "docs/audit/cost-optimization/040/security_results.json",
+      "status": "PASS",
+      "remaining_limitation": null
+    },
+    {
+      "id": "RG-11",
+      "requirement": "Performance, startup latency, DB stability & bounded cache verification",
+      "test_performed": "Measured MCP startup P50/P95/P99, Studio startup P50/P95/P99, 10 incremental sync DB growth, 100-query bounded cache (<=64 entries), plus 4-tier P50/P95/P99",
+      "actual_result": "MCP startup P50=645.04ms, Studio startup P50=623.99ms, cache bounded=True, graph DB stable=True",
+      "evidence_path": "docs/audit/cost-optimization/040/performance_results.json",
+      "status": "PASS",
+      "remaining_limitation": "Large 2,989-file Django cold first-query P95 is ~3.68s (warm P50 ~10.0ms)."
+    },
+    {
+      "id": "RG-12",
+      "requirement": "Honest 6-way cost optimization accounting & live paid API savings verification",
+      "test_performed": "Revalidated 0.3.7\u20130.3.9 evidence; enforced strict separation across categories A\u2013F; verified LIVE_EXECUTION_LOCKED = True",
+      "actual_result": "Offline accounting & Unavailable labeling verified (PASS); live paid provider usage & financial savings remain BLOCKED (0 paid API calls permitted)",
+      "evidence_path": "docs/audit/cost-optimization/040/cost_evidence.json",
+      "status": "BLOCKED",
+      "remaining_limitation": "Requires future user-approved live API run lifting LIVE_EXECUTION_LOCKED to measure real provider usage and financial savings."
+    },
+    {
+      "id": "RG-13",
+      "requirement": "Full regression suite & artifact/research integrity",
+      "test_performed": "Executed complete pytest suite (266 tests) + checked public version 0.2.0 and frozen research/031\u2013039 preservation",
+      "actual_result": "266/266 tests PASSED (0 failures, 0 skipped, 0 weakened); version 0.2.0 unchanged; frozen research untouched",
+      "evidence_path": "docs/audit/cost-optimization/040/regression_results.json",
+      "status": "PASS",
+      "remaining_limitation": null
+    }
+  ]
+}

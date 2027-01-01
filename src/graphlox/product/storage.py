@@ -11,7 +11,14 @@ v2.4 Scalability & Storage Engine:
 
 from __future__ import annotations
 
-import fcntl
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows fallback
+    fcntl = None  # type: ignore[assignment]
+try:
+    import msvcrt
+except ImportError:  # pragma: no cover - POSIX
+    msvcrt = None  # type: ignore[assignment]
 import json
 import os
 import shutil
@@ -251,14 +258,30 @@ class RepoGraphStore:
 
     @contextmanager
     def exclusive_lock(self) -> Iterator[None]:
-        """Advisory file lock preventing concurrent syncs from corrupting the index."""
+        """Advisory file lock preventing concurrent syncs from corrupting the index (POSIX + Windows)."""
         self._state_dir.mkdir(parents=True, exist_ok=True)
-        with self._lock_path.open("a+", encoding="utf-8") as fh:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
-            try:
+        with self._lock_path.open("a+b") as fh:
+            if fcntl is not None:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            elif msvcrt is not None:  # pragma: no cover - Windows
+                # Ensure at least 1 byte exists before locking region [0, 1) on Windows NTFS
+                fh.seek(0, os.SEEK_END)
+                if fh.tell() == 0:
+                    fh.write(b"\0")
+                    fh.flush()
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+                try:
+                    yield
+                finally:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:  # pragma: no cover
                 yield
-            finally:
-                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
     def _open_readonly(self) -> sqlite3.Connection:
         conn = sqlite3.connect(f"file:{self._sqlite_path}?mode=ro", uri=True, timeout=10.0)

@@ -292,6 +292,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>
         Context Metrics
       </button>
+      <button class="nav-btn" data-view="cost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c0-1.1-1.1-2-2.5-2s-2.5.9-2.5 2 1.1 2 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2-2.5-.9-2.5-2M12 6v1.5M12 16.5V18"/></svg>
+        AI Cost Optimization
+      </button>
       <button class="nav-btn" data-view="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg>
         Task History
@@ -404,19 +408,36 @@
     }
   }
 
-  function setView(view) {
-    state.view = view;
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  const VALID_VIEWS = new Set(["overview", "graph", "symbols", "dependencies", "context", "metrics", "cost", "tasks", "settings"]);
+  function viewFromLocation() {
+    const seg = (window.location.pathname || "/").replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
+    if (seg === "cost-optimization") return "cost";
+    if (VALID_VIEWS.has(seg)) return seg;
+    return "overview";
+  }
+
+  function setView(view, { pushHistory = true } = {}) {
+    const safeView = VALID_VIEWS.has(view) ? view : "overview";
+    state.view = safeView;
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === safeView));
     const labels = {
       overview: "Overview", graph: "Code Graph", symbols: "Symbols",
       dependencies: "Dependencies", context: "Task Context",
-      metrics: "Context Metrics", tasks: "Task History", settings: "Settings"
+      metrics: "Context Metrics", cost: "AI Cost Optimization", tasks: "Task History", settings: "Settings"
     };
-    $("#topbar-title").textContent = labels[view] || view;
+    $("#topbar-title").textContent = labels[safeView] || safeView;
     const content = $("#content");
-    content.className = "content" + (view === "graph" ? " graph-mode" : "");
+    content.className = "content" + (safeView === "graph" ? " graph-mode" : "");
+    if (pushHistory && window.history && typeof window.history.pushState === "function") {
+      const targetPath = safeView === "overview" ? "/" : `/${safeView}`;
+      if (window.location.pathname !== targetPath) {
+        try { window.history.pushState({ view: safeView }, "", targetPath); } catch (_) {}
+      }
+    }
     renderView();
   }
+
+  window.addEventListener("popstate", () => setView(viewFromLocation(), { pushHistory: false }));
 
   document.querySelectorAll(".nav-btn").forEach((b) => { b.onclick = () => setView(b.dataset.view); });
   $("#btn-refresh").onclick = async () => { await loadRepoMeta(); await renderView(); };
@@ -449,6 +470,7 @@
       if (state.view === "dependencies") return await renderDependencies(el);
       if (state.view === "context") return await renderContext(el);
       if (state.view === "metrics") return await renderMetrics(el);
+      if (state.view === "cost") return await renderCostOptimization(el);
       if (state.view === "tasks") return await renderTasks(el);
       if (state.view === "settings") return await renderSettings(el);
     } catch (err) {
@@ -1044,6 +1066,70 @@
       </div>`;
   }
 
+  // 6B. AI COST OPTIMIZATION
+  async function renderCostOptimization(el) {
+    const c = await api("/api/cost-optimization");
+    const ov = c.overview || {}, opt = c.context_optimization || {}, cmp = c.cost_comparison || {}, hist = c.experiment_history || [];
+    const rp = c.repository_profile || {}, mcp = c.mcp_schema_overhead || {}, cs = c.cache_separation || {}, ss = c.savings_separation || {};
+    const fmtOpt = (v, suffix = "") => (v === null || v === undefined) ? "Unavailable" : `${fmtNum(v)}${suffix}`;
+    const fmtUsd = (v) => (v === null || v === undefined) ? "Unavailable" : `$${Number(v).toFixed(4)}`;
+    el.innerHTML = `
+      <div class="grid-4">
+        <div class="card"><div class="card-title"><span>Observed Sessions</span><span class="badge badge-muted">GraphLox telemetry</span></div><div class="kpi-val">${fmtNum(ov.observed_sessions)}</div><div class="kpi-sub">MCP calls: ${fmtNum(ov.mcp_tool_calls)} · Events: ${fmtNum(ov.context_events)}</div></div>
+        <div class="card"><div class="card-title"><span>Est. Context Tokens</span><span class="badge badge-muted">Estimated (non-financial)</span></div><div class="kpi-val">${fmtNum(ov.estimated_context_tokens)}</div><div class="kpi-sub">Local estimate only · Not billed API tokens</div></div>
+        <div class="card"><div class="card-title"><span>Provider Input / Output</span><span class="badge badge-muted">${ov.provider_input_tokens != null ? "Actual provider usage" : "Unavailable"}</span></div><div class="kpi-val" style="font-size:17px;padding-top:4px">${fmtOpt(ov.provider_input_tokens)} / ${fmtOpt(ov.provider_output_tokens)}</div><div class="kpi-sub">Provider cache W/R: ${fmtOpt(cs.provider_cache_creation_tokens)} / ${fmtOpt(cs.provider_cache_read_tokens)}</div></div>
+        <div class="card"><div class="card-title"><span>Verified API Spend</span><span class="badge badge-muted">${ss.verified_api_cost_usd != null ? "Verified financial" : "Unavailable"}</span></div><div class="kpi-val">${fmtUsd(ss.verified_api_cost_usd)}</div><div class="kpi-sub">Cost/task: ${ss.verified_api_cost_usd != null && ov.observed_sessions ? fmtUsd(ss.verified_api_cost_usd / Math.max(1, ov.observed_sessions)) : "Unavailable"} · Verified savings: ${ss.verified_cost_reduction_pct != null ? `${ss.verified_cost_reduction_pct}%` : "Unavailable"}</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Repository Profile & Adaptive Strategy</span><span class="badge badge-accent">${esc(rp.size_tier || "unknown")} repo</span></div>
+          <div class="kv"><span>Indexing Status / Retrieval Mode</span><span>${c.indexing_status ? "Indexed" : "Unindexed"} · ${esc(c.retrieval_mode || "repo_intel")}</span></div>
+          <div class="kv"><span>Repository Size</span><span>${fmtNum(rp.file_count)} files · ${fmtNum(rp.total_code_bytes)} B (avg ${rp.avg_file_bytes ?? "—"} B/file)</span></div>
+          <div class="kv"><span>Graph Scale</span><span>${fmtNum(rp.symbol_count)} symbols · ${fmtNum(rp.edge_count)} edges (density ${rp.graph_density ?? "—"})</span></div>
+          <div class="kv"><span>Adaptive MCP Profile</span><span class="mono">${esc(mcp.adaptive_resolved_profile || "—")} (${fmtOpt(mcp.adaptive_tokens_per_turn, " tok/turn")})</span></div>
+          <div class="kv"><span>MCP Schema Overhead (min / cmp / full)</span><span class="mono">${fmtOpt(mcp.minimal)} / ${fmtOpt(mcp.compact)} / ${fmtOpt(mcp.full)} tok/turn</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Local Reuse vs Provider Prompt Cache</span><span class="badge badge-muted">Separated sources</span></div>
+          <div class="kv"><span>Local Cache Reuse Hits (GraphLox telemetry)</span><span>${fmtOpt(cs.local_cache_reuse_hits)}</span></div>
+          <div class="kv"><span>Provider Cache Creation Tokens</span><span>${fmtOpt(cs.provider_cache_creation_tokens)} (${esc(cs.provider_cache_source || "Unavailable")})</span></div>
+          <div class="kv"><span>Provider Cache Read Tokens</span><span>${fmtOpt(cs.provider_cache_read_tokens)} (${esc(cs.provider_cache_source || "Unavailable")})</span></div>
+          <div class="kv"><span>Estimated Tokens (Non-Financial)</span><span>${fmtOpt(ss.estimated_non_financial_context_tokens)}</span></div>
+          <div class="kv"><span>Verified Financial Savings</span><span>${ss.verified_cost_reduction_pct != null ? `${ss.verified_cost_reduction_pct}%` : "Unavailable"} (${esc(ss.verified_source || "Unavailable")})</span></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Context Optimization</span><span class="badge badge-muted">GraphLox telemetry</span></div>
+          ${opt.available ? `
+            <div class="kv"><span>Optimization runs</span><span>${fmtNum(opt.optimization_runs)}</span></div>
+            <div class="kv"><span>Tokens before / after</span><span>${fmtOpt(opt.tokens_before)} → ${fmtOpt(opt.tokens_after)}</span></div>
+            <div class="kv"><span>Duplicates removed (syms / rels)</span><span>${fmtOpt(opt.duplicate_symbols_removed)} / ${fmtOpt(opt.duplicate_relationships_removed)}</span></div>
+            <div class="kv"><span>Symbols / Dependencies retrieved</span><span>${fmtOpt(opt.symbols_retrieved)} / ${fmtOpt(opt.dependencies_retrieved)}</span></div>
+            <div class="kv"><span>Local cache reuse hits</span><span>${fmtOpt(opt.cache_reuse_hits)}</span></div>
+            <div class="kv"><span>Avg stable prefix tokens</span><span>${fmtOpt(opt.avg_stable_prefix_tokens)}</span></div>
+            <div class="kv"><span>Avg retrieval latency</span><span>${fmtOpt(opt.avg_retrieval_latency_ms, " ms")}</span></div>
+          ` : `<div class="not-measured">No adaptive context optimization runs recorded yet. Retrieve context with an adaptive mode to measure token optimization.</div>`}
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Cost Comparison (Baseline vs GraphLox)</span><span class="badge badge-muted">${esc(cmp.measurement_source || "Unavailable")}</span></div>
+          ${cmp.available ? `
+            <div class="kv"><span>Baseline API Cost</span><span>${fmtUsd(cmp.baseline_cost_usd)}</span></div>
+            <div class="kv"><span>GraphLox API Cost</span><span>${fmtUsd(cmp.graphlox_cost_usd)}</span></div>
+            <div class="kv"><span>Actual Cost Difference</span><span>${fmtUsd(cmp.cost_difference_usd)} (${cmp.cost_reduction_pct != null ? `${cmp.cost_reduction_pct}%` : "—"})</span></div>
+            <div class="kv"><span>Input / Output Token Diff</span><span>${fmtNum(cmp.input_token_diff)} / ${fmtNum(cmp.output_token_diff)}</span></div>
+            <div class="kv"><span>Cached Token / Request Diff</span><span>${fmtNum(cmp.cached_token_diff)} / ${fmtNum(cmp.request_count_diff)}</span></div>
+          ` : `<div class="not-measured">${esc(cmp.note || "Unavailable — import matched baseline and GraphLox provider usage records to compare actual API cost.")}</div>`}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Experiment & Provider Usage History (${hist.length})</span><span class="badge badge-muted">Source-labeled</span></div>
+        ${hist.length ? `<table><thead><tr><th>Experiment</th><th>Condition</th><th>Model</th><th>In / Out / Cached</th><th>Actual Cost</th><th>Outcome</th><th>Source</th></tr></thead><tbody>
+          ${hist.map((h) => `<tr><td class="mono">${esc(h.experiment_id || h.task_id || h.usage_id)}</td><td><span class="badge badge-muted">${esc(h.condition)}</span></td><td class="mono">${esc(h.model)}</td><td class="mono">${fmtNum(h.input_tokens)} / ${fmtNum(h.output_tokens)} / ${fmtNum(h.cache_read_tokens)}</td><td class="mono">${fmtUsd(h.billed_cost_usd)}</td><td>${esc(h.task_outcome || "—")}</td><td><span class="badge badge-accent">${esc(h.measurement_source)}</span></td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty">No provider usage or controlled experiment records imported yet. Use <span class="mono">POST /api/cost-optimization/usage</span> to record actual provider usage.</div>`}
+      </div>`;
+  }
+
   // 7. TASK HISTORY
   async function renderTasks(el) {
     const data = await api("/api/tasks?limit=100");
@@ -1141,7 +1227,7 @@
     };
   }
 
-  (async () => { await loadRepoMeta(); await renderView(); })();
+  (async () => { await loadRepoMeta(); setView(viewFromLocation(), { pushHistory: false }); })();
 })();
 </script>
 </body>

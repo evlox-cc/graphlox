@@ -1,0 +1,159 @@
+{
+  "matched_tasks": [
+    {
+      "task_id": "T1_feature_flow",
+      "baseline": {
+        "requests": 6,
+        "input_tokens": 103906,
+        "output_tokens": 3700,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 107606,
+        "actual_cost_usd": 0.244812,
+        "total_api_latency_ms": 25000.3,
+        "total_tool_calls": 22,
+        "mcp_tool_calls": 0
+      },
+      "graphlox": {
+        "requests": 7,
+        "input_tokens": 154998,
+        "output_tokens": 4180,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 159178,
+        "actual_cost_usd": 0.351796,
+        "total_api_latency_ms": 29348.41,
+        "total_tool_calls": 24,
+        "mcp_tool_calls": 1
+      },
+      "input_token_reduction_pct": -49.17,
+      "total_token_reduction_pct": -47.93,
+      "actual_cost_reduction_pct": -43.7,
+      "request_reduction_pct": -16.67
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "baseline": {
+        "requests": 7,
+        "input_tokens": 163153,
+        "output_tokens": 5703,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 168856,
+        "actual_cost_usd": 0.383336,
+        "total_api_latency_ms": 38810.36,
+        "total_tool_calls": 37,
+        "mcp_tool_calls": 0
+      },
+      "graphlox": {
+        "requests": 8,
+        "input_tokens": 217170,
+        "output_tokens": 6179,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 223349,
+        "actual_cost_usd": 0.49613,
+        "total_api_latency_ms": 40956.72,
+        "total_tool_calls": 38,
+        "mcp_tool_calls": 1
+      },
+      "input_token_reduction_pct": -33.11,
+      "total_token_reduction_pct": -32.27,
+      "actual_cost_reduction_pct": -29.42,
+      "request_reduction_pct": -14.29
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "baseline": {
+        "requests": 3,
+        "input_tokens": 37196,
+        "output_tokens": 2798,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 39994,
+        "actual_cost_usd": 0.102372,
+        "total_api_latency_ms": 18087.14,
+        "total_tool_calls": 15,
+        "mcp_tool_calls": 0
+      },
+      "graphlox": {
+        "requests": 3,
+        "input_tokens": 33717,
+        "output_tokens": 2315,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 36032,
+        "actual_cost_usd": 0.090584,
+        "total_api_latency_ms": 15224.41,
+        "total_tool_calls": 10,
+        "mcp_tool_calls": 0
+      },
+      "input_token_reduction_pct": 9.35,
+      "total_token_reduction_pct": 9.91,
+      "actual_cost_reduction_pct": 11.51,
+      "request_reduction_pct": 0.0
+    }
+  ],
+  "partial_tasks": [
+    {
+      "task_id": "T4_change_impact",
+      "condition": "B_graphlox",
+      "status": "stopped_budget_or_error",
+      "totals": {
+        "requests": 1,
+        "input_tokens": 2077,
+        "output_tokens": 306,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "total_tokens": 2383,
+        "actual_cost_usd": 0.007214,
+        "total_api_latency_ms": 2381.08,
+        "total_tool_calls": 3,
+        "mcp_tool_calls": 1
+      }
+    }
+  ],
+  "pilot": {
+    "timestamp_utc": "2026-12-31T13:22:54.167193+00:00",
+    "phase": "pilot",
+    "task_id": "PILOT_01",
+    "condition": "pilot",
+    "turn": 1,
+    "http_status": 200,
+    "request_id": "msg_011CiZsiY8cwgpFpjpu8pPG2",
+    "returned_model": "claude-sonnet-5-6",
+    "stop_reason": "end_turn",
+    "input_tokens": 35,
+    "output_tokens": 9,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "actual_cost_usd": 0.00016,
+    "cumulative_spend_usd": 0.00016,
+    "latency_ms": 909.6
+  },
+  "aggregate_matched_3_tasks": {
+    "baseline": {
+      "requests": 16,
+      "input_tokens": 304255,
+      "output_tokens": 12201,
+      "total_tokens": 316456,
+      "actual_cost_usd": 0.73052,
+      "total_tool_calls": 74,
+      "mcp_tool_calls": 0
+    },
+    "graphlox": {
+      "requests": 18,
+      "input_tokens": 405885,
+      "output_tokens": 12674,
+      "total_tokens": 418559,
+      "actual_cost_usd": 0.93851,
+      "total_tool_calls": 72,
+      "mcp_tool_calls": 2
+    },
+    "input_token_reduction_pct": -33.4,
+    "total_token_reduction_pct": -32.26,
+    "actual_cost_reduction_pct": -28.47,
+    "request_reduction_pct": -12.5
+  },
+  "total_experiment_spend_usd": 1.676404
+}

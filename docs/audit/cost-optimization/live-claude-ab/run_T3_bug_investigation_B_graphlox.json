@@ -1,0 +1,189 @@
+{
+  "task_id": "T3_bug_investigation",
+  "condition": "B_graphlox",
+  "phase": "primary_ab",
+  "enable_cache_control": false,
+  "status": "completed",
+  "error": null,
+  "totals": {
+    "requests": 3,
+    "input_tokens": 33717,
+    "output_tokens": 2315,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 36032,
+    "actual_cost_usd": 0.090584,
+    "total_api_latency_ms": 15224.41,
+    "total_tool_calls": 10,
+    "mcp_tool_calls": 0
+  },
+  "turns": [
+    {
+      "timestamp_utc": "2026-12-31T13:25:51.589268+00:00",
+      "phase": "primary_ab",
+      "task_id": "T3_bug_investigation",
+      "condition": "B_graphlox",
+      "turn": 1,
+      "http_status": 200,
+      "request_id": "msg_011CiZswTXQxMsmuG9UiUJew",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 2143,
+      "output_tokens": 464,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.008926,
+      "cumulative_spend_usd": 1.587532,
+      "latency_ms": 3044.87
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:25:55.926951+00:00",
+      "phase": "primary_ab",
+      "task_id": "T3_bug_investigation",
+      "condition": "B_graphlox",
+      "turn": 2,
+      "http_status": 200,
+      "request_id": "msg_011CiZswidG9iX7YZDkZjMQr",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 10042,
+      "output_tokens": 651,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.026594,
+      "cumulative_spend_usd": 1.614126,
+      "latency_ms": 4001.5
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:26:04.535058+00:00",
+      "phase": "primary_ab",
+      "task_id": "T3_bug_investigation",
+      "condition": "B_graphlox",
+      "turn": 3,
+      "http_status": 200,
+      "request_id": "msg_011CiZsx2wLmfxFEmfAsY4i8",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "max_tokens",
+      "input_tokens": 21532,
+      "output_tokens": 1200,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.055064,
+      "cumulative_spend_usd": 1.66919,
+      "latency_ms": 8178.04
+    }
+  ],
+  "tool_calls": [
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/middleware/csrf.py",
+        "start_line": 160,
+        "end_line": 359
+      },
+      "chars": 8856
+    },
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/middleware/csrf.py",
+        "start_line": 360,
+        "end_line": 480
+      },
+      "chars": 6607
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def (_get_raw_host|get_host|get_port|_get_scheme|scheme|is_secure|build_absolute_uri|validate_host|split_domain_port)\\b|def is_same_domain",
+        "path_prefix": "django"
+      },
+      "chars": 881
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def test.*(origin|referer|trusted|wildcard|proxy|secure|port)",
+        "path_prefix": "tests/csrf_tests",
+        "max_results": 40
+      },
+      "chars": 2242
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/http/request.py",
+        "start_line": 175,
+        "end_line": 345
+      },
+      "chars": 8094
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/http/request.py",
+        "start_line": 840,
+        "end_line": 885
+      },
+      "chars": 1769
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/utils/http.py",
+        "start_line": 256,
+        "end_line": 275
+      },
+      "chars": 773
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "tests/csrf_tests/tests.py",
+        "start_line": 750,
+        "end_line": 1075
+      },
+      "chars": 10163
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "tests/csrf_tests/tests.py",
+        "start_line": 1290,
+        "end_line": 1345
+      },
+      "chars": 2805
+    },
+    {
+      "turn": 2,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "CSRF_TRUSTED_ORIGINS|SECURE_PROXY_SSL_HEADER|USE_X_FORWARDED_(HOST|PORT)",
+        "path_prefix": "django",
+        "max_results": 30
+      },
+      "chars": 1599
+    }
+  ],
+  "mcp_calls": [],
+  "final_answer": ""
+}

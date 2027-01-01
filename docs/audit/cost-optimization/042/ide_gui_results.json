@@ -1,0 +1,38 @@
+{
+  "version": "0.3.12",
+  "date_utc": "2027-01-01",
+  "host": "Darwin 24.6.0 (x86_64)",
+  "overall_gui_status": "BLOCKED",
+  "stdio_contract_status": "PASS",
+  "applications": {
+    "claude_code": {
+      "installed": false,
+      "free_install_possible": "Free CLI package (`@anthropic-ai/claude-code`), but interactive model prompts require Anthropic account/API billing.",
+      "stdio_command_verified": true,
+      "gui_verified": false,
+      "status": "BLOCKED"
+    },
+    "cursor": {
+      "installed": false,
+      "free_install_possible": "Yes \u2014 Free Hobby tier available (https://www.cursor.com/) without paid licensing.",
+      "stdio_command_verified": true,
+      "gui_verified": false,
+      "status": "BLOCKED"
+    },
+    "vscode": {
+      "installed": false,
+      "free_install_possible": "Yes \u2014 Free, open-source download (https://code.visualstudio.com/) without paid licensing.",
+      "stdio_command_verified": true,
+      "gui_verified": false,
+      "status": "BLOCKED"
+    },
+    "windsurf": {
+      "installed": false,
+      "free_install_possible": "Yes \u2014 Free tier available (https://windsurf.com/) without paid licensing.",
+      "stdio_command_verified": true,
+      "gui_verified": false,
+      "status": "BLOCKED"
+    }
+  },
+  "authorization_required": "Install desired target IDE(s) (VS Code / Cursor / Windsurf / Claude Code) on workstation and authorize configuring & opening them against a disposable test repository."
+}

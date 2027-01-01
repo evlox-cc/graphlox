@@ -1,0 +1,21 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "node_available": false,
+  "npm_available": false,
+  "npx_available": false,
+  "runtime_validation_status": "BLOCKED",
+  "runtime_validation_reason": "Node.js, npm, and npx are not installed on this macOS host; system-wide installation is prohibited without user permission.",
+  "static_code_audit": {
+    "package_json_path": "packages/npm-graphlox/package.json",
+    "package_name": "graphlox",
+    "package_private": true,
+    "note_package_name": "Package name is 'graphlox' (private: true preparation package), not '@evlox/graphlox'; visibility and name preserved per scope rules.",
+    "launcher_hardening_applied_in_0310": [
+      "Added explicit Python >= 3.12 version verification (pythonVersionInfo) so macOS /usr/bin/python3 (3.9) is never misidentified as compatible",
+      "Added GRAPHLOX_PYTHON environment variable override",
+      "Switched Python module fallback to `-m graphlox` (matching newly added src/graphlox/__main__.py)",
+      "Preserved shell: false, selfPaths recursion guard, and SIGINT/SIGTERM/SIGHUP forwarding"
+    ]
+  }
+}

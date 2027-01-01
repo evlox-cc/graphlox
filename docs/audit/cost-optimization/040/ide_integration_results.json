@@ -1,0 +1,26 @@
+{
+  "version": "0.3.10",
+  "date_utc": "2027-01-01",
+  "clients": {
+    "claude_code": {
+      "stdio_protocol_verified": true,
+      "gui_click_through_verified": false,
+      "gui_note": "Verified exact STDIO command & JSON-RPC contract via subprocess; desktop IDE GUI click-through not performed on this host."
+    },
+    "cursor": {
+      "stdio_protocol_verified": true,
+      "gui_click_through_verified": false,
+      "gui_note": "Verified exact STDIO command & JSON-RPC contract via subprocess; desktop IDE GUI click-through not performed on this host."
+    },
+    "vscode": {
+      "stdio_protocol_verified": true,
+      "gui_click_through_verified": false,
+      "gui_note": "Verified exact STDIO command & JSON-RPC contract via subprocess; desktop IDE GUI click-through not performed on this host."
+    },
+    "windsurf": {
+      "stdio_protocol_verified": true,
+      "gui_click_through_verified": false,
+      "gui_note": "Verified exact STDIO command & JSON-RPC contract via subprocess; desktop IDE GUI click-through not performed on this host."
+    }
+  }
+}

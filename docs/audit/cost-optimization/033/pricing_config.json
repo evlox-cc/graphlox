@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "last_verified_utc": "2026-12-31",
+  "verification_source": "Official Anthropic pricing (claude.com); re-verify immediately before live execution.",
+  "models": {
+    "claude-sonnet-5-6": {
+      "snapshot_date": "2026-12-31",
+      "currency": "USD",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cache_creation_per_1m": 2.5,
+      "cache_read_per_1m": 0.1,
+      "min_cacheable_tokens": 1024,
+      "cache_ttl_minutes": 5,
+      "status": "current_verified"
+    },
+    "claude-haiku-5-5": {
+      "snapshot_date": "2026-12-31",
+      "currency": "USD",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cache_creation_per_1m": 0.125,
+      "cache_read_per_1m": 0.01,
+      "min_cacheable_tokens": 1024,
+      "cache_ttl_minutes": 5,
+      "status": "current_verified_lte_100k"
+    },
+    "claude-opus-5-6": {
+      "snapshot_date": "2026-12-31",
+      "currency": "USD",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cache_creation_per_1m": 5.0,
+      "cache_read_per_1m": 0.2,
+      "min_cacheable_tokens": 1024,
+      "cache_ttl_minutes": 5,
+      "status": "current_verified"
+    },
+    "claude-sonnet-4-5": {
+      "snapshot_date": "2026-12-30",
+      "currency": "USD",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_creation_per_1m": 3.75,
+      "cache_read_per_1m": 0.3,
+      "min_cacheable_tokens": 1024,
+      "cache_ttl_minutes": 5,
+      "status": "historical_deprecated_for_this_eval"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": "0.3.9",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "wheel_build_ok": true,
+  "wheel_filename": "graphlox-0.2.0-py3-none-any.whl",
+  "wheel_size_kib": 402.4,
+  "wheel_file_count": 116,
+  "includes_studio_ui_html": true,
+  "includes_adaptive_strategy": true,
+  "excludes_research_modules": true,
+  "excludes_secrets_or_env": true,
+  "node_available_locally": false,
+  "studio_dist_built": false,
+  "studio_ui_zero_build_present": true,
+  "npm_launcher_private": true
+}

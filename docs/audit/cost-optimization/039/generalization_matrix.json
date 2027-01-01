@@ -1,0 +1,561 @@
+{
+  "version": "0.3.9",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "repositories": {
+    "tiny_polyglot_crm": {
+      "repo_profile": {
+        "file_count": 10,
+        "total_code_bytes": 1971,
+        "avg_file_bytes": 197.1,
+        "estimated_total_code_tokens": 493,
+        "symbol_count": 14,
+        "edge_count": 72,
+        "graph_density": 7.2,
+        "language_count": 4,
+        "languages": {
+          "python": 7,
+          "tsx": 1,
+          "typescript": 1,
+          "go": 1
+        },
+        "size_tier": "tiny"
+      },
+      "mean_recall_pct": 100.0,
+      "workloads": [
+        {
+          "workload_type": "explicit_path",
+          "strategy": "direct_path_resolution",
+          "mcp_profile": "none",
+          "context_mode": "minimal",
+          "budget": 600,
+          "tokens_used": 192,
+          "expected_files": [
+            "worker/retry.go"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 13.97,
+          "estimated_net_savings_pct": 14.21
+        },
+        {
+          "workload_type": "single_symbol",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 167,
+          "expected_files": [
+            "backend/phone_utils.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 10.01,
+          "estimated_net_savings_pct": -4.6
+        },
+        {
+          "workload_type": "cross_file",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 648,
+          "expected_files": [
+            "backend/api.py",
+            "backend/lead_service.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 21.51,
+          "estimated_net_savings_pct": 34.02
+        },
+        {
+          "workload_type": "complex_dependency",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 602,
+          "expected_files": [
+            "frontend/LeadCard.tsx",
+            "frontend/apiClient.ts",
+            "backend/api.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 16.83,
+          "estimated_net_savings_pct": 34.02
+        },
+        {
+          "workload_type": "debugging",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 415,
+          "expected_files": [
+            "backend/whatsapp_router.py",
+            "backend/phone_utils.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 16.63,
+          "estimated_net_savings_pct": 34.02
+        },
+        {
+          "workload_type": "test_discovery",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 560,
+          "expected_files": [
+            "tests/test_whatsapp_router.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 16.14,
+          "estimated_net_savings_pct": 34.02
+        },
+        {
+          "workload_type": "refactoring",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 419,
+          "expected_files": [
+            "backend/models.py",
+            "backend/lead_service.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 14.01,
+          "estimated_net_savings_pct": 34.02
+        },
+        {
+          "workload_type": "feature_implementation",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1200,
+          "tokens_used": 592,
+          "expected_files": [
+            "backend/models.py",
+            "backend/lead_service.py",
+            "frontend/LeadCard.tsx"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 17.39,
+          "estimated_net_savings_pct": 34.02
+        }
+      ]
+    },
+    "small_psf_requests": {
+      "repo_profile": {
+        "file_count": 75,
+        "total_code_bytes": 747708,
+        "avg_file_bytes": 9969.4,
+        "estimated_total_code_tokens": 186927,
+        "symbol_count": 720,
+        "edge_count": 2701,
+        "graph_density": 36.013,
+        "language_count": 1,
+        "languages": {
+          "python": 75
+        },
+        "size_tier": "small"
+      },
+      "mean_recall_pct": 100.0,
+      "workloads": [
+        {
+          "workload_type": "explicit_path",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "minimal",
+          "budget": 850,
+          "tokens_used": 167,
+          "expected_files": [
+            "requests/hooks.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 67.04,
+          "estimated_net_savings_pct": 26.44
+        },
+        {
+          "workload_type": "single_symbol",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "minimal",
+          "budget": 850,
+          "tokens_used": 450,
+          "expected_files": [
+            "requests/cookies.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 127.41,
+          "estimated_net_savings_pct": 71.48
+        },
+        {
+          "workload_type": "cross_file",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 1234,
+          "expected_files": [
+            "requests/api.py",
+            "requests/sessions.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 25.41,
+          "estimated_net_savings_pct": 66.09
+        },
+        {
+          "workload_type": "complex_dependency",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 656,
+          "expected_files": [
+            "requests/sessions.py",
+            "requests/adapters.py",
+            "requests/models.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 27.38,
+          "estimated_net_savings_pct": 57.26
+        },
+        {
+          "workload_type": "debugging",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 853,
+          "expected_files": [
+            "requests/auth.py",
+            "requests/models.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 24.3,
+          "estimated_net_savings_pct": 66.09
+        },
+        {
+          "workload_type": "test_discovery",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 902,
+          "expected_files": [
+            "test_requests.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 27.17,
+          "estimated_net_savings_pct": 66.09
+        },
+        {
+          "workload_type": "refactoring",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 814,
+          "expected_files": [
+            "requests/cookies.py",
+            "requests/sessions.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 23.14,
+          "estimated_net_savings_pct": 66.09
+        },
+        {
+          "workload_type": "feature_implementation",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 515,
+          "expected_files": [
+            "requests/hooks.py",
+            "requests/sessions.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 22.92,
+          "estimated_net_savings_pct": 66.09
+        }
+      ]
+    },
+    "medium_pytest": {
+      "repo_profile": {
+        "file_count": 253,
+        "total_code_bytes": 2634874,
+        "avg_file_bytes": 10414.5,
+        "estimated_total_code_tokens": 658718,
+        "symbol_count": 5427,
+        "edge_count": 23119,
+        "graph_density": 91.379,
+        "language_count": 1,
+        "languages": {
+          "python": 253
+        },
+        "size_tier": "medium"
+      },
+      "mean_recall_pct": 100.0,
+      "workloads": [
+        {
+          "workload_type": "explicit_path",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 526,
+          "expected_files": [
+            "src/_pytest/logging.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 453.24,
+          "estimated_net_savings_pct": -94.37
+        },
+        {
+          "workload_type": "single_symbol",
+          "strategy": "graphlox_minimal_mcp",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1400,
+          "tokens_used": 614,
+          "expected_files": [
+            "src/_pytest/fixtures.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 44.55,
+          "estimated_net_savings_pct": 45.67
+        },
+        {
+          "workload_type": "cross_file",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 982,
+          "expected_files": [
+            "src/_pytest/config/__init__.py",
+            "src/_pytest/main.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 60.39,
+          "estimated_net_savings_pct": 70.06
+        },
+        {
+          "workload_type": "complex_dependency",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 1295,
+          "expected_files": [
+            "src/_pytest/main.py",
+            "src/_pytest/fixtures.py",
+            "src/_pytest/runner.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 74.11,
+          "estimated_net_savings_pct": 70.06
+        },
+        {
+          "workload_type": "debugging",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 669,
+          "expected_files": [
+            "src/_pytest/logging.py",
+            "testing/logging/test_fixture.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 89.62,
+          "estimated_net_savings_pct": 70.06
+        },
+        {
+          "workload_type": "test_discovery",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 618,
+          "expected_files": [
+            "testing/logging/test_fixture.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 75.42,
+          "estimated_net_savings_pct": 70.06
+        },
+        {
+          "workload_type": "refactoring",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 874,
+          "expected_files": [
+            "src/_pytest/assertion/rewrite.py",
+            "src/_pytest/assertion/__init__.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 59.81,
+          "estimated_net_savings_pct": 70.06
+        },
+        {
+          "workload_type": "feature_implementation",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 838,
+          "expected_files": [
+            "src/_pytest/mark/structures.py",
+            "src/_pytest/mark/__init__.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 57.74,
+          "estimated_net_savings_pct": 70.06
+        }
+      ]
+    },
+    "large_django": {
+      "repo_profile": {
+        "file_count": 2989,
+        "total_code_bytes": 19895949,
+        "avg_file_bytes": 6656.4,
+        "estimated_total_code_tokens": 4973987,
+        "symbol_count": 45726,
+        "edge_count": 176792,
+        "graph_density": 59.148,
+        "language_count": 2,
+        "languages": {
+          "javascript": 45,
+          "python": 2944
+        },
+        "size_tier": "large"
+      },
+      "mean_recall_pct": 100.0,
+      "workloads": [
+        {
+          "workload_type": "explicit_path",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 642,
+          "expected_files": [
+            "django/middleware/security.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 3682.81,
+          "estimated_net_savings_pct": 80.9
+        },
+        {
+          "workload_type": "single_symbol",
+          "strategy": "graphlox_compact_mcp",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 663,
+          "expected_files": [
+            "django/urls/resolvers.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 349.03,
+          "estimated_net_savings_pct": 50.66
+        },
+        {
+          "workload_type": "cross_file",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 1100,
+          "expected_files": [
+            "django/urls/base.py",
+            "django/urls/resolvers.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 380.24,
+          "estimated_net_savings_pct": 80.9
+        },
+        {
+          "workload_type": "complex_dependency",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "compact",
+          "context_mode": "adaptive",
+          "budget": 1800,
+          "tokens_used": 1260,
+          "expected_files": [
+            "django/core/handlers/base.py",
+            "django/core/handlers/wsgi.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 375.03,
+          "estimated_net_savings_pct": 75.08
+        },
+        {
+          "workload_type": "debugging",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 888,
+          "expected_files": [
+            "django/middleware/csrf.py",
+            "django/conf/global_settings.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 392.89,
+          "estimated_net_savings_pct": 80.9
+        },
+        {
+          "workload_type": "test_discovery",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 630,
+          "expected_files": [
+            "tests/auth_tests/test_hashers.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 354.79,
+          "estimated_net_savings_pct": 80.9
+        },
+        {
+          "workload_type": "refactoring",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 806,
+          "expected_files": [
+            "django/contrib/auth/hashers.py",
+            "tests/auth_tests/test_hashers.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 463.13,
+          "estimated_net_savings_pct": 80.9
+        },
+        {
+          "workload_type": "feature_implementation",
+          "strategy": "hybrid_retrieval",
+          "mcp_profile": "minimal",
+          "context_mode": "adaptive",
+          "budget": 1600,
+          "tokens_used": 1039,
+          "expected_files": [
+            "django/middleware/security.py",
+            "django/conf/global_settings.py",
+            "tests/middleware/tests.py"
+          ],
+          "recall_pct": 100.0,
+          "cold_ms": 441.5,
+          "estimated_net_savings_pct": 80.9
+        }
+      ]
+    }
+  }
+}

@@ -55,7 +55,7 @@ def test_config_validation_and_no_overwrite(tmp_path: Path) -> None:
 def test_telemetry_schema_privacy_metrics_and_retention(tmp_path: Path) -> None:
     db = tmp_path / "telemetry.sqlite"
     store = TelemetryStore(db)
-    assert store.schema_version() == 1
+    assert store.schema_version() == 2
     store.upsert_repository(repo_id="r1", name="mini", root_path=str(tmp_path), default_engine="repo_intel")
 
     # No events -> metrics honestly report None / Not measured
@@ -491,3 +491,186 @@ def test_studio_open_port_selection_reuse_and_new_endpoints(
 
     monkeypatch.setattr(webbrowser, "open", lambda _u: (_ for _ in ()).throw(RuntimeError("no display")))
     assert open_browser_safe("http://127.0.0.1:8765") is False
+
+
+def test_adaptive_context_optimizer_and_cost_accounting(tmp_path: Path) -> None:
+    from graphlox.studio_product.adaptive_context import (
+        calculate_provider_cost,
+        deduplicate_relationships,
+        deduplicate_snippets,
+        estimate_adaptive_budget,
+    )
+
+    # 1. Adaptive budget adapts to task complexity
+    b_min, _ = estimate_adaptive_budget("explain add_numbers", 4000, mode="adaptive")
+    b_deep, _ = estimate_adaptive_budget("refactor cross-module architecture and trace workflow", 4000, mode="adaptive")
+    assert b_min < b_deep <= 4000
+
+    # 2. Safe span deduplication preserves wider enclosing span & removes duplicates
+    snips = [
+        {"node_id": "n1", "file_path": "a.py", "start_line": 1, "end_line": 30},
+        {"node_id": "n1", "file_path": "a.py", "start_line": 1, "end_line": 30},
+        {"node_id": "n2", "file_path": "a.py", "start_line": 5, "end_line": 15},
+    ]
+    deduped, removed = deduplicate_snippets(snips)
+    assert len(deduped) == 1 and removed == 2
+
+    rels, r_rem = deduplicate_relationships([
+        {"source": "a", "relationship": "calls", "target": "b"},
+        {"source": "a", "relationship": "calls", "target": "b"},
+    ])
+    assert len(rels) == 1 and r_rem == 1
+
+    # 3. Provider cost accounting handles cache tokens & unknown models without fabricating
+    c_known = calculate_provider_cost(
+        model="claude-sonnet-5-6",
+        input_tokens=10_000,
+        output_tokens=2_000,
+        cache_creation_tokens=4_000,
+        cache_read_tokens=20_000,
+    )
+    assert c_known["priced"] is True
+    assert c_known["total_cost_usd"] == round(0.02 + 0.02 + 0.01 + 0.002, 8)
+
+    c_unknown = calculate_provider_cost(model="unknown-model-xyz", input_tokens=100, output_tokens=50)
+    assert c_unknown["priced"] is False and c_unknown["total_cost_usd"] is None
+
+    # 4. End-to-end adaptive optimization, cache reuse + invalidation, and /api/cost-optimization
+    repo = _make_sample_repo(tmp_path)
+    svc = GraphLoxProductService(repo)
+    svc.init_repository()
+    svc.index_repository(force_full=True)
+    assert svc.telemetry.schema_version() == 2
+
+    # Before any provider usage -> unavailable (NEVER fabricated as 0!)
+    s0 = svc.get_cost_optimization_summary()
+    assert s0["overview"]["provider_input_tokens"] is None
+    assert s0["overview"]["actual_api_cost_usd"] is None
+    assert s0["cost_comparison"]["available"] is False
+
+    # Adaptive retrieval + cache hit + invalidation on file edit
+    r1 = svc.get_adaptive_task_context("Explain add_numbers", token_budget=2000, mode="adaptive")
+    r2 = svc.get_adaptive_task_context("Explain add_numbers", token_budget=2000, mode="adaptive")
+    assert r1["optimization"]["cache_reused"] is False
+    assert r2["optimization"]["cache_reused"] is True
+    assert r1["optimization"]["stable_prefix_sha256"] == r2["optimization"]["stable_prefix_sha256"]
+
+    (repo / "src" / "app" / "math_ops.py").write_text(
+        (repo / "src" / "app" / "math_ops.py").read_text(encoding="utf-8") + "\n# changed\n",
+        encoding="utf-8",
+    )
+    r3 = svc.get_adaptive_task_context("Explain add_numbers", token_budget=2000, mode="adaptive")
+    assert r3["optimization"]["cache_reused"] is False  # stale cache strictly invalidated!
+
+    # Record matched baseline + graphlox provider usage via Local API
+    router = GraphLoxLocalAPIRouter(svc)
+    assert router.dispatch("POST", "/api/cost-optimization/usage", body={
+        "provider": "anthropic", "model": "claude-sonnet-5-6", "condition": "baseline",
+        "input_tokens": 50000, "output_tokens": 10000, "experiment_id": "exp_1",
+        "measurement_source": "imported_usage",
+    })[0] == 200
+    assert router.dispatch("POST", "/api/cost-optimization/usage", body={
+        "provider": "anthropic", "model": "claude-sonnet-5-6", "condition": "graphlox",
+        "input_tokens": 30000, "output_tokens": 8000, "cache_read_tokens": 10000, "experiment_id": "exp_1",
+        "measurement_source": "imported_usage",
+    })[0] == 200
+    st, summary = router.dispatch("GET", "/api/cost-optimization")
+    assert st == 200
+    assert summary["cost_comparison"]["available"] is True
+    assert summary["cost_comparison"]["cost_reduction_pct"] > 0
+    assert summary["context_optimization"]["available"] is True
+
+
+def test_v031_compact_mcp_schemas_prompt_caching_and_idempotent_usage(tmp_path: Path) -> None:
+    from graphlox.studio_product.adaptive_context import (
+        build_anthropic_cached_payload,
+        classify_task_category,
+    )
+
+    repo = _make_sample_repo(tmp_path)
+    svc = GraphLoxProductService(repo)
+    svc.init_repository()
+    svc.index_repository(force_full=True)
+
+    # 1. Lean MCP tool profiles: full (10) vs compact (5)
+    mcp_full = GraphLoxProductMCPServer(svc, tool_profile="full")
+    mcp_compact = GraphLoxProductMCPServer(svc, tool_profile="compact")
+    assert len(mcp_full.list_tools()) == 10
+    assert len(mcp_compact.list_tools()) == 5
+    full_sz = len(json.dumps(mcp_full.list_tools(), separators=(",", ":")))
+    comp_sz = len(json.dumps(mcp_compact.list_tools(), separators=(",", ":")))
+    assert comp_sz < full_sz
+
+    # 2. Compact MCP wire text removes indented JSON bloat while preserving file paths
+    resp = mcp_compact.handle_request({
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_task_context", "arguments": {"task_description": "Explain add_numbers in math_ops.py", "mode": "adaptive"}},
+    })
+    assert resp is not None and resp["result"]["isError"] is False
+    wire_txt = resp["result"]["content"][0]["text"]
+    pretty_json = json.dumps(resp["result"]["structuredContent"], indent=2, sort_keys=True)
+    assert wire_txt.startswith("[graphlox ")
+    assert len(wire_txt) < len(pretty_json)
+    assert "math_ops.py" in wire_txt
+
+    # 3. Task-category classification
+    assert classify_task_category("Trace URL routing and urlpatterns reverse()") == "api_route_tracing"
+    assert classify_task_category("Find relevant unit tests for auth") == "test_discovery"
+    assert classify_task_category("Analyze change impact of adding a new option") == "change_impact"
+
+    # 4. Anthropic prompt caching payload builder
+    built = build_anthropic_cached_payload(
+        model="claude-sonnet-5-6",
+        system_prompt="You are a coding agent. " * 40,
+        stable_repo_prefix=wire_txt * 4,
+        dynamic_task_prompt="Explain add_numbers",
+        tools=mcp_compact.list_tools(),
+    )
+    assert built["cache_metadata"]["breakpoints_count"] == 3
+    assert built["cache_metadata"]["provider_verified"] is False
+    assert built["payload"]["system"][0]["cache_control"] == {"type": "ephemeral"}
+
+    # 5. Idempotent request_id deduplication prevents double-counting API spend
+    u1 = svc.record_provider_usage(
+        provider="anthropic", model="claude-sonnet-5-6",
+        input_tokens=5000, output_tokens=500, request_id="msg_unique_001",
+    )
+    u2 = svc.record_provider_usage(
+        provider="anthropic", model="claude-sonnet-5-6",
+        input_tokens=5000, output_tokens=500, request_id="msg_unique_001",
+    )
+    assert u1["usage_id"] == u2["usage_id"]
+    assert svc.get_cost_optimization_summary()["overview"]["provider_input_tokens"] == 5000
+
+    # 6. Cross-task cache isolation
+    r_a = svc.get_adaptive_task_context("Explain add_numbers in math_ops.py", mode="adaptive")
+    r_b = svc.get_adaptive_task_context("Explain compute_total in service.py", mode="adaptive")
+    assert r_b["optimization"]["cache_reused"] is False
+
+
+def test_v032_acronym_symbols_fast_warm_cache_and_test_anchor_preservation(tmp_path: Path) -> None:
+    from graphlox.studio_product.adaptive_context import _extract_query_signals
+
+    # 1. Acronym-prefixed CamelCase symbols must be extracted
+    sig = _extract_query_signals("Trace WSGIHandler, URLResolver, SQLCompiler, ASGIHandler, and HttpRequest")
+    syms = set(sig["symbols"])
+    assert {"WSGIHandler", "URLResolver", "SQLCompiler", "ASGIHandler", "HttpRequest"}.issubset(syms)
+
+    # 2. Fast pre-retrieval warm cache & strict invalidation on file edit
+    repo = _make_sample_repo(tmp_path)
+    (repo / "tests").mkdir(exist_ok=True)
+    (repo / "tests" / "test_math_ops.py").write_text(
+        "from app.math_ops import add_numbers\ndef test_add():\n    assert add_numbers(1, 2) == 3\n",
+        encoding="utf-8",
+    )
+    svc = GraphLoxProductService(repo)
+    svc.init_repository()
+    svc.index_repository(force_full=True)
+    r1 = svc.get_adaptive_task_context("Explain add_numbers in math_ops.py and find test_math_ops", mode="adaptive")
+    r2 = svc.get_adaptive_task_context("Explain add_numbers in math_ops.py and find test_math_ops", mode="adaptive")
+    assert r1["optimization"]["cache_reused"] is False
+    assert r2["optimization"]["cache_reused"] is True
+    assert r2["duration_ms"] < 50.0  # fast warm cache bypasses _engine.context()!
+    assert any("test_math_ops.py" in f for f in r1["selected_files"])
+
+

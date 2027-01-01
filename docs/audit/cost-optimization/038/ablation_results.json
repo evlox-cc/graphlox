@@ -1,0 +1,162 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "ablations": {
+    "0_baseline_no_graphlox": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 7066.2,
+      "mean_total_tokens_raw": 7151.7,
+      "mean_tool_calls": 6.56,
+      "mean_files_opened": 4.56,
+      "mean_cache_read_tokens_sim": 0,
+      "mean_est_cost_usd_offline": 0.014987,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 8261.2,
+        "pallets/flask": 10608.5,
+        "polyglot_crm": 1625,
+        "psf/requests": 7770
+      },
+      "raw_input_delta_vs_baseline_pct": 0.0,
+      "est_cost_delta_vs_baseline_pct": 0.0
+    },
+    "1_v037_fixed_compact": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 4870.5,
+      "mean_total_tokens_raw": 4925.2,
+      "mean_tool_calls": 2,
+      "mean_files_opened": 1,
+      "mean_cache_read_tokens_sim": 0,
+      "mean_est_cost_usd_offline": 0.010288,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 5290.2,
+        "pallets/flask": 5740.5,
+        "polyglot_crm": 3489.5,
+        "psf/requests": 4961.8
+      },
+      "raw_input_delta_vs_baseline_pct": -31.07,
+      "est_cost_delta_vs_baseline_pct": -31.35
+    },
+    "2_v038_adaptive_repo_size_only": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 2791.6,
+      "mean_total_tokens_raw": 2842,
+      "mean_tool_calls": 1.44,
+      "mean_files_opened": 0.5,
+      "mean_cache_read_tokens_sim": 0,
+      "mean_est_cost_usd_offline": 0.006088,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 2920.2,
+        "pallets/flask": 3275.2,
+        "polyglot_crm": 1193.8,
+        "psf/requests": 3777
+      },
+      "raw_input_delta_vs_baseline_pct": -60.49,
+      "est_cost_delta_vs_baseline_pct": -59.38
+    },
+    "3_v038_minimal_mcp_schema_only": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 2741.4,
+      "mean_total_tokens_raw": 2792.4,
+      "mean_tool_calls": 1.44,
+      "mean_files_opened": 0.44,
+      "mean_cache_read_tokens_sim": 0,
+      "mean_est_cost_usd_offline": 0.005993,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 2920.2,
+        "pallets/flask": 3275.2,
+        "polyglot_crm": 1287,
+        "psf/requests": 3483
+      },
+      "raw_input_delta_vs_baseline_pct": -61.2,
+      "est_cost_delta_vs_baseline_pct": -60.01
+    },
+    "4_v038_context_budget_opt_only": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 3696.6,
+      "mean_total_tokens_raw": 3747.5,
+      "mean_tool_calls": 1.44,
+      "mean_files_opened": 0.44,
+      "mean_cache_read_tokens_sim": 0,
+      "mean_est_cost_usd_offline": 0.007902,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 3900.2,
+        "pallets/flask": 4255.2,
+        "polyglot_crm": 2069.8,
+        "psf/requests": 4561
+      },
+      "raw_input_delta_vs_baseline_pct": -47.69,
+      "est_cost_delta_vs_baseline_pct": -47.27
+    },
+    "5_v038_prompt_cache_on_037": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 4978.5,
+      "mean_total_tokens_raw": 5033.2,
+      "mean_tool_calls": 2,
+      "mean_files_opened": 1,
+      "mean_cache_read_tokens_sim": 1674.1,
+      "mean_est_cost_usd_offline": 0.008161,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 5398.2,
+        "pallets/flask": 5848.5,
+        "polyglot_crm": 3597.5,
+        "psf/requests": 5069.8
+      },
+      "raw_input_delta_vs_baseline_pct": -29.54,
+      "est_cost_delta_vs_baseline_pct": -45.55
+    },
+    "6_v038_combined_no_cache": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 2791.6,
+      "mean_total_tokens_raw": 2842,
+      "mean_tool_calls": 1.44,
+      "mean_files_opened": 0.5,
+      "mean_cache_read_tokens_sim": 0,
+      "mean_est_cost_usd_offline": 0.006088,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 2920.2,
+        "pallets/flask": 3275.2,
+        "polyglot_crm": 1193.8,
+        "psf/requests": 3777
+      },
+      "raw_input_delta_vs_baseline_pct": -60.49,
+      "est_cost_delta_vs_baseline_pct": -59.38
+    },
+    "7_v038_combined_with_cache": {
+      "tasks": 16,
+      "mean_raw_input_tokens": 2874.8,
+      "mean_total_tokens_raw": 2925.2,
+      "mean_tool_calls": 1.44,
+      "mean_files_opened": 0.5,
+      "mean_cache_read_tokens_sim": 710.3,
+      "mean_est_cost_usd_offline": 0.005538,
+      "retrieval_success_pct": 100.0,
+      "complete_task_success_pct": 100.0,
+      "per_repo_mean_raw_input": {
+        "django/django": 3010.2,
+        "pallets/flask": 3365.2,
+        "polyglot_crm": 1247.8,
+        "psf/requests": 3876
+      },
+      "raw_input_delta_vs_baseline_pct": -59.32,
+      "est_cost_delta_vs_baseline_pct": -63.05
+    }
+  }
+}

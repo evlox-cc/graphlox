@@ -1,0 +1,25 @@
+{
+  "sonnet_56_cost_calc": {
+    "priced": true,
+    "model": "claude-sonnet-5-6",
+    "total_cost_usd": 0.308,
+    "input_cost_usd": 0.2,
+    "output_cost_usd": 0.05,
+    "cache_creation_cost_usd": 0.05,
+    "cache_read_cost_usd": 0.008,
+    "currency": "USD",
+    "pricing_snapshot": {
+      "snapshot_date": "2026-12-31",
+      "source": "claude.com official pricing",
+      "currency": "USD",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cache_creation_per_1m": 2.5,
+      "cache_read_per_1m": 0.1,
+      "min_cacheable_tokens": 1024
+    }
+  },
+  "unknown_model_returns_none": true,
+  "idempotent_request_id_dedup": true,
+  "recorded_input_tokens_after_duplicate_post": 1000
+}

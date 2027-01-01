@@ -1,0 +1,63 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "security_audit": {
+    "all_passed": true,
+    "checks": {
+      "path_traversal_blocked": true,
+      "symlink_escape_blocked": true,
+      "secret_redaction_complete": true,
+      "non_localhost_binding_blocked": true,
+      "live_execution_locked": true,
+      "stdio_jsonrpc_pure": true
+    }
+  },
+  "cache_5_mutation_audit": {
+    "all_5_mutations_passed": true,
+    "mutations": {
+      "baseline_warm_hit": {
+        "passed": true,
+        "cache_reused": true
+      },
+      "1_file_modification": {
+        "passed": true,
+        "cache_reused": false,
+        "fresh_content_observed": true
+      },
+      "2_file_deletion": {
+        "passed": true,
+        "cache_reused": false
+      },
+      "3_file_rename": {
+        "passed": true,
+        "cache_reused": false
+      },
+      "4_dependency_change": {
+        "passed": true,
+        "cache_reused": false,
+        "new_dependency_observed": true
+      },
+      "5_graph_rebuild": {
+        "passed": true,
+        "cache_reused": false
+      }
+    }
+  },
+  "pytest_status": "passed",
+  "pytest_total": 256,
+  "pytest_passed": 256,
+  "pytest_failed": 0,
+  "pytest_skipped": 0,
+  "pytest_breakdown": {
+    "unit_tests": 252,
+    "integration_tests": 4,
+    "new_v038_tests": 6,
+    "existing_tests_weakened": 0
+  },
+  "public_package_version_unchanged": "0.2.0",
+  "frozen_research_modified": false
+}

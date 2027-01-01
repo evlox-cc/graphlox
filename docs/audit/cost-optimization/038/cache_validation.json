@@ -1,0 +1,57 @@
+{
+  "version": "0.3.8",
+  "date_utc": "2027-01-01",
+  "execution_mode": "simulated_mocked_llm_with_real_tools_real_tokenizer_and_real_tests",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "verified_financial_savings": "Unavailable (zero paid API calls executed)",
+  "local_5_mutation_invalidation": {
+    "all_5_mutations_passed": true,
+    "mutations": {
+      "baseline_warm_hit": {
+        "passed": true,
+        "cache_reused": true
+      },
+      "1_file_modification": {
+        "passed": true,
+        "cache_reused": false,
+        "fresh_content_observed": true
+      },
+      "2_file_deletion": {
+        "passed": true,
+        "cache_reused": false
+      },
+      "3_file_rename": {
+        "passed": true,
+        "cache_reused": false
+      },
+      "4_dependency_change": {
+        "passed": true,
+        "cache_reused": false,
+        "new_dependency_observed": true
+      },
+      "5_graph_rebuild": {
+        "passed": true,
+        "cache_reused": false
+      }
+    }
+  },
+  "anthropic_prompt_cache_payload_check": {
+    "model": "claude-sonnet-5-6",
+    "min_cacheable_tokens": 1024,
+    "system_tokens": 94,
+    "tool_schema_tokens": 212,
+    "stable_prefix_tokens": 1145,
+    "combined_cacheable_tokens": 1451,
+    "cache_eligible": true,
+    "stable_prefix_sha256": "0b054302d7f89f1100ebc29530c7eb8c0ec2f80cb651211814cfdd40ecfcb8b1",
+    "breakpoints_count": 3,
+    "provider_verified": false
+  },
+  "arm_c_simulated_cache_eligibility": {
+    "total_tasks": 16,
+    "eligible_tasks_ge_1024": 14,
+    "simulated_cache_hit_tasks": 7,
+    "note": "Tiny-repo direct/minimal tasks below 1,024-token Anthropic minimum honestly report 0 cache reads."
+  }
+}

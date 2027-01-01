@@ -1,0 +1,138 @@
+{
+  "version": "0.3.11",
+  "date_utc": "2027-01-01",
+  "host_environment": "Darwin 24.6.0 (x86_64)",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "public_package_version": "0.2.0",
+  "pytest_total": 266,
+  "pytest_passed": 266,
+  "pytest_failed": 0,
+  "node_npm_runtime": {
+    "status": "PASS_MACOS_ONLY",
+    "macos_status": "PASS",
+    "linux_status": "BLOCKED",
+    "windows_status": "BLOCKED",
+    "node_version": "v22.14.0",
+    "npm_version": "10.9.2",
+    "npx_version": "10.9.2",
+    "environment": "macOS x86_64 (disposable user-space Node v22.14.0 in /tmp/gx_node22, zero system-wide installs)",
+    "package_name_actual": "graphlox",
+    "package_private": true,
+    "scoped_name_note": "packages/npm-graphlox/package.json defines unscoped private name 'graphlox' (not '@evlox/graphlox'); tested via local `npm pack` + `npm install` + `npx --no-install graphlox` without changing package visibility or publishing.",
+    "installed_package_files": [
+      "README.md",
+      "bin/graphlox.js",
+      "package.json"
+    ],
+    "all_passed": true,
+    "passed_count": 12,
+    "total_checks": 12,
+    "checks": {
+      "01_npm_pack_and_local_install": true,
+      "02_npx_help_and_version_via_GRAPHLOX_PYTHON": true,
+      "03_python_discovery_on_PATH": true,
+      "04_local_dot_venv_discovery_and_reuse": true,
+      "05_python_missing_error": true,
+      "06_python_incompatible_version_error": true,
+      "07_compatible_python_missing_graphlox_guidance": true,
+      "08_arg_forwarding_spaces_unicode_and_multi_root": true,
+      "09_npx_mcp_env_forwarding_and_unicode": true,
+      "10_npx_multi_repo_isolation": true,
+      "11_exit_code_propagation": true,
+      "12_npx_open_and_sigterm_forwarding": true
+    }
+  },
+  "studio_vite_and_chrome": {
+    "react_vite_build_status": "PASS",
+    "headless_chrome_status": "PASS",
+    "react_vite_isolated_build": {
+      "npm_install_ok": true,
+      "tsc_and_vite_build_ok": true,
+      "duration_seconds": 23.7,
+      "built_files": [
+        "assets/index-7JTZ_J_9.js",
+        "assets/index-TlXTTSgE.css",
+        "index.html"
+      ],
+      "stderr_tail": "\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "stdout_tail": "\n> graphlox-studio@0.2.0 build\n> tsc && vite build\n\nvite v5.4.21 building for production...\ntransforming...\n\u2713 33 modules transformed.\nrendering chunks...\ncomputing gzip size...\n../src/graphlox/studio_product/studio_dist/index.html                   0.45 kB \u2502 gzip:   0.30 kB\n../src/graphlox/studio_product/studio_dist/assets/index-TlXTTSgE.css   13.28 kB \u2502 gzip:   3.32 kB\n../src/graphlox/studio_product/studio_dist/assets/index-7JTZ_J_9.js   623.75 kB \u2502 gzip: 197.28 kB\n\u2713 built in 1.70s\n"
+    },
+    "headless_chrome_verification": {
+      "chrome_version": "Google Chrome 159.0.8154.113",
+      "all_routes_rendered_cleanly": true,
+      "routes": {
+        "/": {
+          "exit_code": 0,
+          "rendered_expected_ui": true,
+          "js_console_errors": []
+        },
+        "/cost-optimization": {
+          "exit_code": 0,
+          "rendered_expected_ui": true,
+          "js_console_errors": []
+        },
+        "/graph": {
+          "exit_code": 0,
+          "rendered_expected_ui": true,
+          "js_console_errors": []
+        },
+        "/settings": {
+          "exit_code": 0,
+          "rendered_expected_ui": true,
+          "js_console_errors": []
+        }
+      }
+    }
+  },
+  "native_os_matrix": {
+    "macos": {
+      "status": "PASS",
+      "environment": "Darwin 24.6.0 (x86_64)",
+      "method": "Native local execution"
+    },
+    "linux": {
+      "status": "BLOCKED",
+      "environment": "Unavailable locally (Docker daemon stopped; no push allowed to trigger GitHub Actions)",
+      "ci_workflow_created": ".github/workflows/cross-platform-release-validation.yml",
+      "ci_workflow_executed": false
+    },
+    "windows": {
+      "status": "BLOCKED",
+      "environment": "Unavailable locally (no native Windows host; no push allowed to trigger GitHub Actions)",
+      "ci_workflow_created": ".github/workflows/cross-platform-release-validation.yml",
+      "ci_workflow_executed": false
+    }
+  },
+  "ide_gui_validation": {
+    "installed_target_ides_on_host": [],
+    "stdio_contract_verified": {
+      "claude_code": true,
+      "cursor": true,
+      "vscode": true,
+      "windsurf": true
+    },
+    "gui_click_through_status": {
+      "claude_code": {
+        "status": "BLOCKED",
+        "reason": "Claude Code CLI/app not installed on this macOS host."
+      },
+      "cursor": {
+        "status": "BLOCKED",
+        "reason": "Cursor IDE not installed in /Applications on this macOS host."
+      },
+      "vscode": {
+        "status": "BLOCKED",
+        "reason": "Visual Studio Code not installed in /Applications on this macOS host."
+      },
+      "windsurf": {
+        "status": "BLOCKED",
+        "reason": "Windsurf IDE not installed in /Applications on this macOS host."
+      }
+    }
+  },
+  "provider_validation_reclassification": {
+    "moved_out_of_product_release_gate": true,
+    "reason": "GraphLox is a local-first tool; paid external LLM provider calls are not required for product release readiness and remain strictly locked (LIVE_EXECUTION_LOCKED = True)."
+  }
+}

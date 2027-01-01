@@ -1,0 +1,87 @@
+{
+  "task_id": "T4_change_impact",
+  "condition": "B_graphlox",
+  "phase": "primary_ab",
+  "enable_cache_control": false,
+  "status": "stopped_budget_or_error",
+  "error": "BUDGET_GUARD_STOP: spent=$1.676404 + projected=$0.032592 exceeds cap=$1.70 (hard=$2.00)",
+  "totals": {
+    "requests": 1,
+    "input_tokens": 2077,
+    "output_tokens": 306,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 2383,
+    "actual_cost_usd": 0.007214,
+    "total_api_latency_ms": 2381.08,
+    "total_tool_calls": 3,
+    "mcp_tool_calls": 1
+  },
+  "turns": [
+    {
+      "timestamp_utc": "2026-12-31T13:26:06.919352+00:00",
+      "phase": "primary_ab",
+      "task_id": "T4_change_impact",
+      "condition": "B_graphlox",
+      "turn": 1,
+      "http_status": 200,
+      "request_id": "msg_011CiZsxeHr98ekMHHPsDxXD",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 2077,
+      "output_tokens": 306,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.007214,
+      "cumulative_spend_usd": 1.676404,
+      "latency_ms": 2381.08
+    }
+  ],
+  "tool_calls": [
+    {
+      "turn": 1,
+      "tool": "graphlox_get_task_context",
+      "kind": "mcp",
+      "args": {
+        "task_description": "Add strict_same_site validation option to SessionMiddleware and SessionBase: session cookie samesite settings, set_cookie, delete_cookie, session backends, tests",
+        "token_budget": 3000
+      },
+      "chars": 12031
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "SESSION_COOKIE_SAMESITE|samesite",
+        "path_prefix": "django",
+        "max_results": 40
+      },
+      "chars": 1444
+    },
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/contrib/sessions/middleware.py"
+      },
+      "chars": 4298
+    }
+  ],
+  "mcp_calls": [
+    {
+      "turn": 1,
+      "mcp_tool": "get_task_context",
+      "arguments": {
+        "task_description": "Add strict_same_site validation option to SessionMiddleware and SessionBase: session cookie samesite settings, set_cookie, delete_cookie, session backends, tests",
+        "token_budget": 3000,
+        "mode": "adaptive"
+      },
+      "is_error": false,
+      "latency_ms": 1542.23,
+      "response_chars": 12031
+    }
+  ],
+  "final_answer": ""
+}

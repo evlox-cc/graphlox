@@ -1,0 +1,585 @@
+{
+  "v03": [
+    {
+      "task_id": "T1_feature_flow",
+      "category": "feature_flow",
+      "mcp_chars": 14088,
+      "mcp_est_tokens": 3522,
+      "context_tokens_used": 1741,
+      "selected_files": [
+        "django/contrib/admindocs/views.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/urls/resolvers.py",
+        "django/views/generic/base.py",
+        "tests/cache/tests.py",
+        "tests/generic_views/test_base.py",
+        "tests/invalid_models_tests/test_models.py"
+      ],
+      "expected_files": [
+        "django/core/handlers/wsgi.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/urls/resolvers.py",
+        "tests/handlers/tests.py"
+      ],
+      "hits": [
+        "django/urls/resolvers.py"
+      ],
+      "recall_pct": 20.0,
+      "precision_pct": 14.29,
+      "dependencies_count": 0,
+      "latency_ms": 3665.97
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "category": "cross_module_deps",
+      "mcp_chars": 15254,
+      "mcp_est_tokens": 3813,
+      "context_tokens_used": 1929,
+      "selected_files": [
+        "django/contrib/contenttypes/fields.py",
+        "django/core/cache/backends/base.py",
+        "django/core/cache/backends/db.py",
+        "django/core/cache/backends/dummy.py",
+        "django/core/cache/backends/filebased.py",
+        "django/core/cache/backends/locmem.py",
+        "django/core/cache/backends/memcached.py",
+        "django/core/cache/backends/redis.py"
+      ],
+      "expected_files": [
+        "django/db/models/query.py",
+        "django/db/models/sql/query.py",
+        "django/db/models/sql/compiler.py",
+        "django/db/backends/base/base.py",
+        "django/db/models/sql/where.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 7,
+      "latency_ms": 1466.74
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "category": "bug_investigation",
+      "mcp_chars": 14623,
+      "mcp_est_tokens": 3655,
+      "context_tokens_used": 1634,
+      "selected_files": [
+        "django/views/generic/edit.py",
+        "tests/async/tests.py",
+        "tests/cache/tests.py",
+        "tests/check_framework/urls/bad_class_based_error_handlers.py",
+        "tests/generic_views/test_base.py",
+        "tests/get_earliest_or_latest/tests.py",
+        "tests/middleware/test_csp.py",
+        "tests/order_with_respect_to/models.py",
+        "tests/proxy_models/models.py",
+        "tests/urlpatterns_reverse/nonimported_module.py"
+      ],
+      "expected_files": [
+        "django/middleware/csrf.py",
+        "django/http/request.py",
+        "django/conf/global_settings.py",
+        "tests/csrf_tests/tests.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 0,
+      "latency_ms": 1214.04
+    },
+    {
+      "task_id": "T4_change_impact",
+      "category": "change_impact",
+      "mcp_chars": 10909,
+      "mcp_est_tokens": 2727,
+      "context_tokens_used": 1296,
+      "selected_files": [
+        "django/conf/global_settings.py",
+        "django/core/cache/backends/base.py",
+        "django/core/cache/backends/db.py",
+        "django/core/cache/backends/memcached.py",
+        "tests/middleware/test_security.py",
+        "tests/template_tests/test_response.py"
+      ],
+      "expected_files": [
+        "django/contrib/sessions/middleware.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/conf/global_settings.py",
+        "django/http/response.py",
+        "tests/sessions_tests/tests.py"
+      ],
+      "hits": [
+        "django/conf/global_settings.py"
+      ],
+      "recall_pct": 20.0,
+      "precision_pct": 16.67,
+      "dependencies_count": 5,
+      "latency_ms": 1227.72
+    },
+    {
+      "task_id": "T5_api_route_tracing",
+      "category": "api_route_tracing",
+      "mcp_chars": 12725,
+      "mcp_est_tokens": 3181,
+      "context_tokens_used": 1649,
+      "selected_files": [
+        "django/core/files/storage/base.py",
+        "django/core/files/storage/memory.py",
+        "django/urls/base.py",
+        "django/urls/resolvers.py",
+        "tests/urlpatterns_reverse/utils.py"
+      ],
+      "expected_files": [
+        "django/urls/conf.py",
+        "django/urls/resolvers.py",
+        "django/urls/base.py",
+        "django/http/response.py",
+        "tests/urlpatterns/tests.py"
+      ],
+      "hits": [
+        "django/urls/resolvers.py",
+        "django/urls/base.py"
+      ],
+      "recall_pct": 40.0,
+      "precision_pct": 40.0,
+      "dependencies_count": 2,
+      "latency_ms": 1273.82
+    },
+    {
+      "task_id": "T6_data_flow",
+      "category": "data_flow",
+      "mcp_chars": 13639,
+      "mcp_est_tokens": 3409,
+      "context_tokens_used": 1657,
+      "selected_files": [
+        "django/contrib/admin/helpers.py",
+        "django/contrib/auth/base_user.py",
+        "django/contrib/auth/forms.py"
+      ],
+      "expected_files": [
+        "django/forms/forms.py",
+        "django/forms/models.py",
+        "django/forms/fields.py",
+        "django/core/exceptions.py",
+        "tests/model_forms/tests.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 0,
+      "latency_ms": 1272.8
+    },
+    {
+      "task_id": "T7_test_discovery",
+      "category": "test_discovery",
+      "mcp_chars": 13241,
+      "mcp_est_tokens": 3310,
+      "context_tokens_used": 1775,
+      "selected_files": [
+        "django/contrib/admin/checks.py",
+        "django/contrib/admin/options.py",
+        "django/contrib/admin/sites.py",
+        "django/contrib/postgres/utils.py"
+      ],
+      "expected_files": [
+        "django/contrib/auth/hashers.py",
+        "django/contrib/auth/backends.py",
+        "tests/auth_tests/test_hashers.py",
+        "tests/auth_tests/test_auth_backends.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 2,
+      "latency_ms": 1290.43
+    },
+    {
+      "task_id": "T8_config_investigation",
+      "category": "config_investigation",
+      "mcp_chars": 11602,
+      "mcp_est_tokens": 2900,
+      "context_tokens_used": 1552,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/contrib/messages/storage/cookie.py",
+        "django/core/cache/backends/redis.py",
+        "django/core/signing.py",
+        "django/utils/connection.py"
+      ],
+      "expected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py",
+        "tests/settings_tests/tests.py"
+      ],
+      "hits": [
+        "django/conf/__init__.py"
+      ],
+      "recall_pct": 25.0,
+      "precision_pct": 20.0,
+      "dependencies_count": 0,
+      "latency_ms": 1500.33
+    }
+  ],
+  "v031": [
+    {
+      "task_id": "T1_feature_flow",
+      "category": "feature_flow",
+      "detected_category": "feature_flow",
+      "mcp_chars": 7170,
+      "mcp_est_tokens": 1792,
+      "context_tokens_used": 1698,
+      "selected_files": [
+        "django/core/files/storage/handler.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/core/mail/handler.py",
+        "django/http/request.py",
+        "django/http/response.py",
+        "django/urls/resolvers.py"
+      ],
+      "expected_files": [
+        "django/core/handlers/wsgi.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/urls/resolvers.py",
+        "tests/handlers/tests.py"
+      ],
+      "hits": [
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/urls/resolvers.py"
+      ],
+      "recall_pct": 60.0,
+      "precision_pct": 42.86,
+      "mrr": 1.0,
+      "dependencies_count": 26,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 3844.63
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "category": "cross_module_deps",
+      "detected_category": "cross_module_deps",
+      "mcp_chars": 6883,
+      "mcp_est_tokens": 1720,
+      "context_tokens_used": 1654,
+      "selected_files": [
+        "django/db/backends/base/base.py",
+        "django/db/backends/mysql/compiler.py",
+        "django/db/backends/postgresql/compiler.py",
+        "django/db/models/query.py",
+        "django/db/models/sql/compiler.py",
+        "django/db/models/sql/query.py",
+        "django/db/models/sql/where.py"
+      ],
+      "expected_files": [
+        "django/db/models/query.py",
+        "django/db/models/sql/query.py",
+        "django/db/models/sql/compiler.py",
+        "django/db/backends/base/base.py",
+        "django/db/models/sql/where.py"
+      ],
+      "hits": [
+        "django/db/models/query.py",
+        "django/db/models/sql/query.py",
+        "django/db/models/sql/compiler.py",
+        "django/db/backends/base/base.py",
+        "django/db/models/sql/where.py"
+      ],
+      "recall_pct": 100.0,
+      "precision_pct": 71.43,
+      "mrr": 1.0,
+      "dependencies_count": 213,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1452.33
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "category": "bug_investigation",
+      "detected_category": "config_investigation",
+      "mcp_chars": 6031,
+      "mcp_est_tokens": 1507,
+      "context_tokens_used": 1508,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/contrib/admin/helpers.py",
+        "django/contrib/sites/requests.py",
+        "django/http/request.py",
+        "django/middleware/csrf.py",
+        "tests/sitemaps_tests/urls/https.py"
+      ],
+      "expected_files": [
+        "django/middleware/csrf.py",
+        "django/http/request.py",
+        "django/conf/global_settings.py",
+        "tests/csrf_tests/tests.py"
+      ],
+      "hits": [
+        "django/middleware/csrf.py",
+        "django/http/request.py",
+        "django/conf/global_settings.py"
+      ],
+      "recall_pct": 75.0,
+      "precision_pct": 42.86,
+      "mrr": 1.0,
+      "dependencies_count": 27,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1401.02
+    },
+    {
+      "task_id": "T4_change_impact",
+      "category": "change_impact",
+      "detected_category": "config_investigation",
+      "mcp_chars": 7212,
+      "mcp_est_tokens": 1803,
+      "context_tokens_used": 1714,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/contrib/auth/backends.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/contrib/sessions/middleware.py",
+        "django/http/response.py",
+        "tests/test_client_regress/session.py"
+      ],
+      "expected_files": [
+        "django/contrib/sessions/middleware.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/conf/global_settings.py",
+        "django/http/response.py",
+        "tests/sessions_tests/tests.py"
+      ],
+      "hits": [
+        "django/contrib/sessions/middleware.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/conf/global_settings.py",
+        "django/http/response.py"
+      ],
+      "recall_pct": 80.0,
+      "precision_pct": 57.14,
+      "mrr": 1.0,
+      "dependencies_count": 48,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1386.82
+    },
+    {
+      "task_id": "T5_api_route_tracing",
+      "category": "api_route_tracing",
+      "detected_category": "api_route_tracing",
+      "mcp_chars": 7079,
+      "mcp_est_tokens": 1769,
+      "context_tokens_used": 1662,
+      "selected_files": [
+        "django/http/response.py",
+        "django/urls/base.py",
+        "django/urls/conf.py",
+        "docs/conf.py",
+        "tests/absolute_url_overrides/tests.py",
+        "tests/urlpatterns_reverse/test_localeregexdescriptor.py",
+        "tests/urlpatterns_reverse/tests.py"
+      ],
+      "expected_files": [
+        "django/urls/conf.py",
+        "django/urls/resolvers.py",
+        "django/urls/base.py",
+        "django/http/response.py",
+        "tests/urlpatterns/tests.py"
+      ],
+      "hits": [
+        "django/urls/conf.py",
+        "django/urls/base.py",
+        "django/http/response.py"
+      ],
+      "recall_pct": 60.0,
+      "precision_pct": 42.86,
+      "mrr": 1.0,
+      "dependencies_count": 32,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1433.72
+    },
+    {
+      "task_id": "T6_data_flow",
+      "category": "data_flow",
+      "detected_category": "data_flow",
+      "mcp_chars": 6913,
+      "mcp_est_tokens": 1728,
+      "context_tokens_used": 1631,
+      "selected_files": [
+        "django/contrib/auth/forms.py",
+        "django/contrib/gis/gdal/field.py",
+        "django/core/exceptions.py",
+        "django/forms/fields.py",
+        "django/forms/forms.py",
+        "django/forms/models.py",
+        "tests/model_forms/tests.py"
+      ],
+      "expected_files": [
+        "django/forms/forms.py",
+        "django/forms/models.py",
+        "django/forms/fields.py",
+        "django/core/exceptions.py",
+        "tests/model_forms/tests.py"
+      ],
+      "hits": [
+        "django/forms/forms.py",
+        "django/forms/models.py",
+        "django/forms/fields.py",
+        "django/core/exceptions.py",
+        "tests/model_forms/tests.py"
+      ],
+      "recall_pct": 100.0,
+      "precision_pct": 71.43,
+      "mrr": 1.0,
+      "dependencies_count": 254,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1461.91
+    },
+    {
+      "task_id": "T7_test_discovery",
+      "category": "test_discovery",
+      "detected_category": "test_discovery",
+      "mcp_chars": 6791,
+      "mcp_est_tokens": 1697,
+      "context_tokens_used": 1617,
+      "selected_files": [
+        "django/contrib/auth/backends.py",
+        "django/contrib/auth/hashers.py",
+        "django/contrib/auth/templatetags/auth.py",
+        "tests/admin_views/test_password_form.py",
+        "tests/async/test_async_auth.py",
+        "tests/auth_tests/test_auth_backends.py",
+        "tests/auth_tests/test_hashers.py"
+      ],
+      "expected_files": [
+        "django/contrib/auth/hashers.py",
+        "django/contrib/auth/backends.py",
+        "tests/auth_tests/test_hashers.py",
+        "tests/auth_tests/test_auth_backends.py"
+      ],
+      "hits": [
+        "django/contrib/auth/hashers.py",
+        "django/contrib/auth/backends.py",
+        "tests/auth_tests/test_hashers.py",
+        "tests/auth_tests/test_auth_backends.py"
+      ],
+      "recall_pct": 100.0,
+      "precision_pct": 57.14,
+      "mrr": 1.0,
+      "dependencies_count": 159,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1449.04
+    },
+    {
+      "task_id": "T8_config_investigation",
+      "category": "config_investigation",
+      "detected_category": "config_investigation",
+      "mcp_chars": 6830,
+      "mcp_est_tokens": 1707,
+      "context_tokens_used": 1639,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py",
+        "tests/admin_docs/test_utils.py",
+        "tests/admin_utils/test_logentry.py",
+        "tests/utils_tests/test_functional.py",
+        "tests/utils_tests/test_lazyobject.py"
+      ],
+      "expected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py",
+        "tests/settings_tests/tests.py"
+      ],
+      "hits": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py"
+      ],
+      "recall_pct": 75.0,
+      "precision_pct": 42.86,
+      "mrr": 1.0,
+      "dependencies_count": 68,
+      "confidence": "high",
+      "sufficient": true,
+      "dup_syms_removed": 0,
+      "dup_rels_removed": 0,
+      "latency_ms": 1503.66
+    }
+  ],
+  "v031_minimal": [
+    {
+      "task_id": "T1_feature_flow",
+      "mcp_chars": 3847,
+      "mcp_est_tokens": 961,
+      "recall_pct": 60.0
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "mcp_chars": 3711,
+      "mcp_est_tokens": 927,
+      "recall_pct": 100.0
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "mcp_chars": 3647,
+      "mcp_est_tokens": 911,
+      "recall_pct": 75.0
+    },
+    {
+      "task_id": "T4_change_impact",
+      "mcp_chars": 3847,
+      "mcp_est_tokens": 961,
+      "recall_pct": 80.0
+    },
+    {
+      "task_id": "T5_api_route_tracing",
+      "mcp_chars": 3799,
+      "mcp_est_tokens": 949,
+      "recall_pct": 60.0
+    },
+    {
+      "task_id": "T6_data_flow",
+      "mcp_chars": 3923,
+      "mcp_est_tokens": 980,
+      "recall_pct": 100.0
+    },
+    {
+      "task_id": "T7_test_discovery",
+      "mcp_chars": 3764,
+      "mcp_est_tokens": 941,
+      "recall_pct": 100.0
+    },
+    {
+      "task_id": "T8_config_investigation",
+      "mcp_chars": 3899,
+      "mcp_est_tokens": 974,
+      "recall_pct": 75.0
+    }
+  ]
+}

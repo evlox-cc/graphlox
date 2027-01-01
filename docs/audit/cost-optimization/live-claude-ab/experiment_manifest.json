@@ -1,0 +1,46 @@
+{
+  "experiment_id": "graphlox_0_3_live_claude_ab_20261231",
+  "date_utc": "2026-12-31",
+  "model": "claude-sonnet-5-6",
+  "pricing_verified_date": "2026-12-31",
+  "pricing_usd_per_mtok": {
+    "input": 2.0,
+    "output": 10.0,
+    "cache_write_5m": 2.5,
+    "cache_read": 0.1
+  },
+  "hard_max_usd": 2.0,
+  "operating_cap_usd": 1.7,
+  "protected_reserve_usd": 0.3,
+  "actual_total_spend_usd": 1.676404,
+  "repository_snapshot": {
+    "repo_name": "django/django",
+    "original_location": "/Users/asifrec/GraphLox-Live-Experiment/django",
+    "snapshot_location": "/Users/asifrec/.gemini/antigravity/brain/de7bc49b-7855-47d9-81cb-bae5dd927150/scratch/django_snapshot_ab",
+    "git_commit_sha": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
+    "git_tree_sha": "120c14078a6c80017d8704945426edfb28198430",
+    "branch": "main",
+    "total_files": 7109,
+    "top_extensions": {
+      ".py": 2943,
+      ".po": 1274,
+      ".mo": 1263,
+      ".txt": 735,
+      ".html": 371,
+      ".js": 111,
+      ".json": 58,
+      ".css": 44,
+      ".png": 41,
+      ".svg": 36,
+      "<no_ext>": 35,
+      ".yml": 25,
+      ".xml": 16,
+      ".py-tpl": 14,
+      ".dbf": 9
+    }
+  },
+  "max_turns": 8,
+  "max_output_tokens": 1200,
+  "prompt_caching_enabled": false,
+  "verdict": "D. INCONCLUSIVE"
+}

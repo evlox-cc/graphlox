@@ -1,0 +1,17 @@
+{
+  "unchanged_reuse_hit": true,
+  "cross_task_isolated": true,
+  "file_mutation_invalidated": true,
+  "cache_layers_verified": [
+    "repo_index_cache",
+    "retrieval_result_cache",
+    "symbol_context_cache",
+    "stable_prefix_cache",
+    "provider_prompt_cache_builder"
+  ],
+  "optimizer_cache_stats": {
+    "retrieval_cache_entries": 2,
+    "symbol_cache_entries": 3,
+    "prefix_cache_entries": 1
+  }
+}

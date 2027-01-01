@@ -1,0 +1,33 @@
+{
+  "version": "0.3.12",
+  "date_utc": "2027-01-01",
+  "platform": "ubuntu-24.04",
+  "status": "BLOCKED",
+  "native_execution_completed": false,
+  "workflow_path": ".github/workflows/cross-platform-release-validation.yml",
+  "workflow_syntax_and_python_validated": true,
+  "github_remote_verified": "git@github.com:evlox-cc/graphlox.git",
+  "ssh_auth_verified": true,
+  "docker_daemon_available_locally": false,
+  "checks_configured_in_workflow_18": [
+    "1_clean_python_install",
+    "2_wheel_install",
+    "3_sdist_install",
+    "4_cli",
+    "5_mcp_full",
+    "6_mcp_compact",
+    "7_mcp_minimal",
+    "8_mcp_adaptive",
+    "9_node_npm_launcher",
+    "10_studio_launch",
+    "11_sqlite_wal",
+    "12_file_locking_fcntl",
+    "13_unicode_and_spaces",
+    "14_cache_invalidation",
+    "15_symlink_protection",
+    "16_subprocess_termination",
+    "17_security_regression_suite",
+    "18_full_pytest_suite"
+  ],
+  "authorization_required": "Authorize pushing `.github/workflows/cross-platform-release-validation.yml` to a validation branch (e.g. `ci/cross-platform-validation-0312`) on `origin` (or starting Docker Desktop locally for Linux)."
+}

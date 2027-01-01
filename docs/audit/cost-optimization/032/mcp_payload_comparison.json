@@ -1,0 +1,8 @@
+{
+  "v03_mean_chars": 13260.12,
+  "v031_mean_chars": 6863.62,
+  "v032_dev_mean_chars": 7014.9,
+  "v032_all24_mean_chars": 7068.7,
+  "v032_all24_mean_tiktoken_tokens": 1712.2,
+  "reduction_v032_vs_v03_chars_pct": 47.1
+}

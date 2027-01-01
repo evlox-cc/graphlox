@@ -1,0 +1,118 @@
+{
+  "scale": "0-5 per dimension (max 30 per run; Unsupported claims: 5 = zero unsupported claims, 0 = many unsupported claims / no grounded output)",
+  "note": "5 of 6 matched runs terminated with stop_reason=max_tokens (1200 output tokens) before emitting final text, yielding incomplete/empty final answers. T1_B emitted a 2,879-char partial answer citing 3/5 expected files and 6/6 valid snapshot paths before truncating at max_tokens.",
+  "runs": [
+    {
+      "task_id": "T1_feature_flow",
+      "condition": "A_baseline",
+      "completed_final_answer": false,
+      "stop_reason_final": "max_tokens",
+      "correct_expected_files": 0,
+      "total_expected_files": 5,
+      "scores": {
+        "correctness": 0,
+        "relevant_files": 0,
+        "dependency_understanding": 0,
+        "completeness": 0,
+        "unsupported_claims": 0,
+        "technical_usefulness": 0
+      },
+      "total_score": 0
+    },
+    {
+      "task_id": "T1_feature_flow",
+      "condition": "B_graphlox",
+      "completed_final_answer": false,
+      "stop_reason_final": "max_tokens",
+      "correct_expected_files": 3,
+      "total_expected_files": 5,
+      "scores": {
+        "correctness": 4,
+        "relevant_files": 3,
+        "dependency_understanding": 4,
+        "completeness": 2,
+        "unsupported_claims": 5,
+        "technical_usefulness": 3
+      },
+      "total_score": 21
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "condition": "A_baseline",
+      "completed_final_answer": false,
+      "stop_reason_final": "max_tokens",
+      "correct_expected_files": 0,
+      "total_expected_files": 5,
+      "scores": {
+        "correctness": 0,
+        "relevant_files": 0,
+        "dependency_understanding": 0,
+        "completeness": 0,
+        "unsupported_claims": 0,
+        "technical_usefulness": 0
+      },
+      "total_score": 0
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "condition": "B_graphlox",
+      "completed_final_answer": false,
+      "stop_reason_final": "max_tokens",
+      "correct_expected_files": 0,
+      "total_expected_files": 5,
+      "scores": {
+        "correctness": 0,
+        "relevant_files": 0,
+        "dependency_understanding": 0,
+        "completeness": 0,
+        "unsupported_claims": 0,
+        "technical_usefulness": 0
+      },
+      "total_score": 0
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "condition": "A_baseline",
+      "completed_final_answer": false,
+      "stop_reason_final": "max_tokens",
+      "correct_expected_files": 0,
+      "total_expected_files": 4,
+      "scores": {
+        "correctness": 0,
+        "relevant_files": 0,
+        "dependency_understanding": 0,
+        "completeness": 0,
+        "unsupported_claims": 0,
+        "technical_usefulness": 0
+      },
+      "total_score": 0
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "condition": "B_graphlox",
+      "completed_final_answer": false,
+      "stop_reason_final": "max_tokens",
+      "correct_expected_files": 0,
+      "total_expected_files": 4,
+      "scores": {
+        "correctness": 0,
+        "relevant_files": 0,
+        "dependency_understanding": 0,
+        "completeness": 0,
+        "unsupported_claims": 0,
+        "technical_usefulness": 0
+      },
+      "total_score": 0
+    },
+    {
+      "task_id": "T4_change_impact",
+      "condition": "B_graphlox",
+      "completed_final_answer": false,
+      "stop_reason_final": "stopped_budget_guard",
+      "correct_expected_files": 0,
+      "total_expected_files": 5,
+      "scores": null,
+      "total_score": null
+    }
+  ]
+}

@@ -24,10 +24,13 @@ _EXTRA_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"secret_key|private_key|api_secret|access_token|auth_token|password)\b\s*[:=]\s*['\"]?)"
         r"([^\s'\",;]{8,})"
     ),
-    # Additional token formats
+    # Additional token formats (GitHub, Slack, HuggingFace, Anthropic, OpenRouter, OpenAI, Bearer)
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"xox[baprs]-[0-9A-Za-z\-]{10,}"),
     re.compile(r"\bhf_[A-Za-z0-9]{20,}"),
+    re.compile(r"\bsk-ant-[A-Za-z0-9_\-]{16,}"),
+    re.compile(r"\bsk-or-v1-[A-Za-z0-9]{16,}"),
+    re.compile(r"(?i)(Bearer\s+)([A-Za-z0-9._\-]{16,})"),
 )
 
 
@@ -61,10 +64,10 @@ def validate_repo_relative_path(raw: str | None, repo_root: Path) -> str | None:
     if ".." in parts:
         raise PermissionError("Path traversal ('..') is forbidden.")
     p = Path(norm)
-    if p.is_absolute():
-        resolved = p.resolve()
-        try:
-            return resolved.relative_to(repo_root.resolve()).as_posix()
-        except ValueError as exc:
-            raise PermissionError(f"Absolute path outside repository boundary rejected: {raw!r}") from exc
-    return norm
+    root_res = repo_root.resolve()
+    candidate = p.resolve() if p.is_absolute() else (root_res / norm).resolve()
+    try:
+        rel_safe = candidate.relative_to(root_res).as_posix()
+    except ValueError as exc:
+        raise PermissionError(f"Path outside repository boundary (including symlink target) rejected: {raw!r}") from exc
+    return rel_safe

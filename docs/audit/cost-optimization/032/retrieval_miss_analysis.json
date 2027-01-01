@@ -1,0 +1,138 @@
+{
+  "total_misses": 7,
+  "misses": [
+    {
+      "task_id": "T1_feature_flow",
+      "category": "feature_flow",
+      "detected_category": "feature_flow",
+      "missed_file": "django/core/handlers/wsgi.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 19,
+      "selected_count": 7,
+      "selected_files": [
+        "django/core/files/storage/handler.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/core/mail/handler.py",
+        "django/http/request.py",
+        "django/http/response.py",
+        "django/urls/resolvers.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    },
+    {
+      "task_id": "T1_feature_flow",
+      "category": "feature_flow",
+      "detected_category": "feature_flow",
+      "missed_file": "tests/handlers/tests.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 51,
+      "selected_count": 7,
+      "selected_files": [
+        "django/core/files/storage/handler.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/core/mail/handler.py",
+        "django/http/request.py",
+        "django/http/response.py",
+        "django/urls/resolvers.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "category": "bug_investigation",
+      "detected_category": "config_investigation",
+      "missed_file": "tests/csrf_tests/tests.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 119,
+      "selected_count": 7,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/contrib/admin/helpers.py",
+        "django/contrib/sites/requests.py",
+        "django/http/request.py",
+        "django/middleware/csrf.py",
+        "tests/sitemaps_tests/urls/https.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    },
+    {
+      "task_id": "T4_change_impact",
+      "category": "change_impact",
+      "detected_category": "config_investigation",
+      "missed_file": "tests/sessions_tests/tests.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 161,
+      "selected_count": 7,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/contrib/auth/backends.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/contrib/sessions/middleware.py",
+        "django/http/response.py",
+        "tests/test_client_regress/session.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    },
+    {
+      "task_id": "T5_api_route_tracing",
+      "category": "api_route_tracing",
+      "detected_category": "api_route_tracing",
+      "missed_file": "django/urls/resolvers.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 63,
+      "selected_count": 7,
+      "selected_files": [
+        "django/http/response.py",
+        "django/urls/base.py",
+        "django/urls/conf.py",
+        "docs/conf.py",
+        "tests/absolute_url_overrides/tests.py",
+        "tests/urlpatterns_reverse/test_localeregexdescriptor.py",
+        "tests/urlpatterns_reverse/tests.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    },
+    {
+      "task_id": "T5_api_route_tracing",
+      "category": "api_route_tracing",
+      "detected_category": "api_route_tracing",
+      "missed_file": "tests/urlpatterns/tests.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 51,
+      "selected_count": 7,
+      "selected_files": [
+        "django/http/response.py",
+        "django/urls/base.py",
+        "django/urls/conf.py",
+        "docs/conf.py",
+        "tests/absolute_url_overrides/tests.py",
+        "tests/urlpatterns_reverse/test_localeregexdescriptor.py",
+        "tests/urlpatterns_reverse/tests.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    },
+    {
+      "task_id": "T8_config_investigation",
+      "category": "config_investigation",
+      "detected_category": "config_investigation",
+      "missed_file": "tests/settings_tests/tests.py",
+      "is_indexed": true,
+      "symbol_count_in_file": 91,
+      "selected_count": 7,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py",
+        "tests/admin_docs/test_utils.py",
+        "tests/admin_utils/test_logentry.py",
+        "tests/utils_tests/test_functional.py",
+        "tests/utils_tests/test_lazyobject.py"
+      ],
+      "root_cause": "Ranked below top-7 anchor_files cutoff (generic keyword/symbol competitors occupied top-7 slots)"
+    }
+  ]
+}

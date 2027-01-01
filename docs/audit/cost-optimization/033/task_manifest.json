@@ -1,0 +1,84 @@
+{
+  "manifest_version": "0.3.3-preflight",
+  "seed": 42,
+  "selection_note": "6 matched tasks (2 Development calibration + 4 unseen Held-Out) with Latin-square counterbalanced 3-arm execution order.",
+  "tasks": [
+    {
+      "id": "DEV_01_feature_flow",
+      "split": "dev",
+      "category": "feature_flow",
+      "arm_order": ["A_baseline", "B_graphlox_032", "C_graphlox_032_cached"],
+      "prompt": "Trace the Django WSGI HTTP request/response lifecycle from WSGIHandler through BaseHandler.load_middleware, URLResolver.resolve, view dispatch, and convert_exception_to_response, plus handler tests.",
+      "expected_files": [
+        "django/core/handlers/wsgi.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/urls/resolvers.py",
+        "tests/handlers/tests.py"
+      ]
+    },
+    {
+      "id": "DEV_03_bug_investigation",
+      "split": "dev",
+      "category": "bug_investigation",
+      "arm_order": ["B_graphlox_032", "C_graphlox_032_cached", "A_baseline"],
+      "prompt": "Investigate a bug where CsrfViewMiddleware rejects valid HTTPS POST requests behind a reverse proxy or with CSRF_TRUSTED_ORIGINS wildcards/ports. Check process_view, _check_origin, _origin_verified, HttpRequest host/scheme helpers, global_settings, and CSRF tests.",
+      "expected_files": [
+        "django/middleware/csrf.py",
+        "django/http/request.py",
+        "django/conf/global_settings.py",
+        "tests/csrf_tests/tests.py"
+      ]
+    },
+    {
+      "id": "HO_01_feature_flow",
+      "split": "held_out",
+      "category": "feature_flow",
+      "arm_order": ["C_graphlox_032_cached", "A_baseline", "B_graphlox_032"],
+      "prompt": "Trace how Django template rendering works from Engine.get_template() and Template.render() through Lexer, Parser, and Context in django/template, plus template_tests.",
+      "expected_files": [
+        "django/template/engine.py",
+        "django/template/base.py",
+        "django/template/context.py",
+        "tests/template_tests/tests.py"
+      ]
+    },
+    {
+      "id": "HO_02_cross_module_deps",
+      "split": "held_out",
+      "category": "cross_module_deps",
+      "arm_order": ["A_baseline", "C_graphlox_032_cached", "B_graphlox_032"],
+      "prompt": "Investigate how Django Signal dispatch in django/dispatch/dispatcher.py connects to model signals (pre_save, post_save) in django/db/models/signals.py and Model.save_base in django/db/models/base.py.",
+      "expected_files": [
+        "django/dispatch/dispatcher.py",
+        "django/db/models/signals.py",
+        "django/db/models/base.py",
+        "tests/dispatch/tests.py"
+      ]
+    },
+    {
+      "id": "HO_03_bug_investigation",
+      "split": "held_out",
+      "category": "bug_investigation",
+      "arm_order": ["B_graphlox_032", "A_baseline", "C_graphlox_032_cached"],
+      "prompt": "Investigate a bug in EmailMessage and SMTP EmailBackend when sending attachments with non-ASCII headers in django/core/mail/message.py and django/core/mail/backends/smtp.py, plus mail tests.",
+      "expected_files": [
+        "django/core/mail/message.py",
+        "django/core/mail/backends/smtp.py",
+        "tests/mail/tests.py"
+      ]
+    },
+    {
+      "id": "HO_04_change_impact",
+      "split": "held_out",
+      "category": "change_impact",
+      "arm_order": ["C_graphlox_032_cached", "B_graphlox_032", "A_baseline"],
+      "prompt": "Analyze change impact of modifying Signer and TimestampSigner signature verification in django/core/signing.py, including SECRET_KEY_FALLBACKS in global_settings.py and signing tests.",
+      "expected_files": [
+        "django/core/signing.py",
+        "django/conf/global_settings.py",
+        "tests/signing/tests.py"
+      ]
+    }
+  ]
+}

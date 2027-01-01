@@ -1,0 +1,30 @@
+{
+  "rubric_version": "0.3.3",
+  "primary_endpoint": "Actual provider-billed USD per successfully completed developer task",
+  "completion_criteria": {
+    "non_empty_final_answer": true,
+    "stop_reason_not_max_tokens": true,
+    "minimum_rubric_score_of_30": 21,
+    "zero_fabricated_file_paths": true
+  },
+  "dimensions_0_to_5": [
+    {"name": "correctness", "weight": 1.0, "description": "Source-verified accuracy against django_snapshot_ab"},
+    {"name": "relevant_files", "weight": 1.0, "description": "Coverage of independently defined expected_files"},
+    {"name": "dependency_understanding", "weight": 1.0, "description": "Accurate cross-module call chains and interfaces"},
+    {"name": "completeness", "weight": 1.0, "description": "Addresses entry points, implementation, edge cases, and tests"},
+    {"name": "unsupported_claims", "weight": 1.0, "description": "5 = zero fabricated paths/symbols; 0 = fabricated or empty output"},
+    {"name": "technical_usefulness", "weight": 1.0, "description": "Actionable clarity for a senior software engineer"}
+  ],
+  "attribution_rules": {
+    "failed_or_incomplete_task_cost_included": true,
+    "zero_mcp_call_run_excluded_from_graphlox_savings": true,
+    "cache_savings_require_provider_cache_read_gt_0": true,
+    "no_statistical_significance_claims_on_small_n": true
+  },
+  "factor_separation": {
+    "retrieval_and_context_effect": "Arm B minus Arm A (identical cache_control=OFF)",
+    "prompt_caching_effect": "Arm C minus Arm B (identical GraphLox 0.3.2 MCP, cache_control ON vs OFF)",
+    "total_combined_effect": "Arm C minus Arm A",
+    "mcp_schema_and_tool_overhead": "Turn-1 input_tokens delta + total MCP payload tokens logged per call"
+  }
+}

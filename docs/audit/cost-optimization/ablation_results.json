@@ -1,0 +1,87 @@
+{
+  "fixture": "polyglot_crm_fixture (Python/Go/TS/TSX, 14 files)",
+  "tasks": 10,
+  "cache_invalidation_verified": true,
+  "arms": {
+    "A_existing_graphlox": {
+      "total_tokens": 22543,
+      "mean_tokens": 2254.3,
+      "file_recall_pct": 100.0,
+      "mean_latency_ms": 5.94,
+      "mean_stable_prefix_tokens": 0.0,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 0,
+      "token_change_vs_A_pct": 0.0
+    },
+    "B_minimal_symbol": {
+      "total_tokens": 11573,
+      "mean_tokens": 1157.3,
+      "file_recall_pct": 29.4,
+      "mean_latency_ms": 11.84,
+      "mean_stable_prefix_tokens": 1008.5,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 0,
+      "token_change_vs_A_pct": -48.66
+    },
+    "C_adaptive_budget": {
+      "total_tokens": 20255,
+      "mean_tokens": 2025.5,
+      "file_recall_pct": 94.1,
+      "mean_latency_ms": 14.24,
+      "mean_stable_prefix_tokens": 1008.5,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 0,
+      "token_change_vs_A_pct": -10.15
+    },
+    "D_balanced_deps": {
+      "total_tokens": 20387,
+      "mean_tokens": 2038.7,
+      "file_recall_pct": 100.0,
+      "mean_latency_ms": 12.56,
+      "mean_stable_prefix_tokens": 1008.5,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 0,
+      "token_change_vs_A_pct": -9.56
+    },
+    "E_dedup_only": {
+      "total_tokens": 15838,
+      "mean_tokens": 1583.8,
+      "file_recall_pct": 100.0,
+      "mean_latency_ms": 10.93,
+      "mean_stable_prefix_tokens": 896.7,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 49,
+      "token_change_vs_A_pct": -29.74
+    },
+    "F_reuse_second_pass": {
+      "total_tokens": 15838,
+      "mean_tokens": 1583.8,
+      "file_recall_pct": 100.0,
+      "mean_latency_ms": 7.67,
+      "mean_stable_prefix_tokens": 896.7,
+      "cache_reuse_hits": 10,
+      "duplicate_symbols_removed": 49,
+      "token_change_vs_A_pct": -29.74
+    },
+    "G_cache_prefix_only": {
+      "total_tokens": 21453,
+      "mean_tokens": 2145.3,
+      "file_recall_pct": 100.0,
+      "mean_latency_ms": 12.62,
+      "mean_stable_prefix_tokens": 1008.5,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 0,
+      "token_change_vs_A_pct": -4.84
+    },
+    "H_combined_adaptive": {
+      "total_tokens": 15838,
+      "mean_tokens": 1583.8,
+      "file_recall_pct": 100.0,
+      "mean_latency_ms": 11.93,
+      "mean_stable_prefix_tokens": 896.7,
+      "cache_reuse_hits": 0,
+      "duplicate_symbols_removed": 49,
+      "token_change_vs_A_pct": -29.74
+    }
+  }
+}

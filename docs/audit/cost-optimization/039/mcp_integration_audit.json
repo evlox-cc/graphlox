@@ -1,0 +1,77 @@
+{
+  "version": "0.3.9",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "cli_mcp_help_supports_tool_profile": true,
+  "stdio_subprocess": {
+    "exit_code": 0,
+    "graceful_eof_shutdown": true,
+    "stdout_pure_jsonrpc": true,
+    "stderr_has_logs_not_stdout": true,
+    "initialize_protocol_negotiated": true,
+    "notification_no_response": true,
+    "ping_ok": true,
+    "tools_list_count_default_full": 10,
+    "turn1_get_task_context_ok": true,
+    "turn2_context_consistent_and_reused": true,
+    "unknown_tool_is_error": true,
+    "path_traversal_rejected": true,
+    "unexpected_arg_rejected": true,
+    "malformed_json_parse_error_32700": true,
+    "invalid_jsonrpc_version_32600": true,
+    "unknown_method_32601": true
+  },
+  "profiles": {
+    "full": {
+      "python_api_tool_count": 10,
+      "python_api_resolved_profile": "full",
+      "tool_names": [
+        "index_repository",
+        "get_repository_summary",
+        "search_code_graph",
+        "get_symbol_details",
+        "get_dependencies",
+        "get_task_context",
+        "get_related_files",
+        "get_graph_data",
+        "get_context_metrics",
+        "get_task_history"
+      ],
+      "cli_exit_code": 0,
+      "cli_tool_count": 10
+    },
+    "compact": {
+      "python_api_tool_count": 5,
+      "python_api_resolved_profile": "compact",
+      "tool_names": [
+        "search_code_graph",
+        "get_symbol_details",
+        "get_dependencies",
+        "get_task_context",
+        "get_related_files"
+      ],
+      "cli_exit_code": 0,
+      "cli_tool_count": 5
+    },
+    "minimal": {
+      "python_api_tool_count": 1,
+      "python_api_resolved_profile": "minimal",
+      "tool_names": [
+        "get_task_context"
+      ],
+      "cli_exit_code": 0,
+      "cli_tool_count": 1
+    },
+    "adaptive": {
+      "python_api_tool_count": 1,
+      "python_api_resolved_profile": "minimal",
+      "tool_names": [
+        "get_task_context"
+      ],
+      "cli_exit_code": 0,
+      "cli_tool_count": 1
+    }
+  },
+  "repo_selection_isolation": true
+}

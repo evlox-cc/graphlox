@@ -163,7 +163,13 @@ def load_product_config(repo_root: Path | str) -> ProductConfig:
     cfg_path = default.config_file_path(root)
     if not cfg_path.is_file():
         return default
-    raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+    try:
+        raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(
+            f"Malformed or unreadable GraphLox config JSON at {cfg_path}: {exc}. "
+            "Fix the file or run `graphlox init --force` to regenerate defaults."
+        ) from exc
     if not isinstance(raw, dict):
         raise ValueError(f"Invalid GraphLox config JSON at {cfg_path}: expected object")
     if not raw.get("repository_name"):

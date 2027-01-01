@@ -1,50 +1,77 @@
-# GraphLox MCP Integration Guide (`MCP_INTEGRATION_GUIDE.md`)
+# GraphLox MCP IDE Integration Guide
 
-**Product:** GraphLox by EVLOX (`https://evlox.cc`)  
-**Version:** `0.2.0`  
-**Transport:** STDIO JSON-RPC 2.0 (zero external dependencies; `stdout` = protocol frames only, `stderr` = logs)
+**Product:** GraphLox by EVLOX (`https://evlox.cc`) | **Version:** `0.2.0`  
+**Transport:** STDIO JSON-RPC 2.0 (`2025-06-18`, `2025-03-26`, `2024-11-05`; `stdout` = JSON-RPC frames only, `stderr` = logs)
+
+Replace `/path/to/.venv/bin/graphlox` with `"graphlox"` if GraphLox is installed globally on your `PATH`, and replace `/absolute/path/to/your/repo` with your repository path.
 
 ---
 
-## 1. Quick Configuration (Claude Desktop, Claude Code, Cursor, Windsurf, VS Code)
+## 1. Claude Code (`.mcp.json` or `~/.claude.json`)
 
 ```json
 {
   "mcpServers": {
     "graphlox": {
-      "command": "graphlox",
-      "args": ["mcp", "--root", "/absolute/path/to/your/repo"]
+      "command": "/path/to/.venv/bin/graphlox",
+      "args": ["mcp", "--root", "/absolute/path/to/your/repo", "--tool-profile", "adaptive"]
     }
   }
 }
 ```
 
-If using a virtual environment, set `"command"` to `"/path/to/.venv/bin/graphlox"`.  
-If using the npm launcher (on a host with Node.js >= 18):
+## 2. Cursor (`.cursor/mcp.json`)
+
 ```json
 {
   "mcpServers": {
     "graphlox": {
-      "command": "npx",
-      "args": ["-y", "graphlox", "mcp", "--root", "/absolute/path/to/your/repo"]
+      "command": "/path/to/.venv/bin/graphlox",
+      "args": ["mcp", "--root", "/absolute/path/to/your/repo", "--tool-profile", "adaptive"]
     }
   }
 }
 ```
 
-## 2. Exposed Tools (10)
-1. `index_repository` — Index or incrementally re-index the repository (`force_full` optional).
-2. `get_repository_summary` — Metadata, indexing status, counts, languages, top modules.
-3. `search_code_graph` — Search symbols with `file_path`, `entity_type`, and `limit` filters.
-4. `get_symbol_details` — Metadata, bounded secret-redacted source snippet, incoming/outgoing edges.
-5. `get_dependencies` — Direct/reverse dependencies, callers, callees, importers, transitive impact.
-6. `get_task_context` — Real token-budgeted context retrieval with provenance, warnings, and telemetry logging.
-7. `get_related_files` — Directly connected repository files.
-8. `get_graph_data` — Bounded module/file/symbol graph data (`level`, `module`, `search`, `limit`, `offset`).
-9. `get_context_metrics` — Real indexing/retrieval metrics (`"Not measured"` when no ground truth exists).
-10. `get_task_history` — Paginated retrieval history from local SQLite telemetry.
+## 3. VS Code (`.vscode/mcp.json`)
 
-## 3. Verified Compatibility
-- Verified end-to-end against the official MCP Python SDK client (`mcp==1.30.0`, `ClientSession` + `stdio_client`), negotiating `protocolVersion=2025-03-26`, executing all 10 tools, enforcing `additionalProperties: false`, scrubbing secrets, rejecting path traversal, and exiting cleanly (`0`) on EOF.
-- Optional official `FastMCP` adapter (`build_official_mcp_app()`) is available when `pip install "graphlox[product]"` is installed.
-- External desktop IDE client click-throughs (Claude Desktop, Cursor, Windsurf, VS Code) should be performed on the target developer workstation.
+```json
+{
+  "servers": {
+    "graphlox": {
+      "type": "stdio",
+      "command": "/path/to/.venv/bin/graphlox",
+      "args": ["mcp", "--root", "/absolute/path/to/your/repo", "--tool-profile", "compact"]
+    }
+  }
+}
+```
+
+## 4. Windsurf (`~/.codeium/windsurf/mcp_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "graphlox": {
+      "command": "/path/to/.venv/bin/graphlox",
+      "args": ["mcp", "--root", "/absolute/path/to/your/repo"],
+      "env": {
+        "GRAPHLOX_MCP_TOOL_PROFILE": "minimal"
+      }
+    }
+  }
+}
+```
+
+---
+
+## 5. Multi-Repository Isolation
+
+Each MCP server process is strictly scoped to the single repository passed via `--root`. To work on multiple repositories simultaneously, register separate server entries (e.g., `"graphlox-api"` and `"graphlox-web"`) with distinct `--root` paths.
+
+---
+
+## 6. Verification Scope (Honest Disclosure)
+
+- **Verified End-to-End via Real Subprocess STDIO Execution:** All 4 exact command/argument/env configurations above were executed directly via subprocess pipes from a clean isolated wheel install, verifying `initialize` (`2025-06-18`), silent `notifications/initialized`, `tools/list` profile counts (`1`/`5`/`10`), multi-turn `get_task_context` cache consistency, error codes (`-32700`, `-32600`, `-32601`, `isError=true`), path-traversal blocking, repository isolation, pure `stdout` JSON-RPC, and exit code `0` on EOF.
+- **Desktop GUI Click-Throughs:** Live GUI click-through testing inside Claude Desktop, Cursor, VS Code, and Windsurf desktop applications should be performed on target developer workstations.

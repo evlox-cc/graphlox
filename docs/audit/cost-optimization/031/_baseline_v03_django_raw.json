@@ -1,0 +1,321 @@
+{
+  "tasks": [
+    {
+      "id": "T1_feature_flow",
+      "category": "feature_flow",
+      "prompt": "Trace the complete Django HTTP WSGI request/response lifecycle from WSGIHandler through BaseHandler.load_middleware, URLResolver.resolve, view dispatch, and convert_exception_to_response, including handler tests.",
+      "expected_files": [
+        "django/core/handlers/wsgi.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/urls/resolvers.py",
+        "tests/handlers/tests.py"
+      ]
+    },
+    {
+      "id": "T2_cross_module_deps",
+      "category": "cross_module_deps",
+      "prompt": "Investigate how QuerySet in django/db/models/query.py interacts with sql/query.py, SQLCompiler in sql/compiler.py, WhereNode in sql/where.py, and BaseDatabaseWrapper in django/db/backends/base/base.py for .filter().select_related().",
+      "expected_files": [
+        "django/db/models/query.py",
+        "django/db/models/sql/query.py",
+        "django/db/models/sql/compiler.py",
+        "django/db/backends/base/base.py",
+        "django/db/models/sql/where.py"
+      ]
+    },
+    {
+      "id": "T3_bug_investigation",
+      "category": "bug_investigation",
+      "prompt": "Investigate a bug where CsrfViewMiddleware rejects valid HTTPS POST requests behind a reverse proxy or with CSRF_TRUSTED_ORIGINS wildcards/ports. Check process_view, _check_origin, _origin_verified, HttpRequest host/scheme helpers, global_settings, and CSRF tests.",
+      "expected_files": [
+        "django/middleware/csrf.py",
+        "django/http/request.py",
+        "django/conf/global_settings.py",
+        "tests/csrf_tests/tests.py"
+      ]
+    },
+    {
+      "id": "T4_change_impact",
+      "category": "change_impact",
+      "prompt": "Analyze change impact of adding strict_same_site to SessionMiddleware and SessionBase: session cookie settings in global_settings, HttpResponse.set_cookie, session backends, and sessions_tests.",
+      "expected_files": [
+        "django/contrib/sessions/middleware.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/conf/global_settings.py",
+        "django/http/response.py",
+        "tests/sessions_tests/tests.py"
+      ]
+    },
+    {
+      "id": "T5_api_route_tracing",
+      "category": "api_route_tracing",
+      "prompt": "Trace Django URL routing from path() and include() in django/urls/conf.py through URLResolver and reverse() in django/urls/base.py to HttpResponse and urlpatterns tests.",
+      "expected_files": [
+        "django/urls/conf.py",
+        "django/urls/resolvers.py",
+        "django/urls/base.py",
+        "django/http/response.py",
+        "tests/urlpatterns/tests.py"
+      ]
+    },
+    {
+      "id": "T6_data_flow",
+      "category": "data_flow",
+      "prompt": "Trace form validation and ModelForm.save() data flow across BaseForm.full_clean in django/forms/forms.py, ModelForm in django/forms/models.py, Field.clean in django/forms/fields.py, ValidationError in django/core/exceptions.py, and model_forms tests.",
+      "expected_files": [
+        "django/forms/forms.py",
+        "django/forms/models.py",
+        "django/forms/fields.py",
+        "django/core/exceptions.py",
+        "tests/model_forms/tests.py"
+      ]
+    },
+    {
+      "id": "T7_test_discovery",
+      "category": "test_discovery",
+      "prompt": "Find relevant authentication backend and password hasher implementations and their tests: make_password, check_password in django/contrib/auth/hashers.py, ModelBackend in django/contrib/auth/backends.py, test_hashers and test_auth_backends.",
+      "expected_files": [
+        "django/contrib/auth/hashers.py",
+        "django/contrib/auth/backends.py",
+        "tests/auth_tests/test_hashers.py",
+        "tests/auth_tests/test_auth_backends.py"
+      ]
+    },
+    {
+      "id": "T8_config_investigation",
+      "category": "config_investigation",
+      "prompt": "Investigate how Django LazySettings in django/conf/__init__.py loads global_settings.py using LazyObject from django/utils/functional.py and supports settings.configure(), plus settings_tests.",
+      "expected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py",
+        "tests/settings_tests/tests.py"
+      ]
+    }
+  ],
+  "v03_rows": [
+    {
+      "task_id": "T1_feature_flow",
+      "category": "feature_flow",
+      "mcp_chars": 14088,
+      "mcp_est_tokens": 3522,
+      "context_tokens_used": 1741,
+      "selected_files": [
+        "django/contrib/admindocs/views.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/urls/resolvers.py",
+        "django/views/generic/base.py",
+        "tests/cache/tests.py",
+        "tests/generic_views/test_base.py",
+        "tests/invalid_models_tests/test_models.py"
+      ],
+      "expected_files": [
+        "django/core/handlers/wsgi.py",
+        "django/core/handlers/base.py",
+        "django/core/handlers/exception.py",
+        "django/urls/resolvers.py",
+        "tests/handlers/tests.py"
+      ],
+      "hits": [
+        "django/urls/resolvers.py"
+      ],
+      "recall_pct": 20.0,
+      "precision_pct": 14.29,
+      "dependencies_count": 0,
+      "latency_ms": 3665.97
+    },
+    {
+      "task_id": "T2_cross_module_deps",
+      "category": "cross_module_deps",
+      "mcp_chars": 15254,
+      "mcp_est_tokens": 3813,
+      "context_tokens_used": 1929,
+      "selected_files": [
+        "django/contrib/contenttypes/fields.py",
+        "django/core/cache/backends/base.py",
+        "django/core/cache/backends/db.py",
+        "django/core/cache/backends/dummy.py",
+        "django/core/cache/backends/filebased.py",
+        "django/core/cache/backends/locmem.py",
+        "django/core/cache/backends/memcached.py",
+        "django/core/cache/backends/redis.py"
+      ],
+      "expected_files": [
+        "django/db/models/query.py",
+        "django/db/models/sql/query.py",
+        "django/db/models/sql/compiler.py",
+        "django/db/backends/base/base.py",
+        "django/db/models/sql/where.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 7,
+      "latency_ms": 1466.74
+    },
+    {
+      "task_id": "T3_bug_investigation",
+      "category": "bug_investigation",
+      "mcp_chars": 14623,
+      "mcp_est_tokens": 3655,
+      "context_tokens_used": 1634,
+      "selected_files": [
+        "django/views/generic/edit.py",
+        "tests/async/tests.py",
+        "tests/cache/tests.py",
+        "tests/check_framework/urls/bad_class_based_error_handlers.py",
+        "tests/generic_views/test_base.py",
+        "tests/get_earliest_or_latest/tests.py",
+        "tests/middleware/test_csp.py",
+        "tests/order_with_respect_to/models.py",
+        "tests/proxy_models/models.py",
+        "tests/urlpatterns_reverse/nonimported_module.py"
+      ],
+      "expected_files": [
+        "django/middleware/csrf.py",
+        "django/http/request.py",
+        "django/conf/global_settings.py",
+        "tests/csrf_tests/tests.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 0,
+      "latency_ms": 1214.04
+    },
+    {
+      "task_id": "T4_change_impact",
+      "category": "change_impact",
+      "mcp_chars": 10909,
+      "mcp_est_tokens": 2727,
+      "context_tokens_used": 1296,
+      "selected_files": [
+        "django/conf/global_settings.py",
+        "django/core/cache/backends/base.py",
+        "django/core/cache/backends/db.py",
+        "django/core/cache/backends/memcached.py",
+        "tests/middleware/test_security.py",
+        "tests/template_tests/test_response.py"
+      ],
+      "expected_files": [
+        "django/contrib/sessions/middleware.py",
+        "django/contrib/sessions/backends/base.py",
+        "django/conf/global_settings.py",
+        "django/http/response.py",
+        "tests/sessions_tests/tests.py"
+      ],
+      "hits": [
+        "django/conf/global_settings.py"
+      ],
+      "recall_pct": 20.0,
+      "precision_pct": 16.67,
+      "dependencies_count": 5,
+      "latency_ms": 1227.72
+    },
+    {
+      "task_id": "T5_api_route_tracing",
+      "category": "api_route_tracing",
+      "mcp_chars": 12725,
+      "mcp_est_tokens": 3181,
+      "context_tokens_used": 1649,
+      "selected_files": [
+        "django/core/files/storage/base.py",
+        "django/core/files/storage/memory.py",
+        "django/urls/base.py",
+        "django/urls/resolvers.py",
+        "tests/urlpatterns_reverse/utils.py"
+      ],
+      "expected_files": [
+        "django/urls/conf.py",
+        "django/urls/resolvers.py",
+        "django/urls/base.py",
+        "django/http/response.py",
+        "tests/urlpatterns/tests.py"
+      ],
+      "hits": [
+        "django/urls/resolvers.py",
+        "django/urls/base.py"
+      ],
+      "recall_pct": 40.0,
+      "precision_pct": 40.0,
+      "dependencies_count": 2,
+      "latency_ms": 1273.82
+    },
+    {
+      "task_id": "T6_data_flow",
+      "category": "data_flow",
+      "mcp_chars": 13639,
+      "mcp_est_tokens": 3409,
+      "context_tokens_used": 1657,
+      "selected_files": [
+        "django/contrib/admin/helpers.py",
+        "django/contrib/auth/base_user.py",
+        "django/contrib/auth/forms.py"
+      ],
+      "expected_files": [
+        "django/forms/forms.py",
+        "django/forms/models.py",
+        "django/forms/fields.py",
+        "django/core/exceptions.py",
+        "tests/model_forms/tests.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 0,
+      "latency_ms": 1272.8
+    },
+    {
+      "task_id": "T7_test_discovery",
+      "category": "test_discovery",
+      "mcp_chars": 13241,
+      "mcp_est_tokens": 3310,
+      "context_tokens_used": 1775,
+      "selected_files": [
+        "django/contrib/admin/checks.py",
+        "django/contrib/admin/options.py",
+        "django/contrib/admin/sites.py",
+        "django/contrib/postgres/utils.py"
+      ],
+      "expected_files": [
+        "django/contrib/auth/hashers.py",
+        "django/contrib/auth/backends.py",
+        "tests/auth_tests/test_hashers.py",
+        "tests/auth_tests/test_auth_backends.py"
+      ],
+      "hits": [],
+      "recall_pct": 0.0,
+      "precision_pct": 0.0,
+      "dependencies_count": 2,
+      "latency_ms": 1290.43
+    },
+    {
+      "task_id": "T8_config_investigation",
+      "category": "config_investigation",
+      "mcp_chars": 11602,
+      "mcp_est_tokens": 2900,
+      "context_tokens_used": 1552,
+      "selected_files": [
+        "django/conf/__init__.py",
+        "django/contrib/messages/storage/cookie.py",
+        "django/core/cache/backends/redis.py",
+        "django/core/signing.py",
+        "django/utils/connection.py"
+      ],
+      "expected_files": [
+        "django/conf/__init__.py",
+        "django/conf/global_settings.py",
+        "django/utils/functional.py",
+        "tests/settings_tests/tests.py"
+      ],
+      "hits": [
+        "django/conf/__init__.py"
+      ],
+      "recall_pct": 25.0,
+      "precision_pct": 20.0,
+      "dependencies_count": 0,
+      "latency_ms": 1500.33
+    }
+  ]
+}

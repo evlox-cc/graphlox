@@ -1,0 +1,85 @@
+{
+  "version": "0.3.9",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "total_scenarios": 12,
+  "passed_count": 12,
+  "failed_scenarios": [],
+  "scenarios": {
+    "1_interrupted_indexing": {
+      "passed": true,
+      "detected_status_before": "corrupted",
+      "recovered_files": 10
+    },
+    "2_corrupt_graph_db": {
+      "passed": true,
+      "corrupted_detected_in_summary": true,
+      "doctor_flagged_unhealthy": true,
+      "retrieval_behavior": "DatabaseError: file is not a database",
+      "full_rebuild_recovered": true,
+      "rebuild_error": null
+    },
+    "3_sqlite_wal_recovery": {
+      "passed": true,
+      "fresh_content_loaded": true,
+      "telemetry_persisted_count": 2
+    },
+    "4_deleted_files": {
+      "passed": true,
+      "deleted_recorded": [
+        "worker/retry.go"
+      ],
+      "cache_invalidated": true
+    },
+    "5_renamed_files": {
+      "passed": true,
+      "renamed_files": [
+        [
+          "worker/retry.go",
+          "worker/backoff_v2.go"
+        ]
+      ],
+      "added": [],
+      "deleted": []
+    },
+    "6_concurrent_retrieval": {
+      "passed": true,
+      "calls": 32,
+      "errors": []
+    },
+    "7_concurrent_indexing": {
+      "passed": true,
+      "same_service_errors": [],
+      "multi_instance_errors": [],
+      "post_integrity_ok": true
+    },
+    "8_cache_invalidation": {
+      "passed": true
+    },
+    "9_process_restart": {
+      "passed": true,
+      "codes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "10_malformed_mcp_requests": {
+      "passed": true,
+      "cases_tested": 7
+    },
+    "11_large_responses": {
+      "passed": true,
+      "source_lines": 10003,
+      "response_tokens": 432,
+      "secret_scrubbed": true
+    },
+    "12_permission_errors": {
+      "passed": true,
+      "index_status": "success",
+      "files_indexed": 10,
+      "error": null
+    }
+  }
+}

@@ -70,16 +70,47 @@ function findLocalVenvGraphlox(cwd) {
   return null;
 }
 
+function pythonVersionInfo(cmd) {
+  const res = spawnSync(
+    cmd,
+    ["-c", "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"],
+    { encoding: "utf8", shell: false },
+  );
+  if (res.status !== 0 || !res.stdout) return null;
+  const parts = res.stdout.trim().split(".");
+  const major = Number(parts[0]);
+  const minor = Number(parts[1]);
+  if (!Number.isInteger(major) || !Number.isInteger(minor)) return null;
+  return { major, minor, text: `${major}.${minor}`, compatible: major > 3 || (major === 3 && minor >= 12) };
+}
+
 function findAnyPython() {
   const names = process.platform === "win32" ? ["python", "py"] : ["python3", "python"];
+  let fallback = null;
   for (const name of names) {
     const found = resolveOnPath(name);
-    if (found && commandWorks(found, ["--version"])) return found;
+    if (!found) continue;
+    const ver = pythonVersionInfo(found);
+    if (!ver) continue;
+    if (ver.compatible) return { cmd: found, ...ver };
+    if (!fallback) fallback = { cmd: found, ...ver };
   }
-  return null;
+  return fallback;
 }
 
 function findLauncher() {
+  // 0. Explicit GRAPHLOX_PYTHON environment override
+  const envPy = process.env.GRAPHLOX_PYTHON;
+  if (envPy && isExecutableFile(envPy)) {
+    const ver = pythonVersionInfo(envPy);
+    if (ver && ver.compatible) {
+      const check = spawnSync(envPy, ["-c", "import graphlox"], { stdio: "ignore", shell: false });
+      if (check.status === 0) {
+        return { cmd: envPy, prefix: ["-m", "graphlox"] };
+      }
+    }
+  }
+
   // 1. Check project-local virtual environment (.venv / venv) first
   const localVenv = findLocalVenvGraphlox(process.cwd());
   if (localVenv) return localVenv;
@@ -90,14 +121,16 @@ function findLauncher() {
     return { cmd: gx, prefix: [] };
   }
 
-  // 3. Check Python on PATH with `graphlox` installed
+  // 3. Check Python >= 3.12 on PATH with `graphlox` installed
   const names = process.platform === "win32" ? ["python", "py"] : ["python3", "python"];
   for (const py of names) {
     const found = resolveOnPath(py);
     if (!found) continue;
+    const ver = pythonVersionInfo(found);
+    if (!ver || !ver.compatible) continue;
     const check = spawnSync(found, ["-c", "import graphlox"], { stdio: "ignore", shell: false });
     if (check.status === 0) {
-      return { cmd: found, prefix: ["-m", "graphlox.cli"] };
+      return { cmd: found, prefix: ["-m", "graphlox"] };
     }
   }
 
@@ -111,30 +144,42 @@ function findLauncher() {
 
 const launcher = findLauncher();
 if (!launcher) {
-  const hasPython = Boolean(findAnyPython());
-  const msg = hasPython
-    ? [
-        "GraphLox Python package is not installed in the active Python environment.",
-        "",
-        "Install GraphLox (Python >= 3.12 required):",
-        "  pip install graphlox",
-        "  # or with uv:",
-        "  uv tool install graphlox",
-        "  # optional FastAPI + official MCP SDK extras:",
-        "  pip install \"graphlox[product]\"",
-        "",
-        "Then verify with: npx graphlox doctor",
-        "",
-      ]
-    : [
-        "Python >= 3.12 was not found on your PATH.",
-        "",
-        "GraphLox requires Python >= 3.12 to run its local indexing engine and Studio API.",
-        "1. Install Python 3.12+ from https://www.python.org/downloads/ (or via uv: https://docs.astral.sh/uv/)",
-        "2. Install GraphLox: pip install graphlox",
-        "3. Run: npx graphlox open",
-        "",
-      ];
+  const pyInfo = findAnyPython();
+  let msg;
+  if (pyInfo && pyInfo.compatible) {
+    msg = [
+      `GraphLox Python package is not installed in ${pyInfo.cmd} (Python ${pyInfo.text}).`,
+      "",
+      "Install GraphLox (Python >= 3.12 required):",
+      "  pip install graphlox",
+      "  # or with uv:",
+      "  uv tool install graphlox",
+      "  # optional FastAPI + official MCP SDK extras:",
+      '  pip install "graphlox[product]"',
+      "",
+      "Then verify with: graphlox doctor",
+      "",
+    ];
+  } else if (pyInfo && !pyInfo.compatible) {
+    msg = [
+      `Incompatible Python version detected: ${pyInfo.cmd} is Python ${pyInfo.text}, but GraphLox requires Python >= 3.12.`,
+      "",
+      "1. Install Python 3.12+ (or use uv: https://docs.astral.sh/uv/)",
+      "2. Create a Python 3.12+ environment and install GraphLox: pip install graphlox",
+      "3. Optionally set GRAPHLOX_PYTHON=/path/to/python3.12",
+      "",
+    ];
+  } else {
+    msg = [
+      "Python >= 3.12 was not found on your PATH.",
+      "",
+      "GraphLox requires Python >= 3.12 to run its local indexing engine and Studio API.",
+      "1. Install Python 3.12+ from https://www.python.org/downloads/ (or via uv: https://docs.astral.sh/uv/)",
+      "2. Install GraphLox: pip install graphlox",
+      "3. Run: graphlox open",
+      "",
+    ];
+  }
   process.stderr.write(msg.join("\n"));
   process.exit(1);
 }

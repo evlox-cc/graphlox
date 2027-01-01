@@ -1,0 +1,285 @@
+[
+  {
+    "id": "DEV_01_feature_flow",
+    "split": "dev",
+    "category": "feature_flow",
+    "prompt": "Trace the Django WSGI HTTP request/response lifecycle from WSGIHandler through BaseHandler.load_middleware, URLResolver.resolve, view dispatch, and convert_exception_to_response, plus handler tests.",
+    "expected_files": [
+      "django/core/handlers/wsgi.py",
+      "django/core/handlers/base.py",
+      "django/core/handlers/exception.py",
+      "django/urls/resolvers.py",
+      "tests/handlers/tests.py"
+    ]
+  },
+  {
+    "id": "DEV_02_cross_module_deps",
+    "split": "dev",
+    "category": "cross_module_deps",
+    "prompt": "Investigate how QuerySet in django/db/models/query.py interacts with sql/query.py, SQLCompiler in sql/compiler.py, WhereNode in sql/where.py, and BaseDatabaseWrapper in django/db/backends/base/base.py for .filter().select_related().",
+    "expected_files": [
+      "django/db/models/query.py",
+      "django/db/models/sql/query.py",
+      "django/db/models/sql/compiler.py",
+      "django/db/backends/base/base.py",
+      "django/db/models/sql/where.py"
+    ]
+  },
+  {
+    "id": "DEV_03_bug_investigation",
+    "split": "dev",
+    "category": "bug_investigation",
+    "prompt": "Investigate a bug where CsrfViewMiddleware rejects valid HTTPS POST requests behind a reverse proxy or with CSRF_TRUSTED_ORIGINS wildcards/ports. Check process_view, _check_origin, _origin_verified, HttpRequest host/scheme helpers, global_settings, and CSRF tests.",
+    "expected_files": [
+      "django/middleware/csrf.py",
+      "django/http/request.py",
+      "django/conf/global_settings.py",
+      "tests/csrf_tests/tests.py"
+    ]
+  },
+  {
+    "id": "DEV_04_change_impact",
+    "split": "dev",
+    "category": "change_impact",
+    "prompt": "Analyze change impact of adding strict_same_site to SessionMiddleware and SessionBase: session cookie settings in global_settings, HttpResponse.set_cookie, session backends, and sessions_tests.",
+    "expected_files": [
+      "django/contrib/sessions/middleware.py",
+      "django/contrib/sessions/backends/base.py",
+      "django/conf/global_settings.py",
+      "django/http/response.py",
+      "tests/sessions_tests/tests.py"
+    ]
+  },
+  {
+    "id": "DEV_05_api_route_tracing",
+    "split": "dev",
+    "category": "api_route_tracing",
+    "prompt": "Trace Django URL routing from path() and include() in django/urls/conf.py through URLResolver and reverse() in django/urls/base.py to HttpResponse and urlpatterns tests.",
+    "expected_files": [
+      "django/urls/conf.py",
+      "django/urls/resolvers.py",
+      "django/urls/base.py",
+      "django/http/response.py",
+      "tests/urlpatterns/tests.py"
+    ]
+  },
+  {
+    "id": "DEV_06_data_flow",
+    "split": "dev",
+    "category": "data_flow",
+    "prompt": "Trace form validation and ModelForm.save() data flow across BaseForm.full_clean in django/forms/forms.py, ModelForm in django/forms/models.py, Field.clean in django/forms/fields.py, ValidationError in django/core/exceptions.py, and model_forms tests.",
+    "expected_files": [
+      "django/forms/forms.py",
+      "django/forms/models.py",
+      "django/forms/fields.py",
+      "django/core/exceptions.py",
+      "tests/model_forms/tests.py"
+    ]
+  },
+  {
+    "id": "DEV_07_test_discovery",
+    "split": "dev",
+    "category": "test_discovery",
+    "prompt": "Find relevant authentication backend and password hasher implementations and their tests: make_password, check_password in django/contrib/auth/hashers.py, ModelBackend in django/contrib/auth/backends.py, test_hashers and test_auth_backends.",
+    "expected_files": [
+      "django/contrib/auth/hashers.py",
+      "django/contrib/auth/backends.py",
+      "tests/auth_tests/test_hashers.py",
+      "tests/auth_tests/test_auth_backends.py"
+    ]
+  },
+  {
+    "id": "DEV_08_config_investigation",
+    "split": "dev",
+    "category": "config_investigation",
+    "prompt": "Investigate how Django LazySettings in django/conf/__init__.py loads global_settings.py using LazyObject from django/utils/functional.py and supports settings.configure(), plus settings_tests.",
+    "expected_files": [
+      "django/conf/__init__.py",
+      "django/conf/global_settings.py",
+      "django/utils/functional.py",
+      "tests/settings_tests/tests.py"
+    ]
+  },
+  {
+    "id": "VAL_01_feature_flow",
+    "split": "val",
+    "category": "feature_flow",
+    "prompt": "Trace the ASGI request handling lifecycle from ASGIHandler and ASGIRequest in django/core/handlers/asgi.py through BaseHandler.get_response_async and async exception conversion, plus asgi tests.",
+    "expected_files": [
+      "django/core/handlers/asgi.py",
+      "django/core/handlers/base.py",
+      "django/core/handlers/exception.py",
+      "tests/asgi/tests.py"
+    ]
+  },
+  {
+    "id": "VAL_02_cross_module_deps",
+    "split": "val",
+    "category": "cross_module_deps",
+    "prompt": "Investigate how Django migrations MigrationExecutor interacts with MigrationLoader, MigrationGraph, and BaseDatabaseSchemaEditor during migrate execution.",
+    "expected_files": [
+      "django/db/migrations/executor.py",
+      "django/db/migrations/loader.py",
+      "django/db/migrations/graph.py",
+      "django/db/backends/base/schema.py"
+    ]
+  },
+  {
+    "id": "VAL_03_bug_investigation",
+    "split": "val",
+    "category": "bug_investigation",
+    "prompt": "Investigate a bug in SecurityMiddleware where SECURE_SSL_REDIRECT or HSTS headers are misapplied for exempt URLs or behind SECURE_PROXY_SSL_HEADER. Check django/middleware/security.py, global_settings, and test_security.",
+    "expected_files": [
+      "django/middleware/security.py",
+      "django/conf/global_settings.py",
+      "tests/middleware/test_security.py"
+    ]
+  },
+  {
+    "id": "VAL_04_change_impact",
+    "split": "val",
+    "category": "change_impact",
+    "prompt": "Analyze change impact of adding a new validation hook to FileSystemStorage and Storage base class in django/core/files/storage, including FileField and file_storage tests.",
+    "expected_files": [
+      "django/core/files/storage/filesystem.py",
+      "django/core/files/storage/base.py",
+      "django/db/models/fields/files.py",
+      "tests/file_storage/tests.py"
+    ]
+  },
+  {
+    "id": "VAL_05_api_route_tracing",
+    "split": "val",
+    "category": "api_route_tracing",
+    "prompt": "Trace how class-based View.as_view() and TemplateView dispatch HTTP requests in django/views/generic/base.py and interact with HttpResponseNotAllowed and generic_views tests.",
+    "expected_files": [
+      "django/views/generic/base.py",
+      "django/http/response.py",
+      "tests/generic_views/test_base.py"
+    ]
+  },
+  {
+    "id": "VAL_06_data_flow",
+    "split": "val",
+    "category": "data_flow",
+    "prompt": "Trace Django model serialization data flow from serializers.serialize() in django/core/serializers/__init__.py through base.Serializer and json.Serializer to serializers tests.",
+    "expected_files": [
+      "django/core/serializers/__init__.py",
+      "django/core/serializers/base.py",
+      "django/core/serializers/json.py",
+      "tests/serializers/tests.py"
+    ]
+  },
+  {
+    "id": "VAL_07_test_discovery",
+    "split": "val",
+    "category": "test_discovery",
+    "prompt": "Find cache backend implementations (BaseCache, LocMemCache) and their test suite in django/core/cache/backends and tests/cache/tests.py.",
+    "expected_files": [
+      "django/core/cache/backends/base.py",
+      "django/core/cache/backends/locmem.py",
+      "tests/cache/tests.py"
+    ]
+  },
+  {
+    "id": "VAL_08_config_investigation",
+    "split": "val",
+    "category": "config_investigation",
+    "prompt": "Investigate how Django logging configuration works via django/utils/log.py, configure_logging, DEFAULT_LOGGING, global_settings.py, and logging_tests.",
+    "expected_files": [
+      "django/utils/log.py",
+      "django/conf/global_settings.py",
+      "tests/logging_tests/tests.py"
+    ]
+  },
+  {
+    "id": "HO_01_feature_flow",
+    "split": "held_out",
+    "category": "feature_flow",
+    "prompt": "Trace how Django template rendering works from Engine.get_template() and Template.render() through Lexer, Parser, and Context in django/template, plus template_tests.",
+    "expected_files": [
+      "django/template/engine.py",
+      "django/template/base.py",
+      "django/template/context.py",
+      "tests/template_tests/tests.py"
+    ]
+  },
+  {
+    "id": "HO_02_cross_module_deps",
+    "split": "held_out",
+    "category": "cross_module_deps",
+    "prompt": "Investigate how Django Signal dispatch in django/dispatch/dispatcher.py connects to model signals (pre_save, post_save) in django/db/models/signals.py and Model.save_base in django/db/models/base.py.",
+    "expected_files": [
+      "django/dispatch/dispatcher.py",
+      "django/db/models/signals.py",
+      "django/db/models/base.py",
+      "tests/dispatch/tests.py"
+    ]
+  },
+  {
+    "id": "HO_03_bug_investigation",
+    "split": "held_out",
+    "category": "bug_investigation",
+    "prompt": "Investigate a bug in EmailMessage and SMTP EmailBackend when sending attachments with non-ASCII headers in django/core/mail/message.py and django/core/mail/backends/smtp.py, plus mail tests.",
+    "expected_files": [
+      "django/core/mail/message.py",
+      "django/core/mail/backends/smtp.py",
+      "tests/mail/tests.py"
+    ]
+  },
+  {
+    "id": "HO_04_change_impact",
+    "split": "held_out",
+    "category": "change_impact",
+    "prompt": "Analyze change impact of modifying Signer and TimestampSigner signature verification in django/core/signing.py, including SECRET_KEY_FALLBACKS in global_settings.py and signing tests.",
+    "expected_files": [
+      "django/core/signing.py",
+      "django/conf/global_settings.py",
+      "tests/signing/tests.py"
+    ]
+  },
+  {
+    "id": "HO_05_api_route_tracing",
+    "split": "held_out",
+    "category": "api_route_tracing",
+    "prompt": "Trace how AdminSite.get_urls() and ModelAdmin.get_urls() register admin changelist and add/change routes in django/contrib/admin/sites.py and options.py, plus admin_views tests.",
+    "expected_files": [
+      "django/contrib/admin/sites.py",
+      "django/contrib/admin/options.py",
+      "tests/admin_views/tests.py"
+    ]
+  },
+  {
+    "id": "HO_06_data_flow",
+    "split": "held_out",
+    "category": "data_flow",
+    "prompt": "Trace how Django management commands execute from execute_from_command_line and ManagementUtility in django/core/management/__init__.py to BaseCommand.run_from_argv in django/core/management/base.py, plus user_commands tests.",
+    "expected_files": [
+      "django/core/management/__init__.py",
+      "django/core/management/base.py",
+      "tests/user_commands/tests.py"
+    ]
+  },
+  {
+    "id": "HO_07_test_discovery",
+    "split": "held_out",
+    "category": "test_discovery",
+    "prompt": "Find Django Paginator and Page implementations in django/core/paginator.py and their tests in tests/pagination/tests.py.",
+    "expected_files": [
+      "django/core/paginator.py",
+      "tests/pagination/tests.py"
+    ]
+  },
+  {
+    "id": "HO_08_config_investigation",
+    "split": "held_out",
+    "category": "config_investigation",
+    "prompt": "Investigate how Django system check framework registry (CheckRegistry, run_checks) works in django/core/checks/registry.py and messages.py with SILENCED_SYSTEM_CHECKS in global_settings.py and check_framework tests.",
+    "expected_files": [
+      "django/core/checks/registry.py",
+      "django/core/checks/messages.py",
+      "django/conf/global_settings.py",
+      "tests/check_framework/tests.py"
+    ]
+  }
+]

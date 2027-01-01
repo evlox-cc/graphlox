@@ -1,0 +1,44 @@
+{
+  "sonnet_56_verified_pricing": {
+    "priced": true,
+    "model": "claude-sonnet-5-6",
+    "total_cost_usd": 0.308,
+    "input_cost_usd": 0.2,
+    "output_cost_usd": 0.05,
+    "cache_creation_cost_usd": 0.05,
+    "cache_read_cost_usd": 0.008,
+    "currency": "USD",
+    "pricing_snapshot": {
+      "snapshot_date": "2026-12-31",
+      "source": "claude.com official pricing",
+      "currency": "USD",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cache_creation_per_1m": 2.5,
+      "cache_read_per_1m": 0.1,
+      "min_cacheable_tokens": 1024
+    }
+  },
+  "haiku_55_verified_pricing": {
+    "priced": true,
+    "model": "claude-haiku-5-5",
+    "total_cost_usd": 0.0158,
+    "input_cost_usd": 0.01,
+    "output_cost_usd": 0.0025,
+    "cache_creation_cost_usd": 0.0025,
+    "cache_read_cost_usd": 0.0008,
+    "currency": "USD",
+    "pricing_snapshot": {
+      "snapshot_date": "2026-12-31",
+      "source": "claude.com official pricing (<=100K)",
+      "currency": "USD",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cache_creation_per_1m": 0.125,
+      "cache_read_per_1m": 0.01,
+      "min_cacheable_tokens": 1024
+    }
+  },
+  "unknown_model_none": true,
+  "idempotent_request_id_dedup": true
+}

@@ -1,0 +1,241 @@
+{
+  "task_id": "T3_bug_investigation",
+  "condition": "A_baseline",
+  "phase": "primary_ab",
+  "enable_cache_control": false,
+  "status": "completed",
+  "error": null,
+  "totals": {
+    "requests": 3,
+    "input_tokens": 37196,
+    "output_tokens": 2798,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 39994,
+    "actual_cost_usd": 0.102372,
+    "total_api_latency_ms": 18087.14,
+    "total_tool_calls": 15,
+    "mcp_tool_calls": 0
+  },
+  "turns": [
+    {
+      "timestamp_utc": "2026-12-31T13:25:32.586881+00:00",
+      "phase": "primary_ab",
+      "task_id": "T3_bug_investigation",
+      "condition": "A_baseline",
+      "turn": 1,
+      "http_status": 200,
+      "request_id": "msg_011CiZsuyTvnvmNgdc9TX59W",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 1114,
+      "output_tokens": 679,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.009018,
+      "cumulative_spend_usd": 1.485252,
+      "latency_ms": 4186.3
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:25:38.763573+00:00",
+      "phase": "primary_ab",
+      "task_id": "T3_bug_investigation",
+      "condition": "A_baseline",
+      "turn": 2,
+      "http_status": 200,
+      "request_id": "msg_011CiZsvMm7hEKZioQmYP4BA",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "tool_use",
+      "input_tokens": 10394,
+      "output_tokens": 919,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.029978,
+      "cumulative_spend_usd": 1.51523,
+      "latency_ms": 5150.71
+    },
+    {
+      "timestamp_utc": "2026-12-31T13:25:48.542271+00:00",
+      "phase": "primary_ab",
+      "task_id": "T3_bug_investigation",
+      "condition": "A_baseline",
+      "turn": 3,
+      "http_status": 200,
+      "request_id": "msg_011CiZsvpAN9gVzzrkfFLojp",
+      "returned_model": "claude-sonnet-5-6",
+      "stop_reason": "max_tokens",
+      "input_tokens": 25688,
+      "output_tokens": 1200,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "actual_cost_usd": 0.063376,
+      "cumulative_spend_usd": 1.578606,
+      "latency_ms": 8750.13
+    }
+  ],
+  "tool_calls": [
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/middleware/csrf.py",
+        "start_line": 150,
+        "end_line": 349
+      },
+      "chars": 8933
+    },
+    {
+      "turn": 1,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/middleware/csrf.py",
+        "start_line": 350,
+        "end_line": 480
+      },
+      "chars": 7056
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def (_get_raw_host|get_host|get_port|is_secure|_get_scheme|scheme|build_absolute_uri)\\b|def (split_domain_port|validate_host)\\b",
+        "path_prefix": "django"
+      },
+      "chars": 807
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def is_same_domain",
+        "path_prefix": "django/utils"
+      },
+      "chars": 120
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "CSRF_TRUSTED_ORIGINS|SECURE_PROXY_SSL_HEADER|USE_X_FORWARDED",
+        "path_prefix": "django",
+        "max_results": 40
+      },
+      "chars": 1587
+    },
+    {
+      "turn": 1,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "def test_.*(origin|referer|wildcard|trusted|proxy|port|host)",
+        "path_prefix": "tests/csrf_tests",
+        "max_results": 40
+      },
+      "chars": 2312
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/http/request.py",
+        "start_line": 170,
+        "end_line": 345
+      },
+      "chars": 8324
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/http/request.py",
+        "start_line": 840,
+        "end_line": 890
+      },
+      "chars": 1769
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/utils/http.py",
+        "start_line": 256,
+        "end_line": 275
+      },
+      "chars": 773
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/wsgi.py",
+        "start_line": 60,
+        "end_line": 95
+      },
+      "chars": 1784
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/handlers/asgi.py",
+        "start_line": 40,
+        "end_line": 135
+      },
+      "chars": 4514
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "django/core/checks/compatibility/django_4_0.py"
+      },
+      "chars": 875
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "tests/csrf_tests/tests.py",
+        "start_line": 750,
+        "end_line": 1070
+      },
+      "chars": 10163
+    },
+    {
+      "turn": 2,
+      "tool": "read_file",
+      "kind": "baseline",
+      "args": {
+        "path": "tests/csrf_tests/tests.py",
+        "start_line": 1290,
+        "end_line": 1345
+      },
+      "chars": 2805
+    },
+    {
+      "turn": 2,
+      "tool": "search_files",
+      "kind": "baseline",
+      "args": {
+        "query": "SECURE_PROXY_SSL_HEADER|USE_X_FORWARDED_(HOST|PORT)|def test_.*is_same_domain|is_same_domain",
+        "path_prefix": "tests",
+        "max_results": 40
+      },
+      "chars": 2289
+    }
+  ],
+  "mcp_calls": [],
+  "final_answer": ""
+}

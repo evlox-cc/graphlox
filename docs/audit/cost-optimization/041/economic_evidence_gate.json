@@ -1,0 +1,60 @@
+{
+  "version": "0.3.11",
+  "date_utc": "2027-01-01",
+  "paid_api_calls": 0,
+  "live_execution_locked": true,
+  "economic_evidence_status": "PARTIALLY VERIFIED",
+  "blocks_local_product_release": false,
+  "gates": [
+    {
+      "id": "EEG-01",
+      "metric": "Offline Token Measurements (`tiktoken` exact)",
+      "environment": "Darwin 24.6.0 (x86_64) (simulated_mocked_llm + real tools + real tiktoken)",
+      "method": "16-task 4-repo matched evaluation + 128-run ablation",
+      "result": "Raw input -60.55%, total tokens -60.32%, tool calls -78.05%",
+      "evidence": "docs/audit/cost-optimization/038/new_benchmark.json",
+      "status": "VERIFIED_OFFLINE",
+      "limitations": "Deterministic mocked LLM simulation; not live provider telemetry."
+    },
+    {
+      "id": "EEG-02",
+      "metric": "Offline Estimated Provider Cost (Non-Financial)",
+      "environment": "Offline pricing formula (`claude-sonnet-5-6`, 2026-12-31 snapshot)",
+      "method": "Exact 4-class token cost calculation on simulated turns",
+      "result": "Arm A $0.01499 -> Arm B $0.00608 (-59.44%) -> Arm C $0.00554 (-63.05%)",
+      "evidence": "docs/audit/cost-optimization/038/cost_estimates.json",
+      "status": "ESTIMATED_NON_FINANCIAL",
+      "limitations": "Non-financial engineering projection only; must never be claimed as actual savings."
+    },
+    {
+      "id": "EEG-03",
+      "metric": "Actual Provider Input/Output Usage",
+      "environment": "Locked (`LIVE_EXECUTION_LOCKED = True`, 0 paid API calls)",
+      "method": "Not executed (paid calls prohibited)",
+      "result": "UNAVAILABLE",
+      "evidence": "docs/audit/cost-optimization/040/cost_evidence.json",
+      "status": "UNVERIFIED",
+      "limitations": "Requires user-approved live API evaluation."
+    },
+    {
+      "id": "EEG-04",
+      "metric": "Actual Provider Prompt-Cache Reads",
+      "environment": "Locked (`LIVE_EXECUTION_LOCKED = True`, 0 paid API calls)",
+      "method": "Anthropic breakpoint payload structure verified offline; live provider reads not executed",
+      "result": "UNAVAILABLE",
+      "evidence": "docs/audit/cost-optimization/038/cache_validation.json",
+      "status": "UNVERIFIED",
+      "limitations": "Requires real Anthropic API response returning `cache_read_input_tokens > 0`."
+    },
+    {
+      "id": "EEG-05",
+      "metric": "Actual Financial Savings (USD / %)",
+      "environment": "Locked (`LIVE_EXECUTION_LOCKED = True`, 0 paid API calls)",
+      "method": "Not executed; Studio & API honestly report `Unavailable`",
+      "result": "UNAVAILABLE",
+      "evidence": "docs/audit/cost-optimization/040/cost_evidence.json",
+      "status": "UNVERIFIED",
+      "limitations": "Tracked as a separate future research experiment; does not block local-first product release."
+    }
+  ]
+}

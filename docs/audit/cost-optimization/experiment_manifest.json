@@ -1,0 +1,92 @@
+{
+  "manifest_version": "0.3-offline-ablation-1",
+  "date": "2026-12-31",
+  "paid_api_calls": 0,
+  "waplox_present_locally": false,
+  "fixture_languages": [
+    "python",
+    "go",
+    "typescript",
+    "tsx"
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "prompt": "Trace an incoming WhatsApp webhook message in webhook_handler and whatsapp_router",
+      "expected_files": [
+        "backend/whatsapp_router.py",
+        "gateway/webhook_handler.go"
+      ]
+    },
+    {
+      "id": "T02",
+      "prompt": "Identify the implementation of conversation assignment in ConversationAssigner",
+      "expected_files": [
+        "backend/assignment.py"
+      ]
+    },
+    {
+      "id": "T03",
+      "prompt": "Trace a lead creation workflow from CreateLeadForm to lead_service",
+      "expected_files": [
+        "frontend/CreateLeadForm.tsx",
+        "backend/lead_service.py"
+      ]
+    },
+    {
+      "id": "T04",
+      "prompt": "Explain what normalize_phone does in phone_utils",
+      "expected_files": [
+        "backend/phone_utils.py"
+      ]
+    },
+    {
+      "id": "T05",
+      "prompt": "Understand the Go gateway to Python backend auth token verification integration",
+      "expected_files": [
+        "gateway/auth_client.go",
+        "backend/auth_service.py"
+      ]
+    },
+    {
+      "id": "T06",
+      "prompt": "Identify the impact of modifying LeadModel schema on lead_service and api_client",
+      "expected_files": [
+        "backend/models.py",
+        "backend/lead_service.py"
+      ]
+    },
+    {
+      "id": "T07",
+      "prompt": "Find relevant tests for conversation assignment",
+      "expected_files": [
+        "tests/test_assignment.py"
+      ]
+    },
+    {
+      "id": "T08",
+      "prompt": "Trace an API request from InboxView frontend component to messages endpoint",
+      "expected_files": [
+        "frontend/InboxView.tsx",
+        "frontend/api_client.ts",
+        "backend/messages_api.py"
+      ]
+    },
+    {
+      "id": "T09",
+      "prompt": "Refactor cross-module retry logic in whatsapp_router and webhook_handler",
+      "expected_files": [
+        "backend/whatsapp_router.py",
+        "gateway/webhook_handler.go"
+      ]
+    },
+    {
+      "id": "T10",
+      "prompt": "Investigate duplicate message delivery bug in whatsapp_router deduplicate_inbound",
+      "expected_files": [
+        "backend/whatsapp_router.py"
+      ]
+    }
+  ],
+  "note": "Offline controlled retrieval ablation only. Live paid Claude API experiments require explicit user approval."
+}

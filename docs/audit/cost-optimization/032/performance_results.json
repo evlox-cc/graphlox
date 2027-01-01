@@ -1,0 +1,10 @@
+{
+  "indexed_files": 2989,
+  "v03_mean_cold_ms": 1613.98,
+  "v031_mean_cold_ms": 1741.64,
+  "v031_mean_warm_ms": 1246.94,
+  "v032_mean_cold_ms_all_24": 1331.27,
+  "v032_mean_cold_ms_post_index_23": 926.44,
+  "v032_mean_warm_ms_all_24": 38.94,
+  "peak_traced_memory_mb": 221.13
+}

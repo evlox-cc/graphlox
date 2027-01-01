@@ -1,0 +1,8 @@
+{
+  "command": ".venv/bin/pytest tests/unit/ -q --tb=short",
+  "total_tests": 225,
+  "passed": 225,
+  "failed": 0,
+  "errors": 0,
+  "status": "PASS"
+}
